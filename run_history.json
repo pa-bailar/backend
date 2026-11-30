@@ -15568,64 +15568,7 @@
       "fetch:bailabo_studio",
       "fetch:el_panteon_de_la_salsa"
     ],
-    "changes": [
-      {
-        "kind": "new",
-        "id": "miercoles-de-tango-clase-tango-paso-a-paso-con-25-nov",
-        "title": "Miércoles de Tango: Clase Tango paso a paso con Ceci Urzola",
-        "account": "callejonsalsa",
-        "date": "2026-11-25",
-        "detail": null
-      },
-      {
-        "kind": "new",
-        "id": "4ta-edicion-de-los-titanes-de-la-salsa-27-nov",
-        "title": "4ta Edicion de Los Titanes de la Salsa",
-        "account": "fernandoespanadj",
-        "date": "2026-11-27",
-        "detail": null
-      },
-      {
-        "kind": "corrected",
-        "id": "simulacro-navideno-28-nov",
-        "title": "Simulacro Navideño",
-        "account": "bogotadanceclub",
-        "date": "2026-11-28",
-        "detail": "Flash cambió los ritmos"
-      },
-      {
-        "kind": "reread",
-        "id": "taller-salon-de-baile-salsa-colombiana-25-nov",
-        "title": "Taller Salón de Baile Salsa Colombiana",
-        "account": "danzaenlaciudad",
-        "date": "2026-11-25",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "guajeo-orquesta-27-nov",
-        "title": "Guajeo Orquesta",
-        "account": "casaquiebracanto",
-        "date": "2026-11-27",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "nando-lopez-orquesta-28-nov",
-        "title": "Nando Lopez & Orquesta",
-        "account": "casaquiebracanto",
-        "date": "2026-11-28",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "salsa-al-parque-2026-28-nov-2",
-        "title": "Salsa al Parque 2026",
-        "account": "parchexbogota",
-        "date": "2026-11-28",
-        "detail": "Flash confirmó la lectura"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "new": 2,
@@ -17826,6 +17769,222 @@
     "changes_left_out": 0,
     "change_counts": {
       "corrected": 4
+    }
+  },
+  {
+    "finished_at": "2026-11-30T03:22:11-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/46378044985",
+    "started_at": "2026-11-30T03:01:28-05:00",
+    "site_data_at": "2026-11-29T21:05:54-05:00",
+    "data_changed": true,
+    "accounts": 49,
+    "failed_accounts": [
+      "el_panteon_de_la_salsa"
+    ],
+    "read_accounts": [
+      "academiaalmadetangoe",
+      "academiadebailepasolatino",
+      "and1erita",
+      "aseismanos",
+      "babou_candelaria",
+      "bachatamania_bogota",
+      "bachatasocialcongresss",
+      "bembeacademiadebaile",
+      "bilongocolombia",
+      "bogotadanceclub",
+      "bogotadanceclub.academy",
+      "bureodancestudio",
+      "callejonsalsa",
+      "casaquiebracanto",
+      "casavander_",
+      "chanchanlatino",
+      "clandisfrute",
+      "danceinmotionclub",
+      "danzaenlaciudad",
+      "dlivingstudio",
+      "ebi_dancecompany",
+      "efadanza",
+      "el_bochinche_cafe_",
+      "el_panteon_de_la_salsa",
+      "elratonsalsaclub",
+      "festivalsalsaalparque",
+      "fogal_arte",
+      "frank.de.latorre",
+      "germanbaila",
+      "imperiolatino",
+      "la33orquesta",
+      "lacoartadacentrocultural",
+      "ludancestudios",
+      "mover__se",
+      "parchexbogota",
+      "restaurantecasadecitas",
+      "reyesdelasalsa.col",
+      "ritmomoderno",
+      "ritmosacademiadebaile",
+      "salsacamaraoficial",
+      "salsalatina.alsacia",
+      "salsayritmolatino",
+      "showstarscol",
+      "sondehabana",
+      "sonrumbero",
+      "soywiwioficial",
+      "studiolatindance",
+      "teffa_mg",
+      "zafradance"
+    ],
+    "skipped_accounts": [
+      "iledanza",
+      "alejochacon.co",
+      "mambo_y_control",
+      "guadalupebar751",
+      "zafiro_project_team",
+      "bailarito",
+      "cordillerafestival",
+      "arrollando.dc",
+      "tibaduiza__",
+      "latrinidaddelasalsa",
+      "madyumdance",
+      "pachanga_y_pochola",
+      "ilhehabana",
+      "fernandoespanadj",
+      "salsalatina.villaluz",
+      "bulevarsalsabar",
+      "salsaculto",
+      "jaleocompetencia_",
+      "elgocepagano",
+      "herencialatinad.c",
+      "lamecanica_original",
+      "fredyysaraoficial",
+      "salsaysonoficial",
+      "juancho__salsita",
+      "foururbandanc",
+      "lanenamagdalena",
+      "studio110dance",
+      "acaparchamos",
+      "oronegroclub",
+      "tributo.salsayjazz",
+      "latinproductioncolombia",
+      "discojaguar.bta",
+      "rpdancestudio",
+      "sonorasocialclub_",
+      "ikubambayadanza",
+      "mundanobaroficial",
+      "mambolei_",
+      "academia_cowork",
+      "tubailecom"
+    ],
+    "posts_analyzed": 22,
+    "events_new": 4,
+    "events_merged": 3,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 22,
+      "gemini-3.8-flash": 6,
+      "gemini-3.6-flash": 6
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 49,
+    "instagram_usage_detail": {
+      "call_count": 20,
+      "total_cputime": 0,
+      "total_time": 49
+    },
+    "instagram_reads": {
+      "accounts": 49,
+      "mean_seconds": 1.3,
+      "median_seconds": 1.19,
+      "max_seconds": 2.97,
+      "mean_cost": 1.02,
+      "max_cost": 3,
+      "max_cost_account": "clandisfrute",
+      "headers": {
+        "X-App-Usage": 49
+      },
+      "expected_cost": 3
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 1,
+    "upgrade_reads": 0,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:bailabo_studio"
+    ],
+    "changes": [
+      {
+        "kind": "new",
+        "id": "salsa-en-vinilo-5-dic",
+        "title": "Salsa en Vinilo",
+        "account": "salsayritmolatino",
+        "date": "2026-12-05",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "latin-sessions-con-el-trio-bilonguero-5-dic",
+        "title": "Latin Sessions con el Trío Bilonguero",
+        "account": "bilongocolombia",
+        "date": "2026-12-05",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "latin-sessions-con-el-trio-bilonguero-12-dic",
+        "title": "Latin Sessions con el Trío Bilonguero",
+        "account": "bilongocolombia",
+        "date": "2026-12-12",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "latin-sessions-con-el-trio-bilonguero-19-dic",
+        "title": "Latin Sessions con el Trío Bilonguero",
+        "account": "bilongocolombia",
+        "date": "2026-12-19",
+        "detail": null
+      },
+      {
+        "kind": "merged",
+        "id": "conspiraciones-encuentro-de-cuerpo-y-memoria-3-dic",
+        "title": "Conspiraciones - Encuentro de cuerpo y memoria",
+        "account": "fogal_arte",
+        "date": "2026-12-03",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "bachata-social-congress-2027-24-jun",
+        "title": "Bachata Social Congress 2027",
+        "account": "bachatasocialcongresss",
+        "date": "2027-06-24",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "el-ultimo-vacilon-del-ano-19-dic",
+        "title": "El último Vacilón del año",
+        "account": "dlivingstudio",
+        "date": "2026-12-19",
+        "detail": "otra publicación"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 4,
+      "merged": 3
     }
   }
 ]
