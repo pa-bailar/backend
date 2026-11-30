@@ -1,7 +1,88 @@
 {
-  "generated_at": "2026-11-29T06:52:57-05:00",
+  "generated_at": "2026-11-29T21:05:54-05:00",
   "sweeps": {
     "recent": [
+      {
+        "finished_at": "2026-11-29T21:05:54-05:00",
+        "run_url": "https://github.com/pa-bailar/backend/actions/runs/46338155347",
+        "started_at": "2026-11-29T21:00:44-05:00",
+        "site_data_at": "2026-11-29T06:52:56-05:00",
+        "data_changed": true,
+        "accounts": 11,
+        "failed_accounts": [],
+        "read_accounts": [
+          "academyfeel",
+          "bailaderia",
+          "dannysalsita.lafabrica",
+          "distritosocialbog",
+          "galeriacafelibro",
+          "lauuurin__",
+          "originalstepdance",
+          "osupaproject",
+          "quemaquequema",
+          "salsabravadancehallpicante",
+          "soondanz_company"
+        ],
+        "skipped_accounts": [],
+        "posts_analyzed": 1,
+        "events_new": 0,
+        "events_merged": 0,
+        "pending": 0,
+        "post_errors": 0,
+        "provisional": 0,
+        "rate_limited": false,
+        "out_of_time": false,
+        "gemini_requests": {
+          "gemini-3.5-flash-lite": 1,
+          "gemini-3.8-flash": 3,
+          "gemini-3.6-flash": 2
+        },
+        "models_unavailable": [],
+        "external_outcomes": {},
+        "external_quarantined": [],
+        "external_problems": {},
+        "instagram_usage": 14,
+        "instagram_usage_detail": {
+          "call_count": 5,
+          "total_cputime": 0,
+          "total_time": 14
+        },
+        "instagram_reads": {
+          "accounts": 13,
+          "mean_seconds": 1.39,
+          "median_seconds": 1.39,
+          "max_seconds": 2.02,
+          "mean_cost": 1.17,
+          "max_cost": 3,
+          "max_cost_account": "bailaderia",
+          "headers": {
+            "X-App-Usage": 13
+          },
+          "expected_cost": 3
+        },
+        "instagram_stop": null,
+        "upgrade_changes": {
+          "compared": 4,
+          "dropped": 0,
+          "styles": 4
+        },
+        "upgraded": 2,
+        "upgrade_reads": 2,
+        "upgrade_misses": 0,
+        "triage_checked": 0,
+        "triage_misses": 0,
+        "batch_requests": 0,
+        "batched_posts": 0,
+        "batch_rereads": 0,
+        "warnings": [
+          "fetch:bailabo_studio",
+          "fetch:el_panteon_de_la_salsa"
+        ],
+        "changes_left_out": 0,
+        "change_counts": {
+          "corrected": 4
+        }
+      },
       {
         "finished_at": "2026-11-29T06:52:56-05:00",
         "run_url": "https://github.com/pa-bailar/backend/actions/runs/46257528570",
@@ -411,145 +492,16 @@
           "merged": 2,
           "reread": 2
         }
-      },
-      {
-        "finished_at": "2026-11-28T03:23:36-05:00",
-        "run_url": "https://github.com/pa-bailar/backend/actions/runs/46123741861",
-        "started_at": "2026-11-28T03:01:31-05:00",
-        "site_data_at": "2026-11-27T21:09:12-05:00",
-        "data_changed": true,
-        "accounts": 49,
-        "failed_accounts": [
-          "el_panteon_de_la_salsa"
-        ],
-        "read_accounts": [
-          "academiaalmadetangoe",
-          "academiadebailepasolatino",
-          "and1erita",
-          "babou_candelaria",
-          "bachatamania_bogota",
-          "bachatasocialcongresss",
-          "bembeacademiadebaile",
-          "bilongocolombia",
-          "bogotadanceclub",
-          "bogotadanceclub.academy",
-          "bureodancestudio",
-          "casaquiebracanto",
-          "chanchanlatino",
-          "clandisfrute",
-          "danceinmotionclub",
-          "danzaenlaciudad",
-          "dlivingstudio",
-          "ebi_dancecompany",
-          "efadanza",
-          "el_bochinche_cafe_",
-          "el_panteon_de_la_salsa",
-          "elratonsalsaclub",
-          "festivalsalsaalparque",
-          "fogal_arte",
-          "frank.de.latorre",
-          "germanbaila",
-          "imperiolatino",
-          "jen.ssy",
-          "la33orquesta",
-          "lacoartadacentrocultural",
-          "ladiezluxury_outlet",
-          "ludancestudios",
-          "mover__se",
-          "parchexbogota",
-          "restaurantecasadecitas",
-          "reyesdelasalsa.col",
-          "ritmomoderno",
-          "ritmosacademiadebaile",
-          "salsacamaraoficial",
-          "salsalatina.alsacia",
-          "salsayritmolatino",
-          "showstarscol",
-          "sondehabana",
-          "sonrumbero",
-          "soywiwioficial",
-          "studiolatindance",
-          "teffa_mg",
-          "valkandela",
-          "zafradance"
-        ],
-        "skipped_accounts": [
-          "iledanza",
-          "alejochacon.co",
-          "mambo_y_control",
-          "guadalupebar751",
-          "zafiro_project_team",
-          "bailarito",
-          "cordillerafestival",
-          "arrollando.dc",
-          "tibaduiza__",
-          "latrinidaddelasalsa"
-        ],
-        "posts_analyzed": 18,
-        "events_new": 0,
-        "events_merged": 7,
-        "pending": 0,
-        "post_errors": 0,
-        "provisional": 3,
-        "rate_limited": false,
-        "out_of_time": false,
-        "gemini_requests": {
-          "gemini-3.5-flash-lite": 18,
-          "gemini-3.8-flash": 6,
-          "gemini-3.6-flash": 6,
-          "gemini-3-flash-preview": 3
-        },
-        "models_unavailable": [],
-        "external_outcomes": {},
-        "external_quarantined": [],
-        "external_problems": {},
-        "instagram_usage": 47,
-        "instagram_usage_detail": {
-          "call_count": 20,
-          "total_cputime": 0,
-          "total_time": 47
-        },
-        "instagram_reads": {
-          "accounts": 49,
-          "mean_seconds": 1.23,
-          "median_seconds": 1.19,
-          "max_seconds": 2.2,
-          "mean_cost": 0.98,
-          "max_cost": 4,
-          "max_cost_account": "festivalsalsaalparque",
-          "headers": {
-            "X-App-Usage": 49
-          },
-          "expected_cost": 2
-        },
-        "instagram_stop": null,
-        "upgrade_changes": {},
-        "upgraded": 0,
-        "upgrade_reads": 0,
-        "upgrade_misses": 0,
-        "triage_checked": 0,
-        "triage_misses": 0,
-        "batch_requests": 0,
-        "batched_posts": 0,
-        "batch_rereads": 0,
-        "warnings": [
-          "fetch:el_panteon_de_la_salsa",
-          "fetch:bailabo_studio"
-        ],
-        "changes_left_out": 0,
-        "change_counts": {
-          "merged": 5
-        }
       }
     ],
     "next": [
-      "2026-11-29T21:00-05:00",
-      "2026-11-30T03:00-05:00"
+      "2026-11-30T03:00-05:00",
+      "2026-11-30T06:30-05:00"
     ]
   },
   "site_data": {
-    "published_at": "2026-11-29T03:26:52-05:00",
-    "checked_at": "2026-11-29T06:30:43-05:00",
+    "published_at": "2026-11-29T06:52:56-05:00",
+    "checked_at": "2026-11-29T21:00:44-05:00",
     "missing": [],
     "prs_url": "https://github.com/pa-bailar/pa-bailar.github.io/pulls?q=is%3Apr+is%3Aopen+label%3Adata"
   },
@@ -560,13 +512,13 @@
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 12,
+        "used": 15,
         "budget": 18
       },
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 12,
+        "used": 14,
         "budget": 18
       },
       {
@@ -578,7 +530,7 @@
       {
         "model": "gemini-3.5-flash-lite",
         "role": "triage, provisional",
-        "used": 30,
+        "used": 31,
         "budget": 498
       },
       {
@@ -608,7 +560,7 @@
     ]
   },
   "external": {
-    "resets_at": "2026-11-29T19:00-05:00",
+    "resets_at": "2026-11-30T19:00-05:00",
     "providers": [
       {
         "name": "groq",
@@ -641,35 +593,35 @@
     "error": null
   },
   "instagram_quota": {
-    "usage": 18,
+    "usage": 14,
     "detail": {
-      "call_count": 7,
+      "call_count": 5,
       "total_cputime": 0,
-      "total_time": 18
+      "total_time": 14
     },
     "stopped": false,
     "stop": null,
-    "finished_at": "2026-11-29T06:52:56-05:00",
+    "finished_at": "2026-11-29T21:05:54-05:00",
     "stop_at": 98,
     "reads": {
-      "accounts": 20,
+      "accounts": 13,
       "mean_seconds": 1.39,
-      "median_seconds": 1.23,
-      "max_seconds": 2.75,
-      "mean_cost": 0.95,
+      "median_seconds": 1.39,
+      "max_seconds": 2.02,
+      "mean_cost": 1.17,
       "max_cost": 3,
-      "max_cost_account": "elgocepagano",
+      "max_cost_account": "bailaderia",
       "headers": {
-        "X-App-Usage": 20
+        "X-App-Usage": 13
       },
-      "expected_cost": 2
+      "expected_cost": 3
     }
   },
   "lighter_reads": {
-    "compared": 199,
+    "compared": 203,
     "dropped": 6,
     "venue": 46,
-    "styles": 34,
+    "styles": 38,
     "title": 17,
     "event_type": 16,
     "start_time": 2
@@ -688,8 +640,8 @@
     ]
   },
   "posts": {
-    "recorded": 1883,
-    "provisional": 176
+    "recorded": 1875,
+    "provisional": 172
   },
   "events": {
     "upcoming": 53,
@@ -776,6 +728,56 @@
     }
   ],
   "history": [
+    {
+      "kind": "sweep",
+      "slot": "21:00",
+      "finished_at": "2026-11-29T21:05:54-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/46338155347",
+      "target": null,
+      "error": null,
+      "changes": [
+        {
+          "kind": "corrected",
+          "id": "workshop-con-julia-pericas-1-dic",
+          "title": "Workshop con Julia Pericas",
+          "account": "bureodancestudio",
+          "date": "2026-12-01",
+          "detail": "Flash cambió los ritmos",
+          "url": "https://pa-bailar.github.io/evento/workshop-con-julia-pericas-1-dic/"
+        },
+        {
+          "kind": "corrected",
+          "id": "14-canonazos-con-pastor-lopez-friends-3-dic",
+          "title": "14 Cañonazos con Pastor López & Friends",
+          "account": "bilongocolombia",
+          "date": "2026-12-03",
+          "detail": "Flash cambió los ritmos",
+          "url": "https://pa-bailar.github.io/evento/14-canonazos-con-pastor-lopez-friends-3-dic/"
+        },
+        {
+          "kind": "corrected",
+          "id": "14-canonazos-con-pastor-lopez-friends-10-dic",
+          "title": "14 Cañonazos con Pastor López & Friends",
+          "account": "bilongocolombia",
+          "date": "2026-12-10",
+          "detail": "Flash cambió los ritmos",
+          "url": "https://pa-bailar.github.io/evento/14-canonazos-con-pastor-lopez-friends-10-dic/"
+        },
+        {
+          "kind": "corrected",
+          "id": "14-canonazos-con-pastor-lopez-friends-17-dic",
+          "title": "14 Cañonazos con Pastor López & Friends",
+          "account": "bilongocolombia",
+          "date": "2026-12-17",
+          "detail": "Flash cambió los ritmos",
+          "url": "https://pa-bailar.github.io/evento/14-canonazos-con-pastor-lopez-friends-17-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "corrected": 4
+      }
+    },
     {
       "kind": "sweep",
       "slot": "06:30",
@@ -1470,121 +1472,6 @@
         "corrected": 1,
         "merged": 1,
         "reread": 7
-      }
-    },
-    {
-      "kind": "sweep",
-      "slot": "06:30",
-      "finished_at": "2026-11-26T06:51:58-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/45811137371",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "new",
-          "id": "fuego-salsero-noche-de-salsa-en-vinilos-28-nov",
-          "title": "Fuego Salsero - Noche de Salsa en Vinilos",
-          "account": "casavander_",
-          "date": "2026-11-28",
-          "detail": null,
-          "url": "https://pa-bailar.github.io/evento/fuego-salsero-noche-de-salsa-en-vinilos-28-nov/"
-        },
-        {
-          "kind": "provisional",
-          "id": "callejeros-jazz-trio-en-vivo-26-nov",
-          "title": "Callejeros Jazz Trío en vivo",
-          "account": "callejonsalsa",
-          "date": "2026-11-26",
-          "detail": "leído por un modelo más liviano: Flash lo relee después",
-          "url": "https://pa-bailar.github.io/evento/callejeros-jazz-trio-en-vivo-26-nov/"
-        },
-        {
-          "kind": "provisional",
-          "id": "clase-de-salsa-con-teffa-mg-27-nov",
-          "title": "Clase de salsa con Teffa MG",
-          "account": "callejonsalsa",
-          "date": "2026-11-27",
-          "detail": "leído por un modelo más liviano: Flash lo relee después",
-          "url": "https://pa-bailar.github.io/evento/clase-de-salsa-con-teffa-mg-27-nov/"
-        },
-        {
-          "kind": "provisional",
-          "id": "salsa-en-la-nevera-previa-salsa-al-parque-27-nov",
-          "title": "Salsa en la NEVERA: Previa Salsa al Parque",
-          "account": "callejonsalsa",
-          "date": "2026-11-27",
-          "detail": "leído por un modelo más liviano: Flash lo relee después",
-          "url": "https://pa-bailar.github.io/evento/salsa-en-la-nevera-previa-salsa-al-parque-27-nov/"
-        },
-        {
-          "kind": "provisional",
-          "id": "remate-de-salsa-al-parque-con-abakua-28-nov",
-          "title": "Remate de Salsa al Parque con Abakuá",
-          "account": "callejonsalsa",
-          "date": "2026-11-28",
-          "detail": "leído por un modelo más liviano: Flash lo relee después",
-          "url": "https://pa-bailar.github.io/evento/remate-de-salsa-al-parque-con-abakua-28-nov/"
-        },
-        {
-          "kind": "provisional",
-          "id": "remate-de-salsa-al-parque-con-ns-orquesta-29-nov",
-          "title": "Remate de Salsa al Parque con NS Orquesta",
-          "account": "callejonsalsa",
-          "date": "2026-11-29",
-          "detail": "leído por un modelo más liviano: Flash lo relee después",
-          "url": "https://pa-bailar.github.io/evento/remate-de-salsa-al-parque-con-ns-orquesta-29-nov/"
-        },
-        {
-          "kind": "provisional",
-          "id": "fiesta-de-blanco-5-dic",
-          "title": "Fiesta de Blanco",
-          "account": "pachanga_y_pochola",
-          "date": "2026-12-05",
-          "detail": "leído por un modelo más liviano: Flash lo relee después",
-          "url": "https://pa-bailar.github.io/evento/fiesta-de-blanco-5-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "miercoles-de-tango-clase-tango-paso-a-paso-con-25-nov",
-          "title": "Miércoles de Tango: Clase Tango paso a paso con Ceci Urzola",
-          "account": "callejonsalsa",
-          "date": "2026-11-25",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/miercoles-de-tango-clase-tango-paso-a-paso-con-25-nov/"
-        },
-        {
-          "kind": "merged",
-          "id": "elysium-madyum-gran-aniversario-2026-5-dic",
-          "title": "Elysium Madyum Gran Aniversario 2026",
-          "account": "madyumdance",
-          "date": "2026-12-05",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/elysium-madyum-gran-aniversario-2026-5-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "la-rebega-groove-27-nov",
-          "title": "La Rebega Groove",
-          "account": "elgocepagano",
-          "date": "2026-11-27",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/la-rebega-groove-27-nov/"
-        },
-        {
-          "kind": "merged",
-          "id": "ger-band-latin-group-28-nov",
-          "title": "Ger Band Latin Group",
-          "account": "elgocepagano",
-          "date": "2026-11-28",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/ger-band-latin-group-28-nov/"
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "new": 1,
-        "provisional": 6,
-        "merged": 4
       }
     }
   ],
