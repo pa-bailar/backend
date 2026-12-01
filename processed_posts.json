@@ -29423,13 +29423,13 @@
   "17928920538201336": {
     "account": "pachanga_y_pochola",
     "permalink": "https://www.instagram.com/p/DgKok6FxgKj/",
-    "processed_at": "2026-11-27T21:08:48-05:00",
+    "processed_at": "2026-12-01T06:38:29-05:00",
     "is_event_post": true,
-    "reason": "El post anuncia la Fiesta de Blanco el 5 de diciembre en Pachanga & Pochola.",
-    "model": "gemini-3.6-flash",
-    "provisional": false,
-    "caption_hash": "72f3cdaaec9b5c3c",
-    "outcome": "event",
+    "reason": "Se anuncia una fiesta temática llamada 'Fiesta de Blanco' con DJs invitados para el 5 de diciembre en el bar Pachanga & Pochola.",
+    "model": "gemini-3-flash-preview",
+    "provisional": true,
+    "caption_hash": "5ae3b178fad575ef",
+    "outcome": "merged",
     "event_ids": [
       "fiesta-de-blanco-5-dic"
     ],
@@ -31758,12 +31758,12 @@
   "17958678258274343": {
     "account": "pachanga_y_pochola",
     "permalink": "https://www.instagram.com/reel/DgTrQCWxyZl/",
-    "processed_at": "2026-11-29T06:34:05-05:00",
+    "processed_at": "2026-12-01T06:38:40-05:00",
     "is_event_post": true,
-    "reason": "Anuncio de la Fiesta de Blanco el 5 de diciembre de 2026 en Pachanga.",
-    "model": "gemini-3.6-flash",
-    "provisional": false,
-    "caption_hash": "d3b6b7d0aacdd5d1",
+    "reason": "Se anuncia una fiesta temática especial denominada 'Fiesta de Blanco' con DJs invitados para el 5 de diciembre.",
+    "model": "gemini-3-flash-preview",
+    "provisional": true,
+    "caption_hash": "30cf5c4d0c35b369",
     "outcome": "merged",
     "event_ids": [
       "fiesta-de-blanco-5-dic"
@@ -32882,6 +32882,99 @@
     "outcome": "event",
     "event_ids": [
       "velitas-holiday-7-dic"
+    ],
+    "detail": null,
+    "image_hashes": [],
+    "by_hand": false,
+    "triage_checked": false,
+    "upgrade_misses": 0
+  },
+  "18143864521711010": {
+    "account": "aseismanos",
+    "permalink": "https://www.instagram.com/p/DgX_sH9hsA5/",
+    "processed_at": "2026-12-01T06:33:25-05:00",
+    "is_event_post": true,
+    "reason": "Anuncia una clase de salsa y bachata el miércoles 2 de diciembre en A Seis Manos.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "939d618791f40903",
+    "outcome": "event",
+    "event_ids": [
+      "clases-de-baile-salsa-bachata-2-dic"
+    ],
+    "detail": null,
+    "image_hashes": [],
+    "by_hand": false,
+    "triage_checked": false,
+    "upgrade_misses": 0
+  },
+  "17867557995695820": {
+    "account": "espacio.64",
+    "permalink": "https://www.instagram.com/p/DgYkfTzEcpE/",
+    "processed_at": "2026-12-01T06:34:57-05:00",
+    "is_event_post": false,
+    "reason": "El taller es un entrenamiento físico y de investigación corporal enfocado en actuación y teatro, no en danza.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "d194f9bd0b0e2f54",
+    "outcome": "not_event",
+    "event_ids": [],
+    "detail": null,
+    "image_hashes": [],
+    "by_hand": false,
+    "triage_checked": false,
+    "upgrade_misses": 0
+  },
+  "18132222113510973": {
+    "account": "madyumdance",
+    "permalink": "https://www.instagram.com/reel/DgYomletHCC/",
+    "processed_at": "2026-12-01T06:38:06-05:00",
+    "is_event_post": true,
+    "reason": "El post anuncia el show de aniversario de la academia Madyum en una fecha específica.",
+    "model": "gemini-3-flash-preview",
+    "provisional": true,
+    "caption_hash": "1b43d71a86a9c1da",
+    "outcome": "merged",
+    "event_ids": [
+      "elysium-madyum-gran-aniversario-2026-5-dic"
+    ],
+    "detail": null,
+    "image_hashes": [],
+    "by_hand": false,
+    "triage_checked": false,
+    "upgrade_misses": 0
+  },
+  "17915878872480943": {
+    "account": "pachanga_y_pochola",
+    "permalink": "https://www.instagram.com/reel/DgYl-fURj_0/",
+    "processed_at": "2026-12-01T06:38:56-05:00",
+    "is_event_post": true,
+    "reason": "Se anuncia una fiesta especial llamada La Noche de Blanco con la presentación en vivo del grupo Los del At el 5 de diciembre.",
+    "model": "gemini-3-flash-preview",
+    "provisional": true,
+    "caption_hash": "1d823140838382b6",
+    "outcome": "merged",
+    "event_ids": [
+      "fiesta-de-blanco-5-dic"
+    ],
+    "detail": null,
+    "image_hashes": [],
+    "by_hand": false,
+    "triage_checked": false,
+    "upgrade_misses": 0
+  },
+  "18131632532512446": {
+    "account": "fernandoespanadj",
+    "permalink": "https://www.instagram.com/reel/DgY9JrNTMdJ/",
+    "processed_at": "2026-12-01T06:39:08-05:00",
+    "is_event_post": true,
+    "reason": "Se anuncia un evento de salsa el domingo 6 de diciembre en el establecimiento El Goce Pagano con Fernando España y Chepe.",
+    "model": "gemini-3-flash-preview",
+    "provisional": true,
+    "caption_hash": "274984a27a52905f",
+    "outcome": "event",
+    "event_ids": [
+      "los-titanes-de-la-salsa-2-6-dic"
     ],
     "detail": null,
     "image_hashes": [],
