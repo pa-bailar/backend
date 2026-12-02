@@ -114,7 +114,7 @@
   "soondanz_company": {
     "first_seen": "2026-10-02",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:03:54-05:00",
+    "last_swept_at": "2026-12-01T21:03:05-05:00",
     "latest_post": "2026-11-25",
     "unreadable": {}
   },
@@ -142,8 +142,8 @@
   "distritosocialbog": {
     "first_seen": "2026-10-02",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:03:56-05:00",
-    "latest_post": "2026-11-24",
+    "last_swept_at": "2026-12-01T21:03:08-05:00",
+    "latest_post": "2026-12-01",
     "unreadable": {}
   },
   "danceinmotionclub": {
@@ -191,7 +191,7 @@
   "salsabravadancehallpicante": {
     "first_seen": "2026-10-02",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:03:53-05:00",
+    "last_swept_at": "2026-12-01T21:03:04-05:00",
     "latest_post": "2026-11-23",
     "unreadable": {}
   },
@@ -240,7 +240,7 @@
   "terrazasalsera": {
     "first_seen": "2026-10-02",
     "backfill_done": true,
-    "last_swept_at": "2026-11-24T21:01:02-05:00",
+    "last_swept_at": "2026-12-01T21:03:02-05:00",
     "latest_post": "2025-12-10",
     "unreadable": {}
   },
@@ -422,7 +422,7 @@
   "jackandjilloficial": {
     "first_seen": "2026-10-04",
     "backfill_done": true,
-    "last_swept_at": "2026-11-24T21:01:03-05:00",
+    "last_swept_at": "2026-12-01T21:03:03-05:00",
     "latest_post": "2024-11-15",
     "unreadable": {}
   },
@@ -478,7 +478,7 @@
   "oswaldgil2": {
     "first_seen": "2026-10-04",
     "backfill_done": true,
-    "last_swept_at": "2026-11-24T21:01:00-05:00",
+    "last_swept_at": "2026-12-01T21:03:01-05:00",
     "latest_post": "2026-05-29",
     "unreadable": {}
   },
@@ -562,8 +562,8 @@
   "originalstepdance": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:00:54-05:00",
-    "latest_post": "2026-11-26",
+    "last_swept_at": "2026-12-01T21:02:18-05:00",
+    "latest_post": "2026-12-01",
     "unreadable": {}
   },
   "fogal_arte": {
@@ -702,8 +702,8 @@
   "galeriacafelibro": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:03:51-05:00",
-    "latest_post": "2026-11-30",
+    "last_swept_at": "2026-12-01T21:03:00-05:00",
+    "latest_post": "2026-12-01",
     "unreadable": {}
   },
   "casaquiebracanto": {
@@ -863,15 +863,15 @@
   "ladiezluxury_outlet": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:00:49-05:00",
+    "last_swept_at": "2026-12-01T21:01:05-05:00",
     "latest_post": "2026-11-28",
     "unreadable": {}
   },
   "quemaquequema": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:03:08-05:00",
-    "latest_post": "2026-11-30",
+    "last_swept_at": "2026-12-01T21:02:47-05:00",
+    "latest_post": "2026-12-01",
     "unreadable": {}
   },
   "sonorasocialclub_": {
@@ -954,8 +954,8 @@
   "dannysalsita.lafabrica": {
     "first_seen": "2026-10-26",
     "backfill_done": true,
-    "last_swept_at": "2026-11-30T21:04:12-05:00",
-    "latest_post": "2026-11-30",
+    "last_swept_at": "2026-12-01T21:03:09-05:00",
+    "latest_post": "2026-11-28",
     "unreadable": {}
   }
 }

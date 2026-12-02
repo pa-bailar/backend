@@ -16121,96 +16121,7 @@
       "fetch:bailabo_studio",
       "fetch:el_panteon_de_la_salsa"
     ],
-    "changes": [
-      {
-        "kind": "provisional",
-        "id": "coca-cola-bailable-6-dic",
-        "title": "Coca-Cola Bailable",
-        "account": "germanbaila",
-        "date": "2026-12-06",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "pegar-un-grito-vagabundo-2-dic",
-        "title": "Pegar un grito vagabundo",
-        "account": "bilongocolombia",
-        "date": "2026-12-02",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "pegar-un-grito-vagabundo-9-dic",
-        "title": "Pegar un grito vagabundo",
-        "account": "bilongocolombia",
-        "date": "2026-12-09",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "pegar-un-grito-vagabundo-16-dic",
-        "title": "Pegar un grito vagabundo",
-        "account": "bilongocolombia",
-        "date": "2026-12-16",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "pegar-un-grito-vagabundo-23-dic",
-        "title": "Pegar un grito vagabundo",
-        "account": "bilongocolombia",
-        "date": "2026-12-23",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "merged",
-        "id": "salsa-al-parque-2026-28-nov",
-        "title": "Salsa al Parque 2026",
-        "account": "festivalsalsaalparque",
-        "date": "2026-11-28",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "bachata-social-congress-2027-24-jun",
-        "title": "Bachata Social Congress 2027",
-        "account": "bachatasocialcongresss",
-        "date": "2027-06-24",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "clausura-showstars-28-nov",
-        "title": "Clausura Showstars",
-        "account": "showstarscol",
-        "date": "2026-11-28",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "muestra-en-el-museo-colonial-29-nov",
-        "title": "Muestra en el Museo Colonial",
-        "account": "danzaenlaciudad",
-        "date": "2026-11-29",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "baila-que-baila-12-dic",
-        "title": "Baila Que Baila",
-        "account": "academiadebailepasolatino",
-        "date": "2026-12-12",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "archived",
-        "id": "super-clase-champeta-27-sep",
-        "title": "Super Clase Champeta",
-        "account": "zafradance",
-        "date": "2026-09-27",
-        "detail": "terminó hace más de 60 días"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "provisional": 5,
@@ -18229,6 +18140,133 @@
       "new": 1,
       "provisional": 1,
       "merged": 2
+    }
+  },
+  {
+    "finished_at": "2026-12-01T21:22:47-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/46791656958",
+    "started_at": "2026-12-01T21:01:04-05:00",
+    "site_data_at": "2026-12-01T06:47:30-05:00",
+    "data_changed": true,
+    "accounts": 11,
+    "failed_accounts": [],
+    "read_accounts": [
+      "dannysalsita.lafabrica",
+      "distritosocialbog",
+      "galeriacafelibro",
+      "jackandjilloficial",
+      "ladiezluxury_outlet",
+      "originalstepdance",
+      "oswaldgil2",
+      "quemaquequema",
+      "salsabravadancehallpicante",
+      "soondanz_company",
+      "terrazasalsera"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 6,
+    "events_new": 1,
+    "events_merged": 1,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 6,
+      "gemini-3.8-flash": 6,
+      "gemini-3.6-flash": 6
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 9,
+    "instagram_usage_detail": {
+      "call_count": 5,
+      "total_cputime": 0,
+      "total_time": 9
+    },
+    "instagram_reads": {
+      "accounts": 15,
+      "mean_seconds": 0.98,
+      "median_seconds": 0.9,
+      "max_seconds": 1.6,
+      "mean_cost": 0.64,
+      "max_cost": 2,
+      "max_cost_account": "casaquiebracanto",
+      "headers": {
+        "X-App-Usage": 15
+      },
+      "expected_cost": 2
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {
+      "compared": 3,
+      "dropped": 0,
+      "title": 1
+    },
+    "upgraded": 2,
+    "upgrade_reads": 4,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc"
+    ],
+    "changes": [
+      {
+        "kind": "new",
+        "id": "clase-especial-de-brazilian-zouk-practica-social-5-dic",
+        "title": "Clase Especial de Brazilian Zouk + Práctica Social",
+        "account": "originalstepdance",
+        "date": "2026-12-05",
+        "detail": null
+      },
+      {
+        "kind": "corrected",
+        "id": "jacobo-velez-la-mambanegra-lanzamiento-radio-mamba-4-dic",
+        "title": "Jacobo Vélez & La Mambanegra - Lanzamiento Radio Mamba Internacional",
+        "account": "casaquiebracanto",
+        "date": "2026-12-04",
+        "detail": "Flash cambió el título"
+      },
+      {
+        "kind": "merged",
+        "id": "los-melodicos-19-dic",
+        "title": "Los Melódicos",
+        "account": "galeriacafelibro",
+        "date": "2026-12-19",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "reread",
+        "id": "jueves-de-son-gozon-con-rumbankere-3-dic",
+        "title": "Jueves de Son Gozón con Rumbankere",
+        "account": "salsacamaraoficial",
+        "date": "2026-12-03",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "homenaje-a-la-sonora-matancera-con-orlando-y-su-5-dic",
+        "title": "Homenaje a la Sonora Matancera con Orlando y Su Sonora",
+        "account": "salsacamaraoficial",
+        "date": "2026-12-05",
+        "detail": "Flash confirmó la lectura"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 1,
+      "corrected": 1,
+      "merged": 1,
+      "reread": 2
     }
   }
 ]
