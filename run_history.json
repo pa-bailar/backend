@@ -1,84 +1,5 @@
 [
   {
-    "finished_at": "2026-10-02T13:31:23-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/37046081524",
-    "started_at": null,
-    "site_data_at": null,
-    "data_changed": null,
-    "accounts": 1,
-    "failed_accounts": [
-      "zafradance"
-    ],
-    "read_accounts": [],
-    "skipped_accounts": [
-      "bembeacademiadebaile",
-      "esferalatinaoficial",
-      "madyumdance",
-      "academiadebailepasolatino",
-      "bureodancestudio",
-      "ludancestudios",
-      "ritmosacademiadebaile",
-      "rpdancestudio",
-      "salsalatina.villaluz",
-      "salsalatina.alsacia",
-      "foururbandanc",
-      "bailabo_studio",
-      "studio110dance",
-      "bogotadanceclub.academy",
-      "academyfeel",
-      "soondanz_company",
-      "imperiolatino",
-      "ikubambayadanza",
-      "mambo_y_control",
-      "distritosocialbog",
-      "danceinmotionclub",
-      "tubailecom",
-      "mambolei_",
-      "mover__se",
-      "showstarscol",
-      "festivalsalsaalparque",
-      "salsabravadancehallpicante",
-      "reyesdelasalsa.col",
-      "bachatamania_bogota",
-      "germanbaila",
-      "_olorumcongress",
-      "tributo.salsayjazz",
-      "ritmomoderno",
-      "terrazasalsera",
-      "discojaguar.bta"
-    ],
-    "posts_analyzed": 0,
-    "events_new": 0,
-    "events_merged": 0,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 0,
-    "rate_limited": true,
-    "out_of_time": false,
-    "gemini_requests": {},
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": null,
-    "instagram_usage_detail": {},
-    "instagram_reads": null,
-    "instagram_stop": null,
-    "upgrade_changes": {},
-    "upgraded": 0,
-    "upgrade_reads": 0,
-    "upgrade_misses": 0,
-    "triage_checked": 0,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {}
-  },
-  {
     "finished_at": "2026-10-02T21:11:20-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/37088209223",
     "started_at": null,
@@ -16863,40 +16784,7 @@
       "fetch:bailabo_studio",
       "fetch:el_panteon_de_la_salsa"
     ],
-    "changes": [
-      {
-        "kind": "corrected",
-        "id": "workshop-con-julia-pericas-1-dic",
-        "title": "Workshop con Julia Pericas",
-        "account": "bureodancestudio",
-        "date": "2026-12-01",
-        "detail": "Flash cambió los ritmos"
-      },
-      {
-        "kind": "corrected",
-        "id": "14-canonazos-con-pastor-lopez-friends-3-dic",
-        "title": "14 Cañonazos con Pastor López & Friends",
-        "account": "bilongocolombia",
-        "date": "2026-12-03",
-        "detail": "Flash cambió los ritmos"
-      },
-      {
-        "kind": "corrected",
-        "id": "14-canonazos-con-pastor-lopez-friends-10-dic",
-        "title": "14 Cañonazos con Pastor López & Friends",
-        "account": "bilongocolombia",
-        "date": "2026-12-10",
-        "detail": "Flash cambió los ritmos"
-      },
-      {
-        "kind": "corrected",
-        "id": "14-canonazos-con-pastor-lopez-friends-17-dic",
-        "title": "14 Cañonazos con Pastor López & Friends",
-        "account": "bilongocolombia",
-        "date": "2026-12-17",
-        "detail": "Flash cambió los ritmos"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "corrected": 4
@@ -19382,6 +19270,266 @@
       "merged": 2,
       "reread": 2,
       "archived": 4
+    }
+  },
+  {
+    "finished_at": "2026-12-04T06:52:35-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/47325771981",
+    "started_at": "2026-12-04T06:30:45-05:00",
+    "site_data_at": "2026-12-04T03:19:43-05:00",
+    "data_changed": true,
+    "accounts": 38,
+    "failed_accounts": [
+      "foururbandanc"
+    ],
+    "read_accounts": [
+      "academia_cowork",
+      "acaparchamos",
+      "arrollando.dc",
+      "aseismanos",
+      "bailarito",
+      "bulevarsalsabar",
+      "callejonsalsa",
+      "cordillerafestival",
+      "discojaguar.bta",
+      "elgocepagano",
+      "espacio.64",
+      "fernandoespanadj",
+      "foururbandanc",
+      "fredyysaraoficial",
+      "herencialatinad.c",
+      "ikubambayadanza",
+      "iledanza",
+      "ilhehabana",
+      "jaleocompetencia_",
+      "juancho__salsita",
+      "lamecanica_original",
+      "lanenamagdalena",
+      "latinproductioncolombia",
+      "latrinidaddelasalsa",
+      "madyumdance",
+      "mambolei_",
+      "mundanobaroficial",
+      "oronegroclub",
+      "pachanga_y_pochola",
+      "rpdancestudio",
+      "salsaculto",
+      "salsalatina.villaluz",
+      "salsaysonoficial",
+      "sonorasocialclub_",
+      "studio110dance",
+      "tibaduiza__",
+      "tributo.salsayjazz",
+      "tubailecom"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 12,
+    "events_new": 0,
+    "events_merged": 10,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 9,
+      "gemini-3.8-flash": 6,
+      "gemini-3.6-flash": 6
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 52,
+    "instagram_usage_detail": {
+      "call_count": 16,
+      "total_cputime": 0,
+      "total_time": 52
+    },
+    "instagram_reads": {
+      "accounts": 41,
+      "mean_seconds": 1.63,
+      "median_seconds": 1.72,
+      "max_seconds": 2.53,
+      "mean_cost": 1.3,
+      "max_cost": 3,
+      "max_cost_account": "espacio.64",
+      "headers": {
+        "X-App-Usage": 41
+      },
+      "expected_cost": 3
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {
+      "compared": 8,
+      "dropped": 0,
+      "event_type": 1,
+      "start_time": 1
+    },
+    "upgraded": 5,
+    "upgrade_reads": 3,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:foururbandanc",
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa"
+    ],
+    "changes": [
+      {
+        "kind": "corrected",
+        "id": "los-titanes-de-la-salsa-2-6-dic",
+        "title": "Los Titanes de la Salsa 2",
+        "account": "fernandoespanadj",
+        "date": "2026-12-06",
+        "detail": "Flash cambió el tipo"
+      },
+      {
+        "kind": "corrected",
+        "id": "retro-night-the-last-dance-2026-12-dic",
+        "title": "Retro Night: The Last Dance 2026",
+        "account": "soondanz_company",
+        "date": "2026-12-12",
+        "detail": "Flash cambió la hora"
+      },
+      {
+        "kind": "merged",
+        "id": "elysium-madyum-gran-aniversario-2026-5-dic",
+        "title": "Elysium Madyum Gran Aniversario 2026",
+        "account": "madyumdance",
+        "date": "2026-12-05",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "conclave-orq-5-dic",
+        "title": "Conclave Orq.",
+        "account": "elgocepagano",
+        "date": "2026-12-05",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "guajeo-4-dic",
+        "title": "Guajeo",
+        "account": "elgocepagano",
+        "date": "2026-12-04",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "titanes-de-la-salsa-6-dic",
+        "title": "Titanes de la salsa",
+        "account": "elgocepagano",
+        "date": "2026-12-06",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "bongolaye-salsa-band-11-dic",
+        "title": "Bongolaye Salsa Band",
+        "account": "elgocepagano",
+        "date": "2026-12-11",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "ajisocios-12-dic",
+        "title": "Ajisocios",
+        "account": "elgocepagano",
+        "date": "2026-12-12",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "zapato-viejo-18-dic",
+        "title": "Zapato viejo",
+        "account": "elgocepagano",
+        "date": "2026-12-18",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "gaiteros-de-san-jacinto-iv-generacion-19-dic",
+        "title": "Gaiteros de San Jacinto IV generación",
+        "account": "elgocepagano",
+        "date": "2026-12-19",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "rumba-pagana-23-dic",
+        "title": "Rumba Pagana",
+        "account": "elgocepagano",
+        "date": "2026-12-23",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "mero-christmas-30-dic",
+        "title": "Mero Christmas",
+        "account": "elgocepagano",
+        "date": "2026-12-30",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "reread",
+        "id": "fiesta-de-fin-de-ano-11-dic",
+        "title": "Fiesta de Fin de Año",
+        "account": "ritmosacademiadebaile",
+        "date": "2026-12-11",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "la-pambele-monte-adentro-cerro-arriba-12-dic",
+        "title": "La Pambelé - Monte Adentro (Cerro Arriba)",
+        "account": "lanenamagdalena",
+        "date": "2026-12-12",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "taller-de-salsa-en-parejas-retro-night-12-dic",
+        "title": "Taller de Salsa en Parejas - Retro Night",
+        "account": "soondanz_company",
+        "date": "2026-12-12",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "taller-de-bachata-style-retro-night-12-dic",
+        "title": "Taller de Bachata Style - Retro Night",
+        "account": "soondanz_company",
+        "date": "2026-12-12",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "taller-de-bachata-social-retro-night-12-dic",
+        "title": "Taller de Bachata Social - Retro Night",
+        "account": "soondanz_company",
+        "date": "2026-12-12",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "intensivo-de-salsa-calena-13-dic",
+        "title": "Intensivo de Salsa Caleña",
+        "account": "danitello22",
+        "date": "2026-12-13",
+        "detail": "Flash confirmó la lectura"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "corrected": 2,
+      "merged": 10,
+      "reread": 6
     }
   }
 ]
