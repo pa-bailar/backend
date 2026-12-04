@@ -114,7 +114,7 @@
   "soondanz_company": {
     "first_seen": "2026-10-02",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:04:10-05:00",
+    "last_swept_at": "2026-12-03T21:20:30-05:00",
     "latest_post": "2026-12-02",
     "unreadable": {}
   },
@@ -142,7 +142,7 @@
   "distritosocialbog": {
     "first_seen": "2026-10-02",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:04:13-05:00",
+    "last_swept_at": "2026-12-03T21:20:31-05:00",
     "latest_post": "2026-12-02",
     "unreadable": {}
   },
@@ -191,7 +191,7 @@
   "salsabravadancehallpicante": {
     "first_seen": "2026-10-02",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:03:37-05:00",
+    "last_swept_at": "2026-12-03T21:20:29-05:00",
     "latest_post": "2026-11-23",
     "unreadable": {}
   },
@@ -457,7 +457,7 @@
   "danitello22": {
     "first_seen": "2026-10-04",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:04:44-05:00",
+    "last_swept_at": "2026-12-03T21:20:34-05:00",
     "latest_post": "2026-12-02",
     "unreadable": {}
   },
@@ -562,7 +562,7 @@
   "originalstepdance": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:01:13-05:00",
+    "last_swept_at": "2026-12-03T21:17:30-05:00",
     "latest_post": "2026-12-01",
     "unreadable": {}
   },
@@ -702,8 +702,8 @@
   "galeriacafelibro": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:03:36-05:00",
-    "latest_post": "2026-12-02",
+    "last_swept_at": "2026-12-03T21:20:27-05:00",
+    "latest_post": "2026-12-03",
     "unreadable": {}
   },
   "casaquiebracanto": {
@@ -863,15 +863,15 @@
   "ladiezluxury_outlet": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:01:11-05:00",
+    "last_swept_at": "2026-12-03T21:17:29-05:00",
     "latest_post": "2026-11-28",
     "unreadable": {}
   },
   "quemaquequema": {
     "first_seen": "2026-10-05",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:02:59-05:00",
-    "latest_post": "2026-12-02",
+    "last_swept_at": "2026-12-03T21:19:46-05:00",
+    "latest_post": "2026-12-03",
     "unreadable": {}
   },
   "sonorasocialclub_": {
@@ -954,7 +954,7 @@
   "dannysalsita.lafabrica": {
     "first_seen": "2026-10-26",
     "backfill_done": true,
-    "last_swept_at": "2026-12-02T21:04:14-05:00",
+    "last_swept_at": "2026-12-03T21:20:33-05:00",
     "latest_post": "2026-11-28",
     "unreadable": {}
   }

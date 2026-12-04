@@ -16739,64 +16739,7 @@
       "fetch:bailabo_studio",
       "fetch:el_panteon_de_la_salsa"
     ],
-    "changes": [
-      {
-        "kind": "provisional",
-        "id": "workshop-con-julia-pericas-1-dic",
-        "title": "Workshop con Julia Pericas",
-        "account": "bureodancestudio",
-        "date": "2026-12-01",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "movimiento-irregular-clinica-de-experimentacion-30-nov",
-        "title": "Movimiento Irregular - Clínica de Experimentación Coreográfica",
-        "account": "danzaenlaciudad",
-        "date": "2026-11-30",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "14-canonazos-con-pastor-lopez-friends-3-dic",
-        "title": "14 Cañonazos con Pastor López & Friends",
-        "account": "bilongocolombia",
-        "date": "2026-12-03",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "14-canonazos-con-pastor-lopez-friends-10-dic",
-        "title": "14 Cañonazos con Pastor López & Friends",
-        "account": "bilongocolombia",
-        "date": "2026-12-10",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "14-canonazos-con-pastor-lopez-friends-17-dic",
-        "title": "14 Cañonazos con Pastor López & Friends",
-        "account": "bilongocolombia",
-        "date": "2026-12-17",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "merged",
-        "id": "bachata-social-congress-2027-24-jun",
-        "title": "Bachata Social Congress 2027",
-        "account": "bachatasocialcongresss",
-        "date": "2027-06-24",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "ecos-en-movimiento-clausura-mover-se-2026-13-dic",
-        "title": "Ecos en Movimiento - Clausura Mover-sé 2026",
-        "account": "mover__se",
-        "date": "2026-12-13",
-        "detail": "otra publicación"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "provisional": 5,
@@ -19098,6 +19041,189 @@
     "changes_left_out": 0,
     "change_counts": {
       "merged": 2
+    }
+  },
+  {
+    "finished_at": "2026-12-03T21:33:46-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/47248147097",
+    "started_at": "2026-12-03T21:17:27-05:00",
+    "site_data_at": "2026-12-03T06:47:13-05:00",
+    "data_changed": true,
+    "accounts": 9,
+    "failed_accounts": [],
+    "read_accounts": [
+      "danitello22",
+      "dannysalsita.lafabrica",
+      "distritosocialbog",
+      "galeriacafelibro",
+      "ladiezluxury_outlet",
+      "originalstepdance",
+      "quemaquequema",
+      "salsabravadancehallpicante",
+      "soondanz_company"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 5,
+    "events_new": 2,
+    "events_merged": 2,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 5,
+      "gemini-3.8-flash": 6,
+      "gemini-3.6-flash": 11
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 15,
+    "instagram_usage_detail": {
+      "call_count": 6,
+      "total_cputime": 0,
+      "total_time": 15
+    },
+    "instagram_reads": {
+      "accounts": 16,
+      "mean_seconds": 1.29,
+      "median_seconds": 1.28,
+      "max_seconds": 1.79,
+      "mean_cost": 1.0,
+      "max_cost": 2,
+      "max_cost_account": "galeriacafelibro",
+      "headers": {
+        "X-App-Usage": 16
+      },
+      "expected_cost": 2
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {
+      "compared": 7,
+      "dropped": 0,
+      "title": 2,
+      "venue": 1,
+      "event_type": 1
+    },
+    "upgraded": 7,
+    "upgrade_reads": 7,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc"
+    ],
+    "changes": [
+      {
+        "kind": "new",
+        "id": "banda-en-vivo-5-dic",
+        "title": "Banda en vivo",
+        "account": "quemaquequema",
+        "date": "2026-12-05",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "banda-en-vivo-6-dic",
+        "title": "Banda en vivo",
+        "account": "quemaquequema",
+        "date": "2026-12-06",
+        "detail": null
+      },
+      {
+        "kind": "corrected",
+        "id": "rumba-en-vivo-con-la-coco-latina-5-dic",
+        "title": "Orquesta La Fórmula ¡Aires de Navidad!",
+        "account": "galeriacafelibro",
+        "date": "2026-12-05",
+        "detail": "Flash cambió el título y el lugar"
+      },
+      {
+        "kind": "corrected",
+        "id": "salsa-vs-dembow-4-dic",
+        "title": "Salsa vs Dembow",
+        "account": "parchexbogota",
+        "date": "2026-12-04",
+        "detail": "Flash cambió el tipo"
+      },
+      {
+        "kind": "corrected",
+        "id": "fiesta-de-blanco-5-dic",
+        "title": "La Noche de Blanco",
+        "account": "pachanga_y_pochola",
+        "date": "2026-12-05",
+        "detail": "Flash cambió el título"
+      },
+      {
+        "kind": "merged",
+        "id": "nick-salas-orquesta-3-dic",
+        "title": "Nick Salas Orquesta",
+        "account": "galeriacafelibro",
+        "date": "2026-12-03",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "nick-salas-orquesta-10-dic",
+        "title": "Nick Salas Orquesta",
+        "account": "galeriacafelibro",
+        "date": "2026-12-10",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "reread",
+        "id": "son-cubano-en-vivo-3-dic",
+        "title": "Son Cubano en Vivo",
+        "account": "quemaquequema",
+        "date": "2026-12-03",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "orquesta-la-formula-5-dic",
+        "title": "Orquesta La Formula",
+        "account": "galeriacafelibro",
+        "date": "2026-12-05",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "junte-desobediente-decembrino-4-dic",
+        "title": "Junte Desobediente Decembrino",
+        "account": "el_bochinche_cafe_",
+        "date": "2026-12-04",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "velitas-party-tinder-bailable-5-dic",
+        "title": "Velitas Party – Tinder Bailable",
+        "account": "bogotadanceclub",
+        "date": "2026-12-05",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "salsa-desde-cero-5-dic",
+        "title": "Salsa desde cero",
+        "account": "iledanza",
+        "date": "2026-12-05",
+        "detail": "Flash confirmó la lectura"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 2,
+      "corrected": 3,
+      "merged": 2,
+      "reread": 5
     }
   }
 ]
