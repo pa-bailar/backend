@@ -231,6 +231,19 @@ jobs:
         with:
           persist-credentials: false
 
+      # For step 1b to set a waiting data PR back to merge itself: the bot's token for the site repository only,
+      # minted before any third-party code runs, and given to that step alone. If it can't be minted, step 1b waits
+      # as before.
+      - name: Get a token for a waiting data PR (pa-bailar-bot)
+        id: wait_app
+        continue-on-error: true
+        uses: actions/create-github-app-token@v3
+        with:
+          app-id: ${{ vars.APP_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          owner: ${{ env.SITE_OWNER }}
+          repositories: ${{ env.SITE_REPO }}
+
       # The sweep reads the events from the site's main: if an earlier data PR never merged (its ci failed,
       # or it timed out), sweeping now would leave its events behind for good (their posts are already marked
       # as analyzed). Stop until it's merged or fixed; the failed run emails, like any failure.
@@ -245,8 +258,10 @@ jobs:
         id: wait
         env:
           GH_TOKEN: ${{ github.token }}
+          BOT_TOKEN: ${{ steps.wait_app.outputs.token }}
         run: |
           deadline=$(( $(date +%s) + OPEN_DATA_PR_WAIT_MINUTES * 60 ))
+          checked_merge=false
           while true; do
             # The REST list, not `gh pr list --label` (a search): this run's token searches only this repository, so
             # the search came back empty and runs went on past unmerged data PRs (#194–#198, #212; 10–17 Oct 2026).
@@ -258,6 +273,21 @@ jobs:
               api_failed=true
             fi
             if [ "$api_failed" = false ] && [ -z "$open" ]; then break; fi
+            # GitHub can stop a data PR from merging itself: #365's auto-merge went off two seconds after its ci passed
+            # (5 Dec 2026, no incident, nothing new on main), and the 3:00 and 6:30 sweeps waited on it and failed. Once
+            # a run, each open data PR not set to merge itself is set again (merge-when-green.sh; ci still has to pass).
+            if [ "$api_failed" = false ] && [ "$checked_merge" = false ] && [ -n "$BOT_TOKEN" ]; then
+              checked_merge=true
+              for url in $open; do
+                set_to_merge="$(GH_TOKEN="$BOT_TOKEN" gh pr view "$url" --json autoMergeRequest \
+                  --jq '.autoMergeRequest != null' || echo unknown)"
+                if [ "$set_to_merge" = false ]; then
+                  echo "$url wasn't set to merge itself: setting it again."
+                  GH_TOKEN="$BOT_TOKEN" MERGE_RETRY_WAITS="5 10" \
+                    bash "$GITHUB_WORKSPACE/.github/scripts/merge-when-green.sh" "$url" || true
+                fi
+              done
+            fi
             past_deadline=false
             if [ "$(date +%s)" -gt "$deadline" ]; then past_deadline=true; fi  # read once: both checks agree
             # The two reports below follow health.report_markdown's layout (no Python before the checkouts).
