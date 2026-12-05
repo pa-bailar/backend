@@ -180,6 +180,7 @@ ilhehabana              bar  # Cuban-themed restaurant, bar and gallery with liv
 restaurantecasadecitas  bar  # Peruvian restaurant with live music and rumba
 ladiezluxury_outlet     bar  # Night venue focused on salsa music and dancing
 quemaquequema           bar  # Restaurant-bar with live music and salsa
+salsaalperreo           bar  # Salsa al Perreo Bar (the owner, 5 Dec 2026)
 
 # General bars, clubs and cultural spaces that also hold salsa or bachata nights: only those count. `solo:`: a
 # post whose caption names neither style is left out before any Gemini request.
