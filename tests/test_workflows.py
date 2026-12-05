@@ -105,9 +105,9 @@ def test_cron_job_org_starts_every_sweep_and_github_schedules_none():
     assert config.SWEEP_TIMES == ("03:00", "06:30", "21:00")
 
 
-def wait_step_script() -> str:
-    """The wait's commands, as the runner gets them (bash -e), with no pause between its checks."""
-    job = SWEEP[step("Make sure the last data PR merged") :]
+def wait_step_script(name: str = "Make sure the last data PR merged") -> str:
+    """A step's commands (step 1b's by default), as the runner gets them (bash -e), with no pause between its checks."""
+    job = SWEEP[step(name) :]
     job = job[: job.index("\n      - ", 1)]
     lines = job[job.index("run: |\n") + len("run: |\n") :].splitlines()
     script = []
@@ -269,24 +269,75 @@ def test_a_pr_that_never_could_be_set_fails_and_says_so(tmp_path):
 
 
 def test_every_bot_pr_is_set_to_merge_itself_through_the_script():
-    """No workflow or action calls `gh pr merge --auto` itself: one failure from GitHub there left a PR unmerged."""
+    """No workflow or action calls `gh pr merge --auto` itself: one failure from GitHub there left a PR unmerged. (Step
+    13's plain merge, of a PR whose checks passed, is the other way in.)"""
     github = ROOT / ".github"
     direct = [
         path.relative_to(ROOT).as_posix()
         for path in github.rglob("*")
-        if path.is_file() and path != MERGE_WHEN_GREEN and "gh pr merge" in path.read_text(encoding="utf-8")
+        if path.is_file()
+        and path != MERGE_WHEN_GREEN
+        and re.search(r"gh pr merge[^\n]*--auto", path.read_text(encoding="utf-8"))
     ]
     assert direct == []
     action = (github / "actions" / "save-accounts" / "action.yml").read_text(encoding="utf-8")
     assert "merge-when-green.sh" in action and "merge-when-green.sh" in SWEEP
 
 
-def test_a_data_pr_that_cant_merge_itself_fails_the_run_after_the_state_is_saved():
-    """Its events are in the PR, so the state keeps its posts read (the PR step succeeds), and the run still fails,
-    before the health check's ping, so both email."""
-    fail = step("Fail if the data PR can't merge itself")
-    assert step("Save the sweep state") < fail < step("Report to the health check")
-    assert "steps.pr.outputs.unarmed == 'true'" in SWEEP[fail : SWEEP.index("\n      - ", fail + 1)]
+def run_merge_wait(tmp_path: Path, gh_answers: list[str], minutes: int = 20) -> tuple[int, str]:
+    """Run step 13 (the wait for this run's data PR) with a fake `gh` (fake_gh's answers: "<state> <mergeStateStatus>"
+    for a look, "none" for a merge that works)."""
+    script = tmp_path / "merge.sh"
+    script.write_text(wait_step_script("Wait for the data PR to merge"), encoding="utf-8", newline="\n")
+    report = tmp_path / "health.md"
+    env = fake_gh(tmp_path, gh_answers) | {
+        "PR_URL": "https://github.com/pa-bailar/pa-bailar.github.io/pull/365",
+        "MERGE_TIMEOUT_MINUTES": str(minutes),
+        "HEALTH_REPORT_FILE": report.as_posix(),
+    }
+    done = subprocess.run([bash(), "-e", script.as_posix()], env=env, capture_output=True, text=True, check=False)
+    return done.returncode, report.read_text(encoding="utf-8") if report.exists() else ""
+
+
+def test_every_sweep_waits_for_its_own_data_pr():
+    """A sweep that succeeded means its data is on the site (CONTEXT.md §7): until 5 Dec 2026 only an owner's request
+    waited, and a PR GitHub didn't merge was found by the next sweep, which failed on it."""
+    wait = SWEEP[step("Wait for the data PR to merge") :]
+    condition = wait[: wait.index("run: |")]
+    assert "steps.pr.outputs.url != ''" in condition and "inputs.issue" not in condition
+    assert step("Save the sweep state") < step("Wait for the data PR to merge") < step("Report to the health check")
+
+
+def test_a_data_pr_that_merged_itself_ends_the_wait(tmp_path):
+    code, _ = run_merge_wait(tmp_path, ["OPEN BLOCKED", "MERGED CLEAN"])  # ci running, then merged by GitHub
+    assert code == 0
+    assert gh_calls(tmp_path, "pr merge") == 0
+
+
+def test_a_green_data_pr_github_didnt_merge_is_merged_by_the_sweep(tmp_path):
+    """5 Dec 2026: GitHub turned #365's auto-merge off two seconds after its ci passed. CLEAN twice: merged here."""
+    code, _ = run_merge_wait(tmp_path, ["OPEN BLOCKED", "OPEN CLEAN", "OPEN CLEAN", "none", "MERGED CLEAN"])
+    assert code == 0
+    assert gh_calls(tmp_path, "pr merge") == 1
+
+
+def test_a_failed_look_or_merge_is_tried_again(tmp_path):
+    answers = ["fail", "OPEN CLEAN", "OPEN CLEAN", "fail", "OPEN CLEAN", "none", "MERGED CLEAN"]
+    code, _ = run_merge_wait(tmp_path, answers)
+    assert code == 0
+    assert gh_calls(tmp_path, "pr merge") == 2
+
+
+def test_a_data_pr_whose_ci_fails_fails_the_run_and_says_so(tmp_path):
+    code, report = run_merge_wait(tmp_path, ["OPEN BLOCKED"], minutes=0)
+    assert code == 1
+    assert "did not merge within 0 minutes" in report
+    assert gh_calls(tmp_path, "pr merge") == 0  # never merged past its checks
+
+
+def test_a_closed_data_pr_fails_the_run(tmp_path):
+    code, _ = run_merge_wait(tmp_path, ["CLOSED CLEAN"])
+    assert code == 1
 
 
 PR_365 = "https://github.com/pa-bailar/pa-bailar.github.io/pull/365"
