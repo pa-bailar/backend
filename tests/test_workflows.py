@@ -142,7 +142,7 @@ def fake_gh(tmp_path: Path, answers: list[str]) -> dict[str, str]:
     fake = bin_dir / "gh"
     fake.write_text(
         "#!/bin/bash\n"
-        f'echo x >> "{calls}"; n=$(wc -l < "{calls}")\n'
+        f'echo "$*" >> "{calls}"; n=$(wc -l < "{calls}")\n'
         f'answer=$(sed -n "${{n}}p" "{answers_file}"); [ -n "$answer" ] || answer=$(tail -n 1 "{answers_file}")\n'
         'if [ "$answer" = fail ]; then echo "HTTP 502" >&2; exit 1; fi\n'
         'if [ "$answer" != none ]; then echo "$answer"; fi\n',
@@ -153,12 +153,14 @@ def fake_gh(tmp_path: Path, answers: list[str]) -> dict[str, str]:
     return {"PATH": f"{bin_dir.as_posix()}:/usr/bin:/bin:/mingw64/bin", "HOME": tmp_path.as_posix()} | NO_CRLF
 
 
-def gh_calls(tmp_path: Path) -> int:
-    return len((tmp_path / "calls").read_text().splitlines())
+def gh_calls(tmp_path: Path, command: str = "") -> int:
+    """How many times the fake `gh` was called (with `command`: only calls starting with it, e.g. "pr merge")."""
+    return sum(1 for line in (tmp_path / "calls").read_text().splitlines() if line.startswith(command))
 
 
-def run_wait(tmp_path: Path, gh_answers: list[str], minutes: int) -> tuple[int, str]:
-    """Run the wait with a fake `gh` (fake_gh's answers)."""
+def run_wait(tmp_path: Path, gh_answers: list[str], minutes: int, bot: bool = False) -> tuple[int, str]:
+    """Run the wait with a fake `gh` (fake_gh's answers); `bot`: with the bot's token (step 1b's own), so it can set a
+    waiting data PR back to merge itself."""
     script = tmp_path / "wait.sh"
     env = fake_gh(tmp_path, gh_answers)
     script.write_text(wait_step_script(), encoding="utf-8", newline="\n")
@@ -168,6 +170,9 @@ def run_wait(tmp_path: Path, gh_answers: list[str], minutes: int) -> tuple[int, 
         "SITE_REPO": "pa-bailar.github.io",
         "OPEN_DATA_PR_WAIT_MINUTES": str(minutes),
         "HEALTH_REPORT_FILE": report.as_posix(),
+        "BOT_TOKEN": "bot-token" if bot else "",
+        "GITHUB_WORKSPACE": ROOT.as_posix(),
+        "MERGE_RETRY_WAITS": "0",
     }
     done = subprocess.run([bash(), "-e", script.as_posix()], env=env, capture_output=True, text=True, check=False)
     return done.returncode, report.read_text(encoding="utf-8") if report.exists() else ""
@@ -282,3 +287,34 @@ def test_a_data_pr_that_cant_merge_itself_fails_the_run_after_the_state_is_saved
     fail = step("Fail if the data PR can't merge itself")
     assert step("Save the sweep state") < fail < step("Report to the health check")
     assert "steps.pr.outputs.unarmed == 'true'" in SWEEP[fail : SWEEP.index("\n      - ", fail + 1)]
+
+
+PR_365 = "https://github.com/pa-bailar/pa-bailar.github.io/pull/365"
+
+
+def test_the_wait_sets_a_data_pr_github_stopped_back_to_merge_itself(tmp_path):
+    """5 Dec 2026: GitHub turned #365's auto-merge off two seconds after its ci passed; the 3:00 and 6:30 sweeps waited
+    on it and failed. Listed open, not set to merge itself, set again, then merged: the run goes on."""
+    code, _ = run_wait(tmp_path, [PR_365, "false", "none", "none"], minutes=20, bot=True)
+    assert code == 0
+    assert gh_calls(tmp_path) == 4  # the list, the PR's setting, setting it, the list again (empty)
+
+
+def test_the_wait_leaves_a_data_pr_already_set_to_merge_itself(tmp_path):
+    code, _ = run_wait(tmp_path, [PR_365, "true", "none"], minutes=20, bot=True)
+    assert code == 0
+    assert gh_calls(tmp_path) == 3  # the list, the PR's setting (set: left alone), the list again
+
+
+def test_the_wait_sets_a_data_pr_again_once_a_run_and_still_stops_on_one_that_wont_merge(tmp_path):
+    """A PR set again that still doesn't merge (its ci failed) stops the run as before, set only once."""
+    code, report = run_wait(tmp_path, [PR_365, "false", "none", PR_365], minutes=0, bot=True)
+    assert code == 1
+    assert "A data PR has not merged" in report
+    assert gh_calls(tmp_path, "pr view") == 1 and gh_calls(tmp_path, "pr merge") == 1
+
+
+def test_without_the_bots_token_the_wait_only_waits(tmp_path):
+    code, _ = run_wait(tmp_path, [PR_365, "none"], minutes=20)
+    assert code == 0
+    assert gh_calls(tmp_path) == 2
