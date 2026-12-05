@@ -160,6 +160,9 @@ The rules are in `WORKSPACE.md`; these are the lessons behind them.
   site's "Actualizado" date against the last sweep that changed events, and that step 1b ran. A sweep fails when the
   previous data PR stays open (step 1b), so on 2–3 Nov a date-bound unit test cost four sweeps: since site #274 a
   data-only PR skips the unit tests (they test the code), and only the data check and the build gate the events.
+  Since 5 Dec every sweep waits for its own data PR (step 13) and merges it when GitHub's auto-merge didn't (GitHub
+  dropped it on 23 Nov and 5 Dec, and the next sweeps failed on the open PR): a sweep that succeeded now means its
+  data is on the site.
 - **A safety check must be seen to fire:** step 1b's wait (added 3 Oct) never once waited until 17 Oct; its test only
   checked where the step sat. Test a guard against the real condition it guards, and check a date-dependent fix
   on several days and hours, not one (a Monday missed the Saturday-only failure). A new counter that stays 0 is a
