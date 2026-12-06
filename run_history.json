@@ -1,83 +1,5 @@
 [
   {
-    "finished_at": "2026-10-04T09:03:25-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/37207634002",
-    "started_at": null,
-    "site_data_at": null,
-    "data_changed": null,
-    "accounts": 31,
-    "failed_accounts": [],
-    "read_accounts": [
-      "academia_cowork",
-      "academiaalmadetangoe",
-      "academiadebailepasolatino",
-      "academyfeel",
-      "bailabo_studio",
-      "bembeacademiadebaile",
-      "bogotadanceclub.academy",
-      "bureodancestudio",
-      "danceinmotionclub",
-      "distritosocialbog",
-      "esferalatinaoficial",
-      "espacio.64",
-      "foururbandanc",
-      "ikubambayadanza",
-      "imperiolatino",
-      "ludancestudios",
-      "madyumdance",
-      "mambo_y_control",
-      "mambolei_",
-      "mover__se",
-      "proyectourbandance",
-      "ritmosacademiadebaile",
-      "rpdancestudio",
-      "salsalatina.alsacia",
-      "salsalatina.villaluz",
-      "showstarscol",
-      "soondanz_company",
-      "studio110dance",
-      "studiolatindance",
-      "tubailecom",
-      "zafradance"
-    ],
-    "skipped_accounts": [
-      "lacoartadacentrocultural"
-    ],
-    "posts_analyzed": 4,
-    "events_new": 0,
-    "events_merged": 1,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 0,
-    "rate_limited": false,
-    "out_of_time": false,
-    "gemini_requests": {
-      "gemini-3.5-flash-lite": 4,
-      "gemini-3.8-flash": 4
-    },
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": 48,
-    "instagram_usage_detail": {},
-    "instagram_reads": null,
-    "instagram_stop": null,
-    "upgrade_changes": {},
-    "upgraded": 0,
-    "upgrade_reads": 0,
-    "upgrade_misses": 0,
-    "triage_checked": 0,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {}
-  },
-  {
     "finished_at": "2026-10-04T21:25:49-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/37253619237",
     "started_at": null,
@@ -17091,104 +17013,7 @@
       "fetch:el_panteon_de_la_salsa",
       "fetch:foururbandanc"
     ],
-    "changes": [
-      {
-        "kind": "new",
-        "id": "bachatamania-social-edicion-navidena-19-dic",
-        "title": "Bachatamanía Social - Edición Navideña",
-        "account": "bachatamania_bogota",
-        "date": "2026-12-19",
-        "detail": null
-      },
-      {
-        "kind": "provisional",
-        "id": "velitas-party-tinder-bailable-5-dic",
-        "title": "Velitas Party – Tinder Bailable",
-        "account": "bogotadanceclub",
-        "date": "2026-12-05",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "running-party-de-los-morochos-6-dic",
-        "title": "Running Party de Los Morochos",
-        "account": "soywiwioficial",
-        "date": "2026-12-06",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "jacobo-velez-la-mambanegra-lanzamiento-radio-mamba-4-dic",
-        "title": "Jacobo Velez & La Mambanegra: Lanzamiento Radio Mamba Internacional",
-        "account": "casaquiebracanto",
-        "date": "2026-12-04",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "jueves-de-son-gozon-con-rumbankere-3-dic",
-        "title": "Jueves de Son Gozón con Rumbankere",
-        "account": "salsacamaraoficial",
-        "date": "2026-12-03",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "homenaje-a-la-sonora-matancera-con-orlando-y-su-5-dic",
-        "title": "Homenaje a la Sonora Matancera con Orlando y Su Sonora",
-        "account": "salsacamaraoficial",
-        "date": "2026-12-05",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "fiesta-de-fin-de-ano-11-dic",
-        "title": "Fiesta de Fin de Año",
-        "account": "ritmosacademiadebaile",
-        "date": "2026-12-11",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "provisional",
-        "id": "velitas-holiday-7-dic",
-        "title": "VELITAS HOLIDAY",
-        "account": "elratonsalsaclub",
-        "date": "2026-12-07",
-        "detail": "leído por un modelo más liviano: Flash lo relee después"
-      },
-      {
-        "kind": "updated",
-        "id": "workshop-con-julia-pericas-1-dic",
-        "title": "Workshop con Julia Pericas",
-        "account": "bureodancestudio",
-        "date": "2026-12-01",
-        "detail": "publicación editada: cambió el lugar"
-      },
-      {
-        "kind": "merged",
-        "id": "bachata-social-congress-2027-24-jun",
-        "title": "Bachata Social Congress 2027",
-        "account": "bachatasocialcongresss",
-        "date": "2027-06-24",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "coca-cola-bailable-6-dic",
-        "title": "Coca-Cola Bailable",
-        "account": "germanbaila",
-        "date": "2026-12-06",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "pegar-un-grito-vagabundo-2-dic",
-        "title": "Pegar un grito vagabundo",
-        "account": "bilongocolombia",
-        "date": "2026-12-02",
-        "detail": "otra publicación"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "new": 1,
@@ -19765,5 +19590,82 @@
       "merged": 3,
       "reread": 2
     }
+  },
+  {
+    "finished_at": "2026-12-06T06:31:25-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/47644124913",
+    "started_at": "2026-12-06T06:30:44-05:00",
+    "site_data_at": "2026-12-06T03:04:36-05:00",
+    "data_changed": false,
+    "accounts": 15,
+    "failed_accounts": [],
+    "read_accounts": [
+      "academia_cowork",
+      "acaparchamos",
+      "discojaguar.bta",
+      "ikubambayadanza",
+      "jaleocompetencia_",
+      "juancho__salsita",
+      "latinproductioncolombia",
+      "mambolei_",
+      "mundanobaroficial",
+      "oronegroclub",
+      "rpdancestudio",
+      "sonorasocialclub_",
+      "studio110dance",
+      "tributo.salsayjazz",
+      "tubailecom"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 4,
+    "events_new": 0,
+    "events_merged": 0,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {},
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 23,
+    "instagram_usage_detail": {
+      "call_count": 5,
+      "total_cputime": 0,
+      "total_time": 23
+    },
+    "instagram_reads": {
+      "accounts": 15,
+      "mean_seconds": 2.63,
+      "median_seconds": 2.4,
+      "max_seconds": 5.95,
+      "mean_cost": 1.64,
+      "max_cost": 2,
+      "max_cost_account": "studio110dance",
+      "headers": {
+        "X-App-Usage": 15
+      },
+      "expected_cost": 2
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 0,
+    "upgrade_reads": 0,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc"
+    ],
+    "changes": [],
+    "changes_left_out": 0,
+    "change_counts": {}
   }
 ]
