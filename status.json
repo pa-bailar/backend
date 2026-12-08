@@ -1,7 +1,116 @@
 {
-  "generated_at": "2026-12-07T06:30:53-05:00",
+  "generated_at": "2026-12-07T21:10:55-05:00",
   "sweeps": {
     "recent": [
+      {
+        "finished_at": "2026-12-07T21:10:54-05:00",
+        "run_url": "https://github.com/pa-bailar/backend/actions/runs/47967202581",
+        "started_at": "2026-12-07T21:00:46-05:00",
+        "site_data_at": "2026-12-07T03:03:37-05:00",
+        "data_changed": true,
+        "accounts": 41,
+        "failed_accounts": [],
+        "read_accounts": [
+          "academiaalmadetangoe",
+          "academiadebailepasolatino",
+          "and1erita",
+          "andonybaron",
+          "babou_candelaria",
+          "bachatamania_bogota",
+          "bachatasocialcongresss",
+          "bogotadanceclub",
+          "bogotadanceclub.academy",
+          "bureodancestudio",
+          "casineafest",
+          "chanchanlatino",
+          "danzaenlaciudad",
+          "dlivingstudio",
+          "efadanza",
+          "el_bochinche_cafe_",
+          "festivalsalsaalparque",
+          "fogal_arte",
+          "frank.de.latorre",
+          "germanbaila",
+          "la33orquesta",
+          "ladiezluxury_outlet",
+          "ludancestudios",
+          "mariavasquezdancer",
+          "meetinghousebogota",
+          "mover__se",
+          "originalstepdance",
+          "parchexbogota",
+          "proyectourbandance",
+          "quemaquequema",
+          "restaurantecasadecitas",
+          "reyesdelasalsa.col",
+          "ritmomoderno",
+          "salsayritmolatino",
+          "sarasandoval.oficial",
+          "showstarscol",
+          "sonrumbero",
+          "soywiwioficial",
+          "studiolatindance",
+          "teffa_mg",
+          "zafradance"
+        ],
+        "skipped_accounts": [],
+        "posts_analyzed": 16,
+        "events_new": 22,
+        "events_merged": 1,
+        "pending": 0,
+        "post_errors": 0,
+        "provisional": 0,
+        "rate_limited": false,
+        "out_of_time": false,
+        "gemini_requests": {
+          "gemini-3.5-flash-lite": 14,
+          "gemini-3.8-flash": 3,
+          "gemini-3.6-flash": 6
+        },
+        "models_unavailable": [],
+        "external_outcomes": {},
+        "external_quarantined": [],
+        "external_problems": {},
+        "instagram_usage": 41,
+        "instagram_usage_detail": {
+          "call_count": 16,
+          "total_cputime": 0,
+          "total_time": 41
+        },
+        "instagram_reads": {
+          "accounts": 41,
+          "mean_seconds": 1.34,
+          "median_seconds": 1.27,
+          "max_seconds": 2.28,
+          "mean_cost": 1.02,
+          "max_cost": 3,
+          "max_cost_account": "andonybaron",
+          "headers": {
+            "X-App-Usage": 41
+          },
+          "expected_cost": 2
+        },
+        "instagram_stop": null,
+        "upgrade_changes": {},
+        "upgraded": 0,
+        "upgrade_reads": 0,
+        "upgrade_misses": 0,
+        "triage_checked": 0,
+        "triage_misses": 0,
+        "batch_requests": 0,
+        "batched_posts": 0,
+        "batch_rereads": 0,
+        "warnings": [
+          "fetch:bailabo_studio",
+          "fetch:el_panteon_de_la_salsa",
+          "fetch:foururbandanc"
+        ],
+        "changes_left_out": 0,
+        "change_counts": {
+          "new": 22,
+          "merged": 1
+        }
+      },
       {
         "finished_at": "2026-12-07T06:30:52-05:00",
         "run_url": "https://github.com/pa-bailar/backend/actions/runs/47810701897",
@@ -347,153 +456,16 @@
         ],
         "changes_left_out": 0,
         "change_counts": {}
-      },
-      {
-        "finished_at": "2026-12-06T03:04:36-05:00",
-        "run_url": "https://github.com/pa-bailar/backend/actions/runs/47625590315",
-        "started_at": "2026-12-06T03:00:59-05:00",
-        "site_data_at": "2026-12-05T21:14:26-05:00",
-        "data_changed": true,
-        "accounts": 49,
-        "failed_accounts": [
-          "el_panteon_de_la_salsa",
-          "foururbandanc"
-        ],
-        "read_accounts": [
-          "_olorumcongress",
-          "alejochacon.co",
-          "arrollando.dc",
-          "aseismanos",
-          "bailalo_improsocial",
-          "bailarito",
-          "bembeacademiadebaile",
-          "bulevarsalsabar",
-          "bulevarsalsarooftop",
-          "callejonsalsa",
-          "clandisfrute",
-          "cordillerafestival",
-          "cremadeajiaco",
-          "danceinmotionclub",
-          "danitello22",
-          "dannysalsita.lafabrica",
-          "distritosocialbog",
-          "ebi_dancecompany",
-          "el_panteon_de_la_salsa",
-          "elgocepagano",
-          "esferalatinaoficial",
-          "espacio.64",
-          "fernandoespanadj",
-          "foururbandanc",
-          "fredyysaraoficial",
-          "galeriacafelibro",
-          "guadalupebar751",
-          "habana93",
-          "herencialatinad.c",
-          "iledanza",
-          "ilhehabana",
-          "imperiolatino",
-          "jen.ssy",
-          "lacoartadacentrocultural",
-          "lamecanica_original",
-          "lanenamagdalena",
-          "latrinidaddelasalsa",
-          "madyumdance",
-          "mambo_y_control",
-          "pachanga_y_pochola",
-          "salsaalperreo",
-          "salsabravadancehallpicante",
-          "salsaculto",
-          "salsalatina.alsacia",
-          "salsalatina.villaluz",
-          "salsaysonoficial",
-          "soondanz_company",
-          "tibaduiza__",
-          "zafiro_project_team"
-        ],
-        "skipped_accounts": [
-          "jaleocompetencia_",
-          "juancho__salsita",
-          "studio110dance",
-          "acaparchamos",
-          "oronegroclub",
-          "tributo.salsayjazz",
-          "latinproductioncolombia",
-          "discojaguar.bta",
-          "rpdancestudio",
-          "sonorasocialclub_",
-          "ikubambayadanza",
-          "mundanobaroficial",
-          "mambolei_",
-          "academia_cowork",
-          "tubailecom"
-        ],
-        "posts_analyzed": 10,
-        "events_new": 1,
-        "events_merged": 3,
-        "pending": 0,
-        "post_errors": 0,
-        "provisional": 0,
-        "rate_limited": false,
-        "out_of_time": false,
-        "gemini_requests": {
-          "gemini-3.5-flash-lite": 9,
-          "gemini-3.8-flash": 6,
-          "gemini-3.6-flash": 2
-        },
-        "models_unavailable": [],
-        "external_outcomes": {},
-        "external_quarantined": [],
-        "external_problems": {},
-        "instagram_usage": 36,
-        "instagram_usage_detail": {
-          "call_count": 20,
-          "total_cputime": 0,
-          "total_time": 36
-        },
-        "instagram_reads": {
-          "accounts": 49,
-          "mean_seconds": 1.15,
-          "median_seconds": 1.16,
-          "max_seconds": 1.93,
-          "mean_cost": 0.75,
-          "max_cost": 2,
-          "max_cost_account": "espacio.64",
-          "headers": {
-            "X-App-Usage": 49
-          },
-          "expected_cost": 1
-        },
-        "instagram_stop": null,
-        "upgrade_changes": {},
-        "upgraded": 2,
-        "upgrade_reads": 0,
-        "upgrade_misses": 0,
-        "triage_checked": 0,
-        "triage_misses": 0,
-        "batch_requests": 0,
-        "batched_posts": 0,
-        "batch_rereads": 0,
-        "warnings": [
-          "fetch:el_panteon_de_la_salsa",
-          "fetch:foururbandanc",
-          "fetch:bailabo_studio"
-        ],
-        "changes_left_out": 0,
-        "change_counts": {
-          "new": 1,
-          "merged": 3,
-          "reread": 2
-        }
       }
     ],
     "next": [
-      "2026-12-07T21:00-05:00",
-      "2026-12-08T03:00-05:00"
+      "2026-12-08T03:00-05:00",
+      "2026-12-08T06:30-05:00"
     ]
   },
   "site_data": {
     "published_at": "2026-12-07T03:03:37-05:00",
-    "checked_at": "2026-12-07T06:30:50-05:00",
+    "checked_at": "2026-12-07T21:00:46-05:00",
     "missing": [],
     "prs_url": "https://github.com/pa-bailar/pa-bailar.github.io/pulls?q=is%3Apr+is%3Aopen+label%3Adata"
   },
@@ -504,13 +476,13 @@
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 3,
+        "used": 6,
         "budget": 18
       },
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 5,
+        "used": 11,
         "budget": 18
       },
       {
@@ -522,7 +494,7 @@
       {
         "model": "gemini-3.5-flash-lite",
         "role": "triage, provisional",
-        "used": 12,
+        "used": 26,
         "budget": 498
       },
       {
@@ -552,7 +524,7 @@
     ]
   },
   "external": {
-    "resets_at": "2026-12-07T19:00-05:00",
+    "resets_at": "2026-12-08T19:00-05:00",
     "providers": [
       {
         "name": "groq",
@@ -585,28 +557,28 @@
     "error": null
   },
   "instagram_quota": {
-    "usage": 25,
+    "usage": 41,
     "detail": {
-      "call_count": 12,
+      "call_count": 16,
       "total_cputime": 0,
-      "total_time": 25
+      "total_time": 41
     },
     "stopped": false,
     "stop": null,
-    "finished_at": "2026-12-07T03:03:37-05:00",
+    "finished_at": "2026-12-07T21:10:54-05:00",
     "stop_at": 98,
     "reads": {
-      "accounts": 30,
-      "mean_seconds": 1.24,
-      "median_seconds": 1.21,
-      "max_seconds": 1.81,
-      "mean_cost": 0.86,
-      "max_cost": 2,
-      "max_cost_account": "esferalatinaoficial",
+      "accounts": 41,
+      "mean_seconds": 1.34,
+      "median_seconds": 1.27,
+      "max_seconds": 2.28,
+      "mean_cost": 1.02,
+      "max_cost": 3,
+      "max_cost_account": "andonybaron",
       "headers": {
-        "X-App-Usage": 30
+        "X-App-Usage": 41
       },
-      "expected_cost": 1
+      "expected_cost": 2
     }
   },
   "lighter_reads": {
@@ -631,11 +603,11 @@
     ]
   },
   "posts": {
-    "recorded": 1779,
+    "recorded": 1788,
     "provisional": 162
   },
   "events": {
-    "upcoming": 55,
+    "upcoming": 77,
     "low_confidence": 0
   },
   "new_series": [
@@ -701,6 +673,228 @@
     }
   ],
   "history": [
+    {
+      "kind": "sweep",
+      "slot": "21:00",
+      "finished_at": "2026-12-07T21:10:54-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/47967202581",
+      "target": null,
+      "error": null,
+      "changes": [
+        {
+          "kind": "new",
+          "id": "muestra-un-ano-mas-con-el-alma-13-dic",
+          "title": "Muestra: Un año más con el Alma",
+          "account": "academiaalmadetangoe",
+          "date": "2026-12-13",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/muestra-un-ano-mas-con-el-alma-13-dic/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-heels-carolina-bonilla-12-ene",
+          "title": "Taller de Heels - Carolina Bonilla",
+          "account": "bureodancestudio",
+          "date": "2027-01-12",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-heels-carolina-bonilla-12-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-coreografia-nai-12-ene",
+          "title": "Taller de Coreografía - Nai",
+          "account": "bureodancestudio",
+          "date": "2027-01-12",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-coreografia-nai-12-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-jazz-contemporaneo-camilo-pardo-12-ene",
+          "title": "Taller de Jazz Contemporáneo - Camilo Pardo",
+          "account": "bureodancestudio",
+          "date": "2027-01-12",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-jazz-contemporaneo-camilo-pardo-12-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-jazz-funk-camilo-pardo-13-ene",
+          "title": "Taller de Jazz Funk - Camilo Pardo",
+          "account": "bureodancestudio",
+          "date": "2027-01-13",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-jazz-funk-camilo-pardo-13-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-delosrios-movement-de-los-rios-13-ene",
+          "title": "Taller de Delosrios Movement - De los Ríos",
+          "account": "bureodancestudio",
+          "date": "2027-01-13",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-delosrios-movement-de-los-rios-13-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-coreografia-laura-casas-13-ene",
+          "title": "Taller de Coreografía - Laura Casas",
+          "account": "bureodancestudio",
+          "date": "2027-01-13",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-coreografia-laura-casas-13-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-reggaeton-carlos-santos-14-ene",
+          "title": "Taller de Reggaetón - Carlos Santos",
+          "account": "bureodancestudio",
+          "date": "2027-01-14",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-reggaeton-carlos-santos-14-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-delosrios-movement-de-los-rios-14-ene",
+          "title": "Taller de Delosrios Movement - De los Ríos",
+          "account": "bureodancestudio",
+          "date": "2027-01-14",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-delosrios-movement-de-los-rios-14-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-coreografia-alejo-rivera-14-ene",
+          "title": "Taller de Coreografía - Alejo Rivera",
+          "account": "bureodancestudio",
+          "date": "2027-01-14",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-coreografia-alejo-rivera-14-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-jazz-contempo-jose-rincon-15-ene",
+          "title": "Taller de Jazz Contempo - José Rincón",
+          "account": "bureodancestudio",
+          "date": "2027-01-15",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-jazz-contempo-jose-rincon-15-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-reggaeton-carlos-santos-15-ene",
+          "title": "Taller de Reggaetón - Carlos Santos",
+          "account": "bureodancestudio",
+          "date": "2027-01-15",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-reggaeton-carlos-santos-15-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-coreografia-mafe-martinez-15-ene",
+          "title": "Taller de Coreografía - Mafe Martínez",
+          "account": "bureodancestudio",
+          "date": "2027-01-15",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-coreografia-mafe-martinez-15-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-commercial-dance-kmo-16-ene",
+          "title": "Taller de Commercial Dance - Kmo",
+          "account": "bureodancestudio",
+          "date": "2027-01-16",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-commercial-dance-kmo-16-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-coreografia-mafe-martinez-16-ene",
+          "title": "Taller de Coreografía - Mafe Martínez",
+          "account": "bureodancestudio",
+          "date": "2027-01-16",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-coreografia-mafe-martinez-16-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-reggaeton-lala-correa-16-ene",
+          "title": "Taller de Reggaetón - Lala Correa",
+          "account": "bureodancestudio",
+          "date": "2027-01-16",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-reggaeton-lala-correa-16-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-stage-performance-carl-16-ene",
+          "title": "Taller de Stage Performance - Carl",
+          "account": "bureodancestudio",
+          "date": "2027-01-16",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-stage-performance-carl-16-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-reggaeton-carl-17-ene",
+          "title": "Taller de Reggaetón - Carl",
+          "account": "bureodancestudio",
+          "date": "2027-01-17",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-reggaeton-carl-17-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-coreografia-lala-correa-17-ene",
+          "title": "Taller de Coreografía - Lala Correa",
+          "account": "bureodancestudio",
+          "date": "2027-01-17",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-coreografia-lala-correa-17-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "taller-de-street-jazz-blado-17-ene",
+          "title": "Taller de Street Jazz - Blado",
+          "account": "bureodancestudio",
+          "date": "2027-01-17",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/taller-de-street-jazz-blado-17-ene/"
+        },
+        {
+          "kind": "new",
+          "id": "tardeo-latino-merengue-party-12-dic",
+          "title": "Tardeo Latino - Merengue Party",
+          "account": "bogotadanceclub",
+          "date": "2026-12-12",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/tardeo-latino-merengue-party-12-dic/"
+        },
+        {
+          "kind": "new",
+          "id": "domingo-super-bailable-13-dic",
+          "title": "Domingo Súper Bailable",
+          "account": "bogotadanceclub",
+          "date": "2026-12-13",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/domingo-super-bailable-13-dic/"
+        },
+        {
+          "kind": "merged",
+          "id": "baila-que-baila-12-dic",
+          "title": "Baila Que Baila",
+          "account": "academiadebailepasolatino",
+          "date": "2026-12-12",
+          "detail": "otra publicación",
+          "url": "https://pa-bailar.github.io/evento/baila-que-baila-12-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "new": 22,
+        "merged": 1
+      }
+    },
     {
       "kind": "sweep",
       "slot": "06:30",
@@ -1355,131 +1549,6 @@
         "merged": 2,
         "reread": 2,
         "archived": 4
-      }
-    },
-    {
-      "kind": "sweep",
-      "slot": "21:00",
-      "finished_at": "2026-12-03T21:33:46-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/47248147097",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "new",
-          "id": "banda-en-vivo-5-dic",
-          "title": "Banda en vivo",
-          "account": "quemaquequema",
-          "date": "2026-12-05",
-          "detail": null,
-          "url": "https://pa-bailar.github.io/evento/banda-en-vivo-5-dic/"
-        },
-        {
-          "kind": "new",
-          "id": "banda-en-vivo-6-dic",
-          "title": "Banda en vivo",
-          "account": "quemaquequema",
-          "date": "2026-12-06",
-          "detail": null,
-          "url": "https://pa-bailar.github.io/evento/banda-en-vivo-6-dic/"
-        },
-        {
-          "kind": "corrected",
-          "id": "rumba-en-vivo-con-la-coco-latina-5-dic",
-          "title": "Orquesta La Fórmula ¡Aires de Navidad!",
-          "account": "galeriacafelibro",
-          "date": "2026-12-05",
-          "detail": "Flash cambió el título y el lugar",
-          "url": "https://pa-bailar.github.io/evento/rumba-en-vivo-con-la-coco-latina-5-dic/"
-        },
-        {
-          "kind": "corrected",
-          "id": "salsa-vs-dembow-4-dic",
-          "title": "Salsa vs Dembow",
-          "account": "parchexbogota",
-          "date": "2026-12-04",
-          "detail": "Flash cambió el tipo",
-          "url": "https://pa-bailar.github.io/evento/salsa-vs-dembow-4-dic/"
-        },
-        {
-          "kind": "corrected",
-          "id": "fiesta-de-blanco-5-dic",
-          "title": "La Noche de Blanco",
-          "account": "pachanga_y_pochola",
-          "date": "2026-12-05",
-          "detail": "Flash cambió el título",
-          "url": "https://pa-bailar.github.io/evento/fiesta-de-blanco-5-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "nick-salas-orquesta-3-dic",
-          "title": "Nick Salas Orquesta",
-          "account": "galeriacafelibro",
-          "date": "2026-12-03",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/nick-salas-orquesta-3-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "nick-salas-orquesta-10-dic",
-          "title": "Nick Salas Orquesta",
-          "account": "galeriacafelibro",
-          "date": "2026-12-10",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/nick-salas-orquesta-10-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "son-cubano-en-vivo-3-dic",
-          "title": "Son Cubano en Vivo",
-          "account": "quemaquequema",
-          "date": "2026-12-03",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/son-cubano-en-vivo-3-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "orquesta-la-formula-5-dic",
-          "title": "Orquesta La Formula",
-          "account": "galeriacafelibro",
-          "date": "2026-12-05",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/orquesta-la-formula-5-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "junte-desobediente-decembrino-4-dic",
-          "title": "Junte Desobediente Decembrino",
-          "account": "el_bochinche_cafe_",
-          "date": "2026-12-04",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/junte-desobediente-decembrino-4-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "velitas-party-tinder-bailable-5-dic",
-          "title": "Velitas Party – Tinder Bailable",
-          "account": "bogotadanceclub",
-          "date": "2026-12-05",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/velitas-party-tinder-bailable-5-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "salsa-desde-cero-5-dic",
-          "title": "Salsa desde cero",
-          "account": "iledanza",
-          "date": "2026-12-05",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/salsa-desde-cero-5-dic/"
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "new": 2,
-        "corrected": 3,
-        "merged": 2,
-        "reread": 5
       }
     }
   ],
