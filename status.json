@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-10T06:31:42-05:00",
+  "generated_at": "2026-12-10T15:22:07-05:00",
   "sweeps": {
     "recent": [
       {
@@ -502,7 +502,7 @@
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 3,
+        "used": 4,
         "budget": 18
       },
       {
@@ -629,11 +629,11 @@
     ]
   },
   "posts": {
-    "recorded": 1761,
+    "recorded": 1762,
     "provisional": 159
   },
   "events": {
-    "upcoming": 97,
+    "upcoming": 98,
     "low_confidence": 0
   },
   "new_series": [
@@ -659,6 +659,29 @@
     }
   ],
   "history": [
+    {
+      "kind": "story",
+      "slot": null,
+      "finished_at": "2026-12-10T15:22:06-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/48638635572",
+      "target": "story-0d821eac12d26a31",
+      "error": null,
+      "changes": [
+        {
+          "kind": "new",
+          "id": "ultimo-social-del-ano-19-dic",
+          "title": "Último Social del Año",
+          "account": "bembeacademiadebaile",
+          "date": "2026-12-19",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/ultimo-social-del-ano-19-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "new": 1
+      }
+    },
     {
       "kind": "sweep",
       "slot": "06:30",
@@ -1776,17 +1799,6 @@
         "new": 22,
         "merged": 1
       }
-    },
-    {
-      "kind": "sweep",
-      "slot": "06:30",
-      "finished_at": "2026-12-07T06:30:52-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/47810701897",
-      "target": null,
-      "error": null,
-      "changes": [],
-      "left_out": 0,
-      "counts": {}
     }
   ],
   "discovery": null

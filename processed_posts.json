@@ -31242,5 +31242,26 @@
     "by_hand": false,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-0d821eac12d26a31": {
+    "account": "bembeacademiadebaile",
+    "permalink": "https://www.instagram.com/bembeacademiadebaile/",
+    "processed_at": "2026-12-10T15:22:06-05:00",
+    "is_event_post": true,
+    "reason": "Anuncia el último social del año el 19 de diciembre.",
+    "model": "gemini-3.8-flash",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "ultimo-social-del-ano-19-dic"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "321b253352473196"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }
