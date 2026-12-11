@@ -1,98 +1,5 @@
 [
   {
-    "finished_at": "2026-10-09T21:19:47-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/38015315662",
-    "started_at": null,
-    "site_data_at": null,
-    "data_changed": null,
-    "accounts": 25,
-    "failed_accounts": [],
-    "read_accounts": [
-      "and1erita",
-      "babou_candelaria",
-      "bilongocolombia",
-      "bulevarsalsabar",
-      "bulevarsalsarooftop",
-      "casaquiebracanto",
-      "casavander_",
-      "danitello22",
-      "dlivingstudio",
-      "el_panteon_de_la_salsa",
-      "elgocepagano",
-      "elratonsalsaclub",
-      "fernandoespanadj",
-      "frank.de.latorre",
-      "galeriacafelibro",
-      "jaleocompetencia_",
-      "la33orquesta",
-      "oronegroclub",
-      "pachanga_y_pochola",
-      "parchexbogota",
-      "salsacamaraoficial",
-      "salsaysonoficial",
-      "sarasandoval.oficial",
-      "teffa_mg",
-      "zaimora24"
-    ],
-    "skipped_accounts": [],
-    "posts_analyzed": 11,
-    "events_new": 1,
-    "events_merged": 3,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 0,
-    "rate_limited": false,
-    "out_of_time": false,
-    "gemini_requests": {
-      "gemini-3.5-flash-lite": 8,
-      "gemini-3.8-flash": 6,
-      "gemini-3.6-flash": 6,
-      "gemini-3.5-flash": 3
-    },
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": 45,
-    "instagram_usage_detail": {
-      "call_count": 9,
-      "total_cputime": 0,
-      "total_time": 45
-    },
-    "instagram_reads": {
-      "accounts": 25,
-      "mean_seconds": 2.3,
-      "median_seconds": 1.64,
-      "max_seconds": 6.06,
-      "mean_cost": 1.88,
-      "max_cost": 5,
-      "max_cost_account": "sarasandoval.oficial",
-      "headers": {
-        "X-App-Usage": 25
-      },
-      "expected_cost": 2
-    },
-    "instagram_stop": null,
-    "upgrade_changes": {},
-    "upgraded": 0,
-    "upgrade_reads": 0,
-    "upgrade_misses": 0,
-    "triage_checked": 0,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [
-      "missed-sweep:03:00"
-    ],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {
-      "new": 1,
-      "reread": 3
-    }
-  },
-  {
     "finished_at": "2026-10-10T03:01:00-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/38036358817",
     "started_at": null,
@@ -17269,56 +17176,7 @@
       "fetch:foururbandanc",
       "fetch:bailabo_studio"
     ],
-    "changes": [
-      {
-        "kind": "new",
-        "id": "rumbakana-en-salsa-son-11-dic",
-        "title": "Rumbakana en Salsa & Son",
-        "account": "salsaysonoficial",
-        "date": "2026-12-11",
-        "detail": null
-      },
-      {
-        "kind": "merged",
-        "id": "orquesta-la-formula-5-dic",
-        "title": "Orquesta La Formula",
-        "account": "galeriacafelibro",
-        "date": "2026-12-05",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "los-melodicos-19-dic",
-        "title": "Los Melódicos",
-        "account": "galeriacafelibro",
-        "date": "2026-12-19",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "aguinaldo-navideno-social-sbk-12-dic",
-        "title": "Aguinaldo Navideño - Social SBK",
-        "account": "distritosocialbog",
-        "date": "2026-12-12",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "reread",
-        "id": "elysium-madyum-gran-aniversario-2026-5-dic",
-        "title": "Elysium Madyum Gran Aniversario 2026",
-        "account": "madyumdance",
-        "date": "2026-12-05",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "ajisocios-12-dic",
-        "title": "Ajisocios",
-        "account": "elgocepagano",
-        "date": "2026-12-12",
-        "detail": "Flash confirmó la lectura"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "new": 1,
@@ -19555,5 +19413,166 @@
     "changes": [],
     "changes_left_out": 0,
     "change_counts": {}
+  },
+  {
+    "finished_at": "2026-12-10T21:08:11-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/48694640126",
+    "started_at": "2026-12-10T21:00:51-05:00",
+    "site_data_at": "2026-12-10T15:22:06-05:00",
+    "data_changed": true,
+    "accounts": 45,
+    "failed_accounts": [],
+    "read_accounts": [
+      "academiaalmadetangoe",
+      "academiadebailepasolatino",
+      "academyfeel",
+      "alpasojam",
+      "and1erita",
+      "angie__cuesta",
+      "babou_candelaria",
+      "bachatamania_bogota",
+      "bachatasocialcongresss",
+      "bogotadanceclub",
+      "boogaloop.candelaria",
+      "bureodancestudio",
+      "chanchanlatino",
+      "danceholicproject",
+      "danzaenlaciudad",
+      "davidylauradancers",
+      "dlivingstudio",
+      "efadanza",
+      "el_bochinche_cafe_",
+      "elparche.se",
+      "fogal_arte",
+      "frank.de.latorre",
+      "germanbaila",
+      "la33orquesta",
+      "ladiezluxury_outlet",
+      "ludancestudios",
+      "mariavasquezdancer",
+      "mover__se",
+      "originalstepdance",
+      "parchexbogota",
+      "puntalpie",
+      "quemaquequema",
+      "restaurantecasadecitas",
+      "reyesdelasalsa.col",
+      "ritmomoderno",
+      "salsalatina_castilla",
+      "salsayritmolatino",
+      "sandunguera.salsabar",
+      "showstarscol",
+      "sondehabana",
+      "sonrumbero",
+      "studiolatindance",
+      "teffa_mg",
+      "zafradance",
+      "zaimora24"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 18,
+    "events_new": 0,
+    "events_merged": 7,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 13,
+      "gemini-3.8-flash": 13
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 77,
+    "instagram_usage_detail": {
+      "call_count": 18,
+      "total_cputime": 0,
+      "total_time": 77
+    },
+    "instagram_reads": {
+      "accounts": 45,
+      "mean_seconds": 2.25,
+      "median_seconds": 2.13,
+      "max_seconds": 4.15,
+      "mean_cost": 1.75,
+      "max_cost": 5,
+      "max_cost_account": "teffa_mg",
+      "headers": {
+        "X-App-Usage": 45
+      },
+      "expected_cost": 3
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 0,
+    "upgrade_reads": 0,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc"
+    ],
+    "changes": [
+      {
+        "kind": "merged",
+        "id": "pachanga-decembrina-primer-asalto-navideno-10-dic",
+        "title": "Pachanga Decembrina - Primer Asalto Navideño",
+        "account": "quemaquequema",
+        "date": "2026-12-10",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "encuentro-sonoro-10-dic",
+        "title": "Encuentro Sonoro",
+        "account": "ritmomoderno",
+        "date": "2026-12-10",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "clausura-2026-studio-latin-dance-18-dic",
+        "title": "Clausura 2026 Studio Latin Dance",
+        "account": "studiolatindance",
+        "date": "2026-12-18",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "el-ultimo-vacilon-del-ano-19-dic",
+        "title": "El último Vacilón del año",
+        "account": "dlivingstudio",
+        "date": "2026-12-19",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "baila-que-baila-12-dic",
+        "title": "Baila Que Baila",
+        "account": "academiadebailepasolatino",
+        "date": "2026-12-12",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "tardeo-latino-merengue-party-12-dic",
+        "title": "Tardeo Latino - Merengue Party",
+        "account": "bogotadanceclub",
+        "date": "2026-12-12",
+        "detail": "otra publicación"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "merged": 6
+    }
   }
 ]
