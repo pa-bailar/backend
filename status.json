@@ -1,7 +1,88 @@
 {
-  "generated_at": "2026-12-12T03:03:46-05:00",
+  "generated_at": "2026-12-12T06:32:13-05:00",
   "sweeps": {
     "recent": [
+      {
+        "finished_at": "2026-12-12T06:32:13-05:00",
+        "run_url": "https://github.com/pa-bailar/backend/actions/runs/48968913865",
+        "started_at": "2026-12-12T06:30:49-05:00",
+        "site_data_at": "2026-12-12T03:03:45-05:00",
+        "data_changed": false,
+        "accounts": 15,
+        "failed_accounts": [
+          "foururbandanc"
+        ],
+        "read_accounts": [
+          "academia_cowork",
+          "acaparchamos",
+          "discojaguar.bta",
+          "foururbandanc",
+          "ikubambayadanza",
+          "jaleocompetencia_",
+          "juancho__salsita",
+          "latinproductioncolombia",
+          "mambolei_",
+          "mundanobaroficial",
+          "oronegroclub",
+          "rpdancestudio",
+          "sonorasocialclub_",
+          "studio110dance",
+          "tributo.salsayjazz"
+        ],
+        "skipped_accounts": [],
+        "posts_analyzed": 14,
+        "events_new": 0,
+        "events_merged": 0,
+        "pending": 0,
+        "post_errors": 0,
+        "provisional": 0,
+        "rate_limited": false,
+        "out_of_time": false,
+        "gemini_requests": {
+          "gemini-3.5-flash-lite": 2,
+          "gemini-3.8-flash": 1
+        },
+        "models_unavailable": [],
+        "external_outcomes": {},
+        "external_quarantined": [],
+        "external_problems": {},
+        "instagram_usage": 12,
+        "instagram_usage_detail": {
+          "call_count": 5,
+          "total_cputime": 0,
+          "total_time": 12
+        },
+        "instagram_reads": {
+          "accounts": 15,
+          "mean_seconds": 1.39,
+          "median_seconds": 1.36,
+          "max_seconds": 2.23,
+          "mean_cost": 0.86,
+          "max_cost": 3,
+          "max_cost_account": "tributo.salsayjazz",
+          "headers": {
+            "X-App-Usage": 15
+          },
+          "expected_cost": 2
+        },
+        "instagram_stop": null,
+        "upgrade_changes": {},
+        "upgraded": 0,
+        "upgrade_reads": 0,
+        "upgrade_misses": 0,
+        "triage_checked": 0,
+        "triage_misses": 0,
+        "batch_requests": 0,
+        "batched_posts": 0,
+        "batch_rereads": 0,
+        "warnings": [
+          "fetch:foururbandanc",
+          "fetch:bailabo_studio",
+          "fetch:el_panteon_de_la_salsa"
+        ],
+        "changes_left_out": 0,
+        "change_counts": {}
+      },
       {
         "finished_at": "2026-12-12T03:03:45-05:00",
         "run_url": "https://github.com/pa-bailar/backend/actions/runs/48949889330",
@@ -377,127 +458,16 @@
           "reread": 1,
           "archived": 11
         }
-      },
-      {
-        "finished_at": "2026-12-10T21:08:11-05:00",
-        "run_url": "https://github.com/pa-bailar/backend/actions/runs/48694640126",
-        "started_at": "2026-12-10T21:00:51-05:00",
-        "site_data_at": "2026-12-10T15:22:06-05:00",
-        "data_changed": true,
-        "accounts": 45,
-        "failed_accounts": [],
-        "read_accounts": [
-          "academiaalmadetangoe",
-          "academiadebailepasolatino",
-          "academyfeel",
-          "alpasojam",
-          "and1erita",
-          "angie__cuesta",
-          "babou_candelaria",
-          "bachatamania_bogota",
-          "bachatasocialcongresss",
-          "bogotadanceclub",
-          "boogaloop.candelaria",
-          "bureodancestudio",
-          "chanchanlatino",
-          "danceholicproject",
-          "danzaenlaciudad",
-          "davidylauradancers",
-          "dlivingstudio",
-          "efadanza",
-          "el_bochinche_cafe_",
-          "elparche.se",
-          "fogal_arte",
-          "frank.de.latorre",
-          "germanbaila",
-          "la33orquesta",
-          "ladiezluxury_outlet",
-          "ludancestudios",
-          "mariavasquezdancer",
-          "mover__se",
-          "originalstepdance",
-          "parchexbogota",
-          "puntalpie",
-          "quemaquequema",
-          "restaurantecasadecitas",
-          "reyesdelasalsa.col",
-          "ritmomoderno",
-          "salsalatina_castilla",
-          "salsayritmolatino",
-          "sandunguera.salsabar",
-          "showstarscol",
-          "sondehabana",
-          "sonrumbero",
-          "studiolatindance",
-          "teffa_mg",
-          "zafradance",
-          "zaimora24"
-        ],
-        "skipped_accounts": [],
-        "posts_analyzed": 18,
-        "events_new": 0,
-        "events_merged": 7,
-        "pending": 0,
-        "post_errors": 0,
-        "provisional": 0,
-        "rate_limited": false,
-        "out_of_time": false,
-        "gemini_requests": {
-          "gemini-3.5-flash-lite": 13,
-          "gemini-3.8-flash": 13
-        },
-        "models_unavailable": [],
-        "external_outcomes": {},
-        "external_quarantined": [],
-        "external_problems": {},
-        "instagram_usage": 77,
-        "instagram_usage_detail": {
-          "call_count": 18,
-          "total_cputime": 0,
-          "total_time": 77
-        },
-        "instagram_reads": {
-          "accounts": 45,
-          "mean_seconds": 2.25,
-          "median_seconds": 2.13,
-          "max_seconds": 4.15,
-          "mean_cost": 1.75,
-          "max_cost": 5,
-          "max_cost_account": "teffa_mg",
-          "headers": {
-            "X-App-Usage": 45
-          },
-          "expected_cost": 3
-        },
-        "instagram_stop": null,
-        "upgrade_changes": {},
-        "upgraded": 0,
-        "upgrade_reads": 0,
-        "upgrade_misses": 0,
-        "triage_checked": 0,
-        "triage_misses": 0,
-        "batch_requests": 0,
-        "batched_posts": 0,
-        "batch_rereads": 0,
-        "warnings": [
-          "fetch:bailabo_studio",
-          "fetch:el_panteon_de_la_salsa",
-          "fetch:foururbandanc"
-        ],
-        "changes_left_out": 0,
-        "change_counts": {
-          "merged": 6
-        }
       }
     ],
     "next": [
-      "2026-12-12T06:30-05:00",
-      "2026-12-12T21:00-05:00"
+      "2026-12-12T21:00-05:00",
+      "2026-12-13T03:00-05:00"
     ]
   },
   "site_data": {
-    "published_at": "2026-12-11T21:10:26-05:00",
-    "checked_at": "2026-12-12T03:00:49-05:00",
+    "published_at": "2026-12-12T03:03:45-05:00",
+    "checked_at": "2026-12-12T06:30:49-05:00",
     "missing": [],
     "prs_url": "https://github.com/pa-bailar/pa-bailar.github.io/pulls?q=is%3Apr+is%3Aopen+label%3Adata"
   },
@@ -508,7 +478,7 @@
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 4,
+        "used": 5,
         "budget": 18
       },
       {
@@ -526,7 +496,7 @@
       {
         "model": "gemini-3.5-flash-lite",
         "role": "triage, provisional",
-        "used": 12,
+        "used": 14,
         "budget": 498
       },
       {
@@ -589,26 +559,26 @@
     "error": null
   },
   "instagram_quota": {
-    "usage": 50,
+    "usage": 12,
     "detail": {
-      "call_count": 20,
+      "call_count": 5,
       "total_cputime": 0,
-      "total_time": 50
+      "total_time": 12
     },
     "stopped": false,
     "stop": null,
-    "finished_at": "2026-12-12T03:03:45-05:00",
+    "finished_at": "2026-12-12T06:32:13-05:00",
     "stop_at": 98,
     "reads": {
-      "accounts": 49,
-      "mean_seconds": 1.38,
-      "median_seconds": 1.28,
-      "max_seconds": 2.67,
-      "mean_cost": 1.04,
-      "max_cost": 4,
-      "max_cost_account": "salsabravadancehallpicante",
+      "accounts": 15,
+      "mean_seconds": 1.39,
+      "median_seconds": 1.36,
+      "max_seconds": 2.23,
+      "mean_cost": 0.86,
+      "max_cost": 3,
+      "max_cost_account": "tributo.salsayjazz",
       "headers": {
-        "X-App-Usage": 49
+        "X-App-Usage": 15
       },
       "expected_cost": 2
     }
@@ -635,8 +605,8 @@
     ]
   },
   "posts": {
-    "recorded": 1749,
-    "provisional": 150
+    "recorded": 1736,
+    "provisional": 143
   },
   "events": {
     "upcoming": 87,
@@ -665,6 +635,17 @@
     }
   ],
   "history": [
+    {
+      "kind": "sweep",
+      "slot": "06:30",
+      "finished_at": "2026-12-12T06:32:13-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/48968913865",
+      "target": null,
+      "error": null,
+      "changes": [],
+      "left_out": 0,
+      "counts": {}
+    },
     {
       "kind": "sweep",
       "slot": "03:00",
@@ -1474,17 +1455,6 @@
         "new": 15,
         "merged": 4
       }
-    },
-    {
-      "kind": "sweep",
-      "slot": "06:30",
-      "finished_at": "2026-12-09T06:30:48-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/48291993086",
-      "target": null,
-      "error": null,
-      "changes": [],
-      "left_out": 0,
-      "counts": {}
     }
   ],
   "discovery": null
