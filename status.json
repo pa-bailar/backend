@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-14T06:31:37-05:00",
+  "generated_at": "2026-12-14T10:49:51-05:00",
   "sweeps": {
     "recent": [
       {
@@ -474,19 +474,19 @@
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 4,
+        "used": 7,
         "budget": 18
       },
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 0,
+        "used": 3,
         "budget": 18
       },
       {
         "model": "gemini-3-flash-preview",
         "role": "provisional",
-        "used": 0,
+        "used": 2,
         "budget": 18
       },
       {
@@ -589,8 +589,10 @@
     "start_time": 3
   },
   "accounts": {
-    "followed": 132,
-    "first_sweep_pending": [],
+    "followed": 133,
+    "first_sweep_pending": [
+      "fredyospina"
+    ],
     "waiting": [],
     "short_notice": [
       "academyfeel",
@@ -601,11 +603,11 @@
     ]
   },
   "posts": {
-    "recorded": 1675,
+    "recorded": 1676,
     "provisional": 127
   },
   "events": {
-    "upcoming": 64,
+    "upcoming": 65,
     "low_confidence": 0
   },
   "new_series": [
@@ -631,6 +633,29 @@
     }
   ],
   "history": [
+    {
+      "kind": "story",
+      "slot": null,
+      "finished_at": "2026-12-14T10:49:50-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/49325216305",
+      "target": "story-92261b4325ba176a",
+      "error": null,
+      "changes": [
+        {
+          "kind": "new",
+          "id": "latinholic-night-19-dic",
+          "title": "LATINHOLIC night",
+          "account": "fredyospina",
+          "date": "2026-12-19",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/latinholic-night-19-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "new": 1
+      }
+    },
     {
       "kind": "sweep",
       "slot": "06:30",
@@ -901,17 +926,6 @@
       "counts": {
         "merged": 6
       }
-    },
-    {
-      "kind": "sweep",
-      "slot": "06:30",
-      "finished_at": "2026-12-11T06:31:21-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/48773633719",
-      "target": null,
-      "error": null,
-      "changes": [],
-      "left_out": 0,
-      "counts": {}
     }
   ],
   "discovery": null

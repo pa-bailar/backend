@@ -144,5 +144,26 @@
     "change_counts": {
       "new": 1
     }
+  },
+  {
+    "finished_at": "2026-12-14T10:49:50-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/49325216305",
+    "action": "story",
+    "target": "story-92261b4325ba176a",
+    "error": null,
+    "changes": [
+      {
+        "kind": "new",
+        "id": "latinholic-night-19-dic",
+        "title": "LATINHOLIC night",
+        "account": "fredyospina",
+        "date": "2026-12-19",
+        "detail": null
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 1
+    }
   }
 ]

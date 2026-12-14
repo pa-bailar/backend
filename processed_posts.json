@@ -29709,5 +29709,26 @@
     "by_hand": false,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-92261b4325ba176a": {
+    "account": "fredyospina",
+    "permalink": "https://www.instagram.com/fredyospina/",
+    "processed_at": "2026-12-14T10:49:50-05:00",
+    "is_event_post": true,
+    "reason": "Se anuncia un social de salsa y bachata con clase incluida para el sábado 19 de diciembre.",
+    "model": "gemini-3-flash-preview",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "latinholic-night-19-dic"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "0f0f963335195126"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }

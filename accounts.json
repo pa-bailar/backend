@@ -964,5 +964,12 @@
     "last_swept_at": "2026-12-14T03:02:22-05:00",
     "latest_post": "2026-12-10",
     "unreadable": {}
+  },
+  "fredyospina": {
+    "first_seen": "2026-12-14",
+    "backfill_done": false,
+    "last_swept_at": null,
+    "latest_post": null,
+    "unreadable": {}
   }
 }
