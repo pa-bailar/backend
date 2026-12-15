@@ -192,25 +192,6 @@
     "triage_checked": false,
     "upgrade_misses": 0
   },
-  "17914963158287588": {
-    "account": "salsayritmolatino",
-    "permalink": "https://www.instagram.com/p/DfDBnyLCPJw/",
-    "processed_at": "2026-10-31T06:40:29-05:00",
-    "is_event_post": true,
-    "reason": "El post anuncia la clase especial de Halloween para niños el 31 de octubre de 2026.",
-    "model": "gemini-3.6-flash",
-    "provisional": false,
-    "caption_hash": "04bdc1bf0f124eb7",
-    "outcome": "event",
-    "event_ids": [
-      "halloween-clase-kids-31-oct"
-    ],
-    "detail": null,
-    "image_hashes": [],
-    "by_hand": false,
-    "triage_checked": false,
-    "upgrade_misses": 0
-  },
   "17952902490050805": {
     "account": "and1erita",
     "permalink": "https://www.instagram.com/p/DfGQt01i9wM/",
@@ -341,42 +322,6 @@
     "event_ids": [
       "fiesta-de-fin-de-ano-con-gustavo-rodriguez-y-danny-14-nov"
     ],
-    "detail": null,
-    "image_hashes": [],
-    "by_hand": false,
-    "triage_checked": false,
-    "upgrade_misses": 0
-  },
-  "17970665442189537": {
-    "account": "pachanga_y_pochola",
-    "permalink": "https://www.instagram.com/reel/DfISuubpLBO/",
-    "processed_at": "2026-10-31T06:33:28-05:00",
-    "is_event_post": true,
-    "reason": "Anuncio de la fiesta de Halloween del 31 de octubre con DJs invitados y premiación de disfraces.",
-    "model": "gemini-3.8-flash",
-    "provisional": false,
-    "caption_hash": "b6f29ffd6a3626aa",
-    "outcome": "merged",
-    "event_ids": [
-      "halloween-en-pachanga-pochola-31-oct"
-    ],
-    "detail": null,
-    "image_hashes": [],
-    "by_hand": false,
-    "triage_checked": false,
-    "upgrade_misses": 0
-  },
-  "18028802819698339": {
-    "account": "restaurantecasadecitas",
-    "permalink": "https://www.instagram.com/p/DfJSjauDW0o/",
-    "processed_at": "2026-10-31T06:36:48-05:00",
-    "is_event_post": false,
-    "reason": "Es un registro fotográfico de una presentación musical en vivo y no anuncia un evento próximo de baile.",
-    "model": "gemini-3.8-flash",
-    "provisional": false,
-    "caption_hash": "6eee177d7ccc58c4",
-    "outcome": "not_event",
-    "event_ids": [],
     "detail": null,
     "image_hashes": [],
     "by_hand": false,
@@ -29464,11 +29409,11 @@
   "18004599192104879": {
     "account": "bulevarsalsabar",
     "permalink": "https://www.instagram.com/reel/Dg8Gh9YgN1F/",
-    "processed_at": "2026-12-15T03:09:58-05:00",
+    "processed_at": "2026-12-15T06:50:12-05:00",
     "is_event_post": true,
-    "reason": "Se anuncia el último tardeo salsero del año para el sábado 19 de diciembre.",
-    "model": "gemini-3-flash-preview",
-    "provisional": true,
+    "reason": "Anuncio del Tardeo Salsero del año en Bulevar Rooftop el sábado 19 de diciembre.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
     "caption_hash": "28c39bfa28a7feb0",
     "outcome": "event",
     "event_ids": [
@@ -29519,11 +29464,11 @@
   "18121465762819729": {
     "account": "distritosocialbog",
     "permalink": "https://www.instagram.com/p/Dg7rEmEEQWX/",
-    "processed_at": "2026-12-15T03:12:00-05:00",
+    "processed_at": "2026-12-15T06:51:00-05:00",
     "is_event_post": true,
-    "reason": "Se anuncia un taller intensivo de una semana llamado 'Semana de Entrenamiento' del 4 al 8 de enero de 2027.",
-    "model": "gemini-3-flash-preview",
-    "provisional": true,
+    "reason": "Anuncio de la Semana de Entrenamiento de Bachata y Salsa del 4 al 8 de enero de 2027.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
     "caption_hash": "b22231c6de57e602",
     "outcome": "event",
     "event_ids": [
