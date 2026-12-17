@@ -28771,11 +28771,11 @@
   "18134545012835633": {
     "account": "el_bochinche_cafe_",
     "permalink": "https://www.instagram.com/p/DhBoIIFgfFW/",
-    "processed_at": "2026-12-16T21:06:58-05:00",
+    "processed_at": "2026-12-17T06:51:02-05:00",
     "is_event_post": true,
-    "reason": "Se trata de una fiesta temática de salsa y reggaetón con una fecha específica y entrada libre en un bar.",
-    "model": "gemini-3-flash-preview",
-    "provisional": true,
+    "reason": "Anuncia la fiesta temática Salsa vs Reggaetón en El Bochinche Café-Bar.",
+    "model": "gemini-3.8-flash",
+    "provisional": false,
     "caption_hash": "7b39ecf73eef94e6",
     "outcome": "event",
     "event_ids": [
@@ -28809,11 +28809,11 @@
   "18115005503224174": {
     "account": "restaurantecasadecitas",
     "permalink": "https://www.instagram.com/p/DhBNaXqPGTc/",
-    "processed_at": "2026-12-16T21:07:25-05:00",
+    "processed_at": "2026-12-17T06:51:33-05:00",
     "is_event_post": true,
-    "reason": "El post anuncia una rumba temática con un DJ invitado para una fecha específica, lo que constituye un evento especial en un bar.",
-    "model": "gemini-3-flash-preview",
-    "provisional": true,
+    "reason": "Anuncio de la fiesta Rumba Caribe con DJ Carlos el viernes 18 de diciembre en Casa de Citas.",
+    "model": "gemini-3.8-flash",
+    "provisional": false,
     "caption_hash": "f1b0e0b0ef83de60",
     "outcome": "event",
     "event_ids": [
@@ -29153,11 +29153,11 @@
   "18145549651712521": {
     "account": "salsaalperreo",
     "permalink": "https://www.instagram.com/reel/DhB7p8YOoy5/",
-    "processed_at": "2026-12-17T03:09:45-05:00",
+    "processed_at": "2026-12-17T06:57:00-05:00",
     "is_event_post": true,
-    "reason": "Anuncia fiestas de novenas el viernes 18 y s\u0001bado 19 de diciembre con salsa y perreo.",
-    "model": "gemini-3-flash-preview",
-    "provisional": true,
+    "reason": "Anuncio de la Novena Bailable los días 18 y 19 de diciembre.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
     "caption_hash": "adead161b36a4853",
     "outcome": "event",
     "event_ids": [
