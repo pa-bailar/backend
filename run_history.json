@@ -1,118 +1,5 @@
 [
   {
-    "finished_at": "2026-10-19T21:12:13-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/39356504204",
-    "started_at": "2026-10-19T21:00:48-05:00",
-    "site_data_at": "2026-10-19T06:34:05-05:00",
-    "data_changed": true,
-    "accounts": 47,
-    "failed_accounts": [],
-    "read_accounts": [
-      "academiaalmadetangoe",
-      "alejochacon.co",
-      "arrollando.dc",
-      "babou_candelaria",
-      "bachatamania_bogota",
-      "bailarito",
-      "bogotadanceclub",
-      "bureodancestudio",
-      "casineafest",
-      "clandisfrute",
-      "cordillerafestival",
-      "danceinmotionclub",
-      "danzaenlaciudad",
-      "distritosocialbog",
-      "ebi_dancecompany",
-      "efadanza",
-      "el_panteon_de_la_salsa",
-      "espacio.64",
-      "fogal_arte",
-      "germanbaila",
-      "guadalupebar751",
-      "habana93",
-      "iledanza",
-      "imperiolatino",
-      "jackandjilloficial",
-      "jen.ssy",
-      "ladiezluxury_outlet",
-      "lanenamagdalena",
-      "latinproductioncolombia",
-      "mambo_y_control",
-      "meetinghousebogota",
-      "mover__se",
-      "originalstepdance",
-      "proyectourbandance",
-      "puntalpie",
-      "quemaquequema",
-      "reyesdelasalsa.col",
-      "salsaculto",
-      "salsalatina.alsacia",
-      "sandunguera.salsabar",
-      "showstarscol",
-      "sondehabana",
-      "soywiwioficial",
-      "terrazasalsera",
-      "tibaduiza__",
-      "valkandela",
-      "zafiro_project_team"
-    ],
-    "skipped_accounts": [],
-    "posts_analyzed": 17,
-    "events_new": 2,
-    "events_merged": 2,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 0,
-    "rate_limited": false,
-    "out_of_time": false,
-    "gemini_requests": {
-      "gemini-3.5-flash-lite": 14,
-      "gemini-3.8-flash": 6,
-      "gemini-3.6-flash": 6
-    },
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": 54,
-    "instagram_usage_detail": {
-      "call_count": 14,
-      "total_cputime": 0,
-      "total_time": 54
-    },
-    "instagram_reads": {
-      "accounts": 48,
-      "mean_seconds": 1.66,
-      "median_seconds": 1.64,
-      "max_seconds": 2.87,
-      "mean_cost": 1.15,
-      "max_cost": 3,
-      "max_cost_account": "cordillerafestival",
-      "headers": {
-        "X-App-Usage": 48
-      },
-      "expected_cost": 3
-    },
-    "instagram_stop": null,
-    "upgrade_changes": {},
-    "upgraded": 1,
-    "upgrade_reads": 1,
-    "upgrade_misses": 1,
-    "triage_checked": 0,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {
-      "new": 2,
-      "merged": 1,
-      "reread": 1
-    }
-  },
-  {
     "finished_at": "2026-10-20T03:15:36-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/39390284227",
     "started_at": "2026-10-20T03:01:03-05:00",
@@ -17321,168 +17208,7 @@
       "fetch:foururbandanc",
       "fetch:bailabo_studio"
     ],
-    "changes": [
-      {
-        "kind": "new",
-        "id": "zonora-quiebracanto-salsa-dura-guaguanco-18-dic",
-        "title": "Zonora Quiebracanto - Salsa Dura & Guaguancó",
-        "account": "casaquiebracanto",
-        "date": "2026-12-18",
-        "detail": null
-      },
-      {
-        "kind": "new",
-        "id": "radio-bembe-en-vivo-19-dic",
-        "title": "Radio Bembé en Vivo",
-        "account": "casaquiebracanto",
-        "date": "2026-12-19",
-        "detail": null
-      },
-      {
-        "kind": "new",
-        "id": "clase-especial-navidena-on1-20-dic",
-        "title": "Clase Especial Navideña On1",
-        "account": "mambo_y_control",
-        "date": "2026-12-20",
-        "detail": null
-      },
-      {
-        "kind": "merged",
-        "id": "simulacro-de-fin-de-ano-la-fiesta-19-dic",
-        "title": "Simulacro de Fin de Año La Fiesta",
-        "account": "casavander_",
-        "date": "2026-12-19",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "zapato-viejo-18-dic",
-        "title": "Zapato viejo",
-        "account": "elgocepagano",
-        "date": "2026-12-18",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "gaiteros-de-san-jacinto-iv-generacion-19-dic",
-        "title": "Gaiteros de San Jacinto IV generación",
-        "account": "elgocepagano",
-        "date": "2026-12-19",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "rumba-pagana-23-dic",
-        "title": "Rumba Pagana",
-        "account": "elgocepagano",
-        "date": "2026-12-23",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "mero-christmas-30-dic",
-        "title": "Mero Christmas",
-        "account": "elgocepagano",
-        "date": "2026-12-30",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "reread",
-        "id": "los-melodicos-19-dic",
-        "title": "Los Melódicos",
-        "account": "galeriacafelibro",
-        "date": "2026-12-19",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "archived",
-        "id": "salsoteca-dc-the-bambas-16-oct",
-        "title": "The Bambas",
-        "account": "elgocepagano",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "descarga-salsera-16-oct",
-        "title": "Descarga Salsera",
-        "account": "quemaquequema",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "clase-especial-con-diego-zaivis-16-oct",
-        "title": "Clase Especial con Diego & Zaivis",
-        "account": "originalstepdance",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "yambu-orquesta-16-oct",
-        "title": "Yambú Orquesta",
-        "account": "casaquiebracanto",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "la-salsa-party-en-vivo-homenaje-al-gran-combo-de-16-oct",
-        "title": "La Salsa Party en Vivo - Homenaje al Gran Combo de Puerto Rico",
-        "account": "meetinghousebogota",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "muestra-formativa-tributo-dorado-16-oct",
-        "title": "Muestra Formativa Tributo Dorado",
-        "account": "danzaenlaciudad",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "salsa-regueton-16-oct",
-        "title": "Salsa & Reguetón",
-        "account": "el_bochinche_cafe_",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "los-titanes-de-la-salsa-16-oct",
-        "title": "Los Titanes de la Salsa",
-        "account": "fernandoespanadj",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "noche-de-tributo-grupo-niche-y-hermanos-lebron-16-oct",
-        "title": "Noche de Tributo: Grupo Niche y Hermanos Lebron",
-        "account": "casavander_",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "rueda-de-gaitas-y-tambores-en-vivo-16-oct",
-        "title": "Rueda de Gaitas y Tambores En Vivo",
-        "account": "restaurantecasadecitas",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      },
-      {
-        "kind": "archived",
-        "id": "salsa-night-con-timbake-16-oct",
-        "title": "Salsa Night con TimbaKé",
-        "account": "tributo.salsayjazz",
-        "date": "2026-10-16",
-        "detail": "terminó hace más de 60 días"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "new": 3,
@@ -19381,5 +19107,130 @@
     "changes": [],
     "changes_left_out": 0,
     "change_counts": {}
+  },
+  {
+    "finished_at": "2026-12-20T21:07:30-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/50711158928",
+    "started_at": "2026-12-20T21:01:35-05:00",
+    "site_data_at": "2026-12-20T03:07:57-05:00",
+    "data_changed": true,
+    "accounts": 48,
+    "failed_accounts": [],
+    "read_accounts": [
+      "academiaalmadetangoe",
+      "academiadebailepasolatino",
+      "academyfeel",
+      "alpasojam",
+      "and1erita",
+      "andonybaron",
+      "angie__cuesta",
+      "babou_candelaria",
+      "bachatamania_bogota",
+      "bachatasocialcongresss",
+      "bailaderia",
+      "bogotadanceclub",
+      "boogaloop.candelaria",
+      "bureodancestudio",
+      "casineafest",
+      "chanchanlatino",
+      "danceholicproject",
+      "davidylauradancers",
+      "dlivingstudio",
+      "efadanza",
+      "el_bochinche_cafe_",
+      "elparche.se",
+      "fogal_arte",
+      "frank.de.latorre",
+      "germanbaila",
+      "la33orquesta",
+      "ladiezluxury_outlet",
+      "lauuurin__",
+      "ludancestudios",
+      "mover__se",
+      "originalstepdance",
+      "osupaproject",
+      "parchexbogota",
+      "proyectourbandance",
+      "puntalpie",
+      "quemaquequema",
+      "restaurantecasadecitas",
+      "reyesdelasalsa.col",
+      "ritmomoderno",
+      "salsalatina_castilla",
+      "salsayritmolatino",
+      "sandunguera.salsabar",
+      "showstarscol",
+      "sondehabana",
+      "soywiwioficial",
+      "studiolatindance",
+      "zafradance",
+      "zaimora24"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 9,
+    "events_new": 0,
+    "events_merged": 1,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 7,
+      "gemini-3.8-flash": 5,
+      "gemini-3.6-flash": 1
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 33,
+    "instagram_usage_detail": {
+      "call_count": 19,
+      "total_cputime": 0,
+      "total_time": 33
+    },
+    "instagram_reads": {
+      "accounts": 48,
+      "mean_seconds": 0.96,
+      "median_seconds": 0.88,
+      "max_seconds": 2.18,
+      "mean_cost": 0.7,
+      "max_cost": 3,
+      "max_cost_account": "lauuurin__",
+      "headers": {
+        "X-App-Usage": 48
+      },
+      "expected_cost": 1
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 0,
+    "upgrade_reads": 0,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc"
+    ],
+    "changes": [
+      {
+        "kind": "merged",
+        "id": "bachata-social-congress-2027-24-jun",
+        "title": "Bachata Social Congress 2027",
+        "account": "bachatasocialcongresss",
+        "date": "2027-06-24",
+        "detail": "otra publicación"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "merged": 1
+    }
   }
 ]
