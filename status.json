@@ -1,7 +1,105 @@
 {
-  "generated_at": "2026-12-20T21:07:31-05:00",
+  "generated_at": "2026-12-21T03:04:21-05:00",
   "sweeps": {
     "recent": [
+      {
+        "finished_at": "2026-12-21T03:04:20-05:00",
+        "run_url": "https://github.com/pa-bailar/backend/actions/runs/50755997149",
+        "started_at": "2026-12-21T03:01:07-05:00",
+        "site_data_at": "2026-12-20T21:07:30-05:00",
+        "data_changed": true,
+        "accounts": 30,
+        "failed_accounts": [],
+        "read_accounts": [
+          "acaparchamos",
+          "aseismanos",
+          "bembeacademiadebaile",
+          "bilongocolombia",
+          "bulevarsalsabar",
+          "casaquiebracanto",
+          "casavander_",
+          "clandisfrute",
+          "danceinmotionclub",
+          "danitello22",
+          "dannysalsita.lafabrica",
+          "distritosocialbog",
+          "elgocepagano",
+          "elratonsalsaclub",
+          "esferalatinaoficial",
+          "espacio.64",
+          "fernandoespanadj",
+          "galeriacafelibro",
+          "lamecanica_original",
+          "madyumdance",
+          "mambo_y_control",
+          "pachanga_y_pochola",
+          "ritmosacademiadebaile",
+          "salsaalperreo",
+          "salsabravadancehallpicante",
+          "salsacamaraoficial",
+          "salsaysonoficial",
+          "soondanz_company",
+          "tibaduiza__",
+          "valkandela"
+        ],
+        "skipped_accounts": [],
+        "posts_analyzed": 6,
+        "events_new": 1,
+        "events_merged": 0,
+        "pending": 0,
+        "post_errors": 0,
+        "provisional": 0,
+        "rate_limited": false,
+        "out_of_time": false,
+        "gemini_requests": {
+          "gemini-3.5-flash-lite": 9,
+          "gemini-3.8-flash": 3,
+          "gemini-3.6-flash": 3
+        },
+        "models_unavailable": [],
+        "external_outcomes": {},
+        "external_quarantined": [],
+        "external_problems": {},
+        "instagram_usage": 30,
+        "instagram_usage_detail": {
+          "call_count": 12,
+          "total_cputime": 0,
+          "total_time": 30
+        },
+        "instagram_reads": {
+          "accounts": 30,
+          "mean_seconds": 1.44,
+          "median_seconds": 1.25,
+          "max_seconds": 4.19,
+          "mean_cost": 1.03,
+          "max_cost": 3,
+          "max_cost_account": "pachanga_y_pochola",
+          "headers": {
+            "X-App-Usage": 30
+          },
+          "expected_cost": 1
+        },
+        "instagram_stop": null,
+        "upgrade_changes": {},
+        "upgraded": 0,
+        "upgrade_reads": 0,
+        "upgrade_misses": 0,
+        "triage_checked": 0,
+        "triage_misses": 0,
+        "batch_requests": 0,
+        "batched_posts": 0,
+        "batch_rereads": 0,
+        "warnings": [
+          "fetch:bailabo_studio",
+          "fetch:el_panteon_de_la_salsa",
+          "fetch:foururbandanc"
+        ],
+        "changes_left_out": 0,
+        "change_counts": {
+          "new": 1,
+          "archived": 6
+        }
+      },
       {
         "finished_at": "2026-12-20T21:07:30-05:00",
         "run_url": "https://github.com/pa-bailar/backend/actions/runs/50711158928",
@@ -430,81 +528,33 @@
         "change_counts": {
           "merged": 3
         }
-      },
-      {
-        "finished_at": "2026-12-19T06:31:02-05:00",
-        "run_url": "https://github.com/pa-bailar/backend/actions/runs/50481942023",
-        "started_at": "2026-12-19T06:31:01-05:00",
-        "site_data_at": "2026-12-19T03:10:40-05:00",
-        "data_changed": false,
-        "accounts": 0,
-        "failed_accounts": [],
-        "read_accounts": [],
-        "skipped_accounts": [],
-        "posts_analyzed": 0,
-        "events_new": 0,
-        "events_merged": 0,
-        "pending": 0,
-        "post_errors": 0,
-        "provisional": 0,
-        "rate_limited": false,
-        "out_of_time": false,
-        "gemini_requests": {},
-        "models_unavailable": [],
-        "external_outcomes": {},
-        "external_quarantined": [],
-        "external_problems": {},
-        "instagram_usage": 1,
-        "instagram_usage_detail": {
-          "call_count": 1,
-          "total_cputime": 1,
-          "total_time": 1
-        },
-        "instagram_reads": null,
-        "instagram_stop": null,
-        "upgrade_changes": {},
-        "upgraded": 0,
-        "upgrade_reads": 0,
-        "upgrade_misses": 0,
-        "triage_checked": 0,
-        "triage_misses": 0,
-        "batch_requests": 0,
-        "batched_posts": 0,
-        "batch_rereads": 0,
-        "warnings": [
-          "fetch:bailabo_studio",
-          "fetch:el_panteon_de_la_salsa",
-          "fetch:foururbandanc"
-        ],
-        "changes_left_out": 0,
-        "change_counts": {}
       }
     ],
     "next": [
-      "2026-12-21T03:00-05:00",
-      "2026-12-21T06:30-05:00"
+      "2026-12-21T06:30-05:00",
+      "2026-12-21T21:00-05:00"
     ]
   },
   "site_data": {
-    "published_at": "2026-12-20T03:07:57-05:00",
-    "checked_at": "2026-12-20T21:01:35-05:00",
+    "published_at": "2026-12-20T21:07:30-05:00",
+    "checked_at": "2026-12-21T03:01:07-05:00",
     "missing": [],
     "prs_url": "https://github.com/pa-bailar/pa-bailar.github.io/pulls?q=is%3Apr+is%3Aopen+label%3Adata"
   },
   "gemini": {
     "lite_only": false,
-    "resets_at": "2026-12-21T03:00-05:00",
+    "resets_at": "2026-12-22T03:00-05:00",
     "models": [
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 8,
+        "used": 3,
         "budget": 18
       },
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 7,
+        "used": 3,
         "budget": 18
       },
       {
@@ -516,7 +566,7 @@
       {
         "model": "gemini-3.5-flash-lite",
         "role": "triage, provisional",
-        "used": 19,
+        "used": 9,
         "budget": 498
       },
       {
@@ -579,26 +629,26 @@
     "error": null
   },
   "instagram_quota": {
-    "usage": 33,
+    "usage": 30,
     "detail": {
-      "call_count": 19,
+      "call_count": 12,
       "total_cputime": 0,
-      "total_time": 33
+      "total_time": 30
     },
     "stopped": false,
     "stop": null,
-    "finished_at": "2026-12-20T21:07:30-05:00",
+    "finished_at": "2026-12-21T03:04:20-05:00",
     "stop_at": 98,
     "reads": {
-      "accounts": 48,
-      "mean_seconds": 0.96,
-      "median_seconds": 0.88,
-      "max_seconds": 2.18,
-      "mean_cost": 0.7,
+      "accounts": 30,
+      "mean_seconds": 1.44,
+      "median_seconds": 1.25,
+      "max_seconds": 4.19,
+      "mean_cost": 1.03,
       "max_cost": 3,
-      "max_cost_account": "lauuurin__",
+      "max_cost_account": "pachanga_y_pochola",
       "headers": {
-        "X-App-Usage": 48
+        "X-App-Usage": 30
       },
       "expected_cost": 1
     }
@@ -626,15 +676,115 @@
     ]
   },
   "posts": {
-    "recorded": 1650,
-    "provisional": 90
+    "recorded": 1638,
+    "provisional": 89
   },
   "events": {
-    "upcoming": 36,
+    "upcoming": 35,
     "low_confidence": 0
   },
-  "new_series": [],
+  "new_series": [
+    {
+      "id": "intensivo-vacacional-the-last-dance-2026-21-dic",
+      "title": "Intensivo Vacacional The Last Dance 2026",
+      "account": "esferalatinaoficial",
+      "sessions": "5 sesiones: 21, 22, 23, 28 y 29 dic",
+      "dates": [
+        "2026-12-21",
+        "2026-12-22",
+        "2026-12-23",
+        "2026-12-28",
+        "2026-12-29"
+      ],
+      "url": "https://pa-bailar.github.io/evento/intensivo-vacacional-the-last-dance-2026-21-dic/",
+      "first_published": "2026-12-21T03:02-05:00",
+      "sources": [
+        {
+          "kind": "post",
+          "link": "https://www.instagram.com/p/DhLgLcuRXQM/"
+        }
+      ]
+    }
+  ],
   "history": [
+    {
+      "kind": "sweep",
+      "slot": "03:00",
+      "finished_at": "2026-12-21T03:04:20-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/50755997149",
+      "target": null,
+      "error": null,
+      "changes": [
+        {
+          "kind": "new",
+          "id": "intensivo-vacacional-the-last-dance-2026-21-dic",
+          "title": "Intensivo Vacacional The Last Dance 2026",
+          "account": "esferalatinaoficial",
+          "date": "2026-12-21",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/intensivo-vacacional-the-last-dance-2026-21-dic/"
+        },
+        {
+          "kind": "archived",
+          "id": "taller-breakin-con-rudolf-laban-14-oct",
+          "title": "Taller Breakin, con Rudolf Laban",
+          "account": "danzaenlaciudad",
+          "date": "2026-10-14",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        },
+        {
+          "kind": "archived",
+          "id": "taller-female-dancehall-la-feminidad-en-lo-urbano-19-oct",
+          "title": "Taller Female Dancehall: La feminidad en lo urbano",
+          "account": "danzaenlaciudad",
+          "date": "2026-10-19",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        },
+        {
+          "kind": "archived",
+          "id": "los-miercoles-son-de-tango-21-oct",
+          "title": "Los Miércoles son de Tango",
+          "account": "callejonsalsa",
+          "date": "2026-10-21",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        },
+        {
+          "kind": "archived",
+          "id": "miercoles-de-salsa-en-vivo-21-oct",
+          "title": "Miércoles de salsa en vivo",
+          "account": "bilongocolombia",
+          "date": "2026-10-21",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        },
+        {
+          "kind": "archived",
+          "id": "videoclass-21-oct",
+          "title": "VideoClass",
+          "account": "esferalatinaoficial",
+          "date": "2026-10-21",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        },
+        {
+          "kind": "archived",
+          "id": "clase-de-baile-salsa-y-bachata-21-oct",
+          "title": "Clase de baile salsa y bachata",
+          "account": "aseismanos",
+          "date": "2026-10-21",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "new": 1,
+        "archived": 6
+      }
+    },
     {
       "kind": "sweep",
       "slot": "21:00",
@@ -991,132 +1141,6 @@
         "merged": 2,
         "reread": 1,
         "archived": 4
-      }
-    },
-    {
-      "kind": "sweep",
-      "slot": "21:00",
-      "finished_at": "2026-12-17T21:21:36-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/50205746052",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "new",
-          "id": "noche-de-simulacro-fin-de-ano-17-dic",
-          "title": "Noche de Simulacro Fin de Año",
-          "account": "quemaquequema",
-          "date": "2026-12-17",
-          "detail": null,
-          "url": "https://pa-bailar.github.io/evento/noche-de-simulacro-fin-de-ano-17-dic/"
-        },
-        {
-          "kind": "new",
-          "id": "salsa-y-musica-decembrina-19-dic",
-          "title": "Salsa y Música Decembrina",
-          "account": "el_bochinche_cafe_",
-          "date": "2026-12-19",
-          "detail": null,
-          "url": "https://pa-bailar.github.io/evento/salsa-y-musica-decembrina-19-dic/"
-        },
-        {
-          "kind": "corrected",
-          "id": "candelaria-salsa-group-19-dic",
-          "title": "Los Melódicos",
-          "account": "galeriacafelibro",
-          "date": "2026-12-19",
-          "detail": "Flash cambió el título y el lugar",
-          "url": "https://pa-bailar.github.io/evento/candelaria-salsa-group-19-dic/"
-        },
-        {
-          "kind": "dropped",
-          "id": "cambia-el-paso-clases-de-salsa-17-dic",
-          "title": "¡Cambia el paso! Clases de Salsa",
-          "account": "galeriacafelibro",
-          "date": "2026-12-17",
-          "detail": "Flash no lo encontró al releer",
-          "url": null
-        },
-        {
-          "kind": "dropped",
-          "id": "cambia-el-paso-clases-de-salsa-17-dic-2",
-          "title": "¡Cambia el paso! Clases de Salsa",
-          "account": "galeriacafelibro",
-          "date": "2026-12-17",
-          "detail": "Flash no lo encontró al releer",
-          "url": null
-        },
-        {
-          "kind": "merged",
-          "id": "bachata-social-congress-2027-24-jun",
-          "title": "Bachata Social Congress 2027",
-          "account": "bachatasocialcongresss",
-          "date": "2027-06-24",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/bachata-social-congress-2027-24-jun/"
-        },
-        {
-          "kind": "merged",
-          "id": "master-class-ultimo-taller-del-ano-17-dic",
-          "title": "Master Class - Último Taller del Año",
-          "account": "efadanza",
-          "date": "2026-12-17",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/master-class-ultimo-taller-del-ano-17-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "el-ultimo-vacilon-del-ano-19-dic",
-          "title": "El último Vacilón del año",
-          "account": "dlivingstudio",
-          "date": "2026-12-19",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/el-ultimo-vacilon-del-ano-19-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "perreo-navideno-19-dic",
-          "title": "Perreo Navideño",
-          "account": "bogotadanceclub",
-          "date": "2026-12-19",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/perreo-navideno-19-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "el-clan-del-solar-vuelve-la-feria-de-cali-a-bogota-17-dic",
-          "title": "El Clan del Solar: ¡Vuelve la Feria de Cali a Bogotá!",
-          "account": "galeriacafelibro",
-          "date": "2026-12-17",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/el-clan-del-solar-vuelve-la-feria-de-cali-a-bogota-17-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "los-melodicos-19-dic",
-          "title": "Los Melódicos",
-          "account": "galeriacafelibro",
-          "date": "2026-12-19",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/los-melodicos-19-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "cena-de-ano-nuevo-en-casa-de-citas-31-dic",
-          "title": "Cena de Año Nuevo en Casa de Citas",
-          "account": "restaurantecasadecitas",
-          "date": "2026-12-31",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/cena-de-ano-nuevo-en-casa-de-citas-31-dic/"
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "new": 2,
-        "corrected": 1,
-        "dropped": 2,
-        "merged": 4,
-        "reread": 3
       }
     }
   ],
