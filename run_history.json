@@ -1,119 +1,5 @@
 [
   {
-    "finished_at": "2026-10-21T03:18:56-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/39565995419",
-    "started_at": "2026-10-21T03:00:55-05:00",
-    "site_data_at": "2026-10-20T21:08:41-05:00",
-    "data_changed": true,
-    "accounts": 48,
-    "failed_accounts": [],
-    "read_accounts": [
-      "academiadebailepasolatino",
-      "academyfeel",
-      "and1erita",
-      "andonybaron",
-      "aseismanos",
-      "bembeacademiadebaile",
-      "bilongocolombia",
-      "bogotadanceclub.academy",
-      "boogaloop.candelaria",
-      "bulevarsalsabar",
-      "callejonsalsa",
-      "casaquiebracanto",
-      "casavander_",
-      "chanchanlatino",
-      "cremadeajiaco",
-      "danceholicproject",
-      "danitello22",
-      "discojaguar.bta",
-      "dlivingstudio",
-      "dreamcupco",
-      "el_bochinche_cafe_",
-      "elgocepagano",
-      "elratonsalsaclub",
-      "esferalatinaoficial",
-      "fernandoespanadj",
-      "foururbandanc",
-      "frank.de.latorre",
-      "galeriacafelibro",
-      "ilhehabana",
-      "jackandjilloficial",
-      "juancho__salsita",
-      "la33orquesta",
-      "lamecanica_original",
-      "madyumdance",
-      "mariavasquezdancer",
-      "oswaldgil2",
-      "pachanga_y_pochola",
-      "parchexbogota",
-      "restaurantecasadecitas",
-      "salsacamaraoficial",
-      "salsaysonoficial",
-      "soondanz_company",
-      "soywiwioficial",
-      "studio110dance",
-      "teffa_mg",
-      "tributo.salsayjazz",
-      "zafradance",
-      "zaimora24"
-    ],
-    "skipped_accounts": [],
-    "posts_analyzed": 28,
-    "events_new": 9,
-    "events_merged": 6,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 11,
-    "rate_limited": false,
-    "out_of_time": false,
-    "gemini_requests": {
-      "gemini-3.5-flash-lite": 27,
-      "gemini-3.8-flash": 6,
-      "gemini-3.6-flash": 3,
-      "gemini-3-flash-preview": 15
-    },
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": 74,
-    "instagram_usage_detail": {
-      "call_count": 20,
-      "total_cputime": 0,
-      "total_time": 74
-    },
-    "instagram_reads": {
-      "accounts": 49,
-      "mean_seconds": 1.93,
-      "median_seconds": 1.9,
-      "max_seconds": 3.87,
-      "mean_cost": 1.54,
-      "max_cost": 4,
-      "max_cost_account": "zafradance",
-      "headers": {
-        "X-App-Usage": 49
-      },
-      "expected_cost": 2
-    },
-    "instagram_stop": null,
-    "upgrade_changes": {},
-    "upgraded": 0,
-    "upgrade_reads": 1,
-    "upgrade_misses": 1,
-    "triage_checked": 0,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {
-      "provisional": 9,
-      "merged": 5
-    }
-  },
-  {
     "finished_at": "2026-10-21T06:49:27-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/39592397951",
     "started_at": "2026-10-21T06:30:58-05:00",
@@ -17280,32 +17166,7 @@
       "fetch:el_panteon_de_la_salsa",
       "fetch:foururbandanc"
     ],
-    "changes": [
-      {
-        "kind": "corrected",
-        "id": "rumba-caribe-18-dic",
-        "title": "Rumba Caribe",
-        "account": "restaurantecasadecitas",
-        "date": "2026-12-18",
-        "detail": "Flash cambió los ritmos"
-      },
-      {
-        "kind": "corrected",
-        "id": "novena-bailable-18-dic",
-        "title": "Novena Bailable",
-        "account": "salsaalperreo",
-        "date": "2026-12-18",
-        "detail": "Flash cambió el lugar"
-      },
-      {
-        "kind": "reread",
-        "id": "salsa-vs-reggaeton-18-dic",
-        "title": "Salsa vs Reggaetón",
-        "account": "el_bochinche_cafe_",
-        "date": "2026-12-18",
-        "detail": "Flash confirmó la lectura"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "corrected": 2,
@@ -19005,6 +18866,219 @@
     "changes_left_out": 0,
     "change_counts": {
       "provisional": 4
+    }
+  },
+  {
+    "finished_at": "2026-12-22T03:21:15-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/51005776298",
+    "started_at": "2026-12-22T03:01:16-05:00",
+    "site_data_at": "2026-12-21T21:11:17-05:00",
+    "data_changed": true,
+    "accounts": 50,
+    "failed_accounts": [
+      "el_panteon_de_la_salsa",
+      "foururbandanc"
+    ],
+    "read_accounts": [
+      "acaparchamos",
+      "alejochacon.co",
+      "arrollando.dc",
+      "aseismanos",
+      "bailarito",
+      "bilongocolombia",
+      "bulevarsalsabar",
+      "bulevarsalsarooftop",
+      "callejonsalsa",
+      "casaquiebracanto",
+      "casavander_",
+      "clandisfrute",
+      "cordillerafestival",
+      "cremadeajiaco",
+      "danceinmotionclub",
+      "danitello22",
+      "dannysalsita.lafabrica",
+      "distritosocialbog",
+      "ebi_dancecompany",
+      "el_panteon_de_la_salsa",
+      "elgocepagano",
+      "elratonsalsaclub",
+      "esferalatinaoficial",
+      "fernandoespanadj",
+      "foururbandanc",
+      "fredyysaraoficial",
+      "galeriacafelibro",
+      "guadalupebar751",
+      "herencialatinad.c",
+      "ilhehabana",
+      "imperiolatino",
+      "jaleocompetencia_",
+      "jen.ssy",
+      "juancho__salsita",
+      "lacoartadacentrocultural",
+      "lanenamagdalena",
+      "latrinidaddelasalsa",
+      "madyumdance",
+      "mambo_y_control",
+      "oronegroclub",
+      "salsaalperreo",
+      "salsabravadancehallpicante",
+      "salsacamaraoficial",
+      "salsaculto",
+      "salsalatina.alsacia",
+      "salsalatina.villaluz",
+      "salsaysonoficial",
+      "tubailecom",
+      "valkandela",
+      "zafiro_project_team"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 11,
+    "events_new": 1,
+    "events_merged": 4,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 4,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 12,
+      "gemini-3.8-flash": 6,
+      "gemini-3.6-flash": 3,
+      "gemini-3-flash-preview": 4
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 45,
+    "instagram_usage_detail": {
+      "call_count": 20,
+      "total_cputime": 0,
+      "total_time": 45
+    },
+    "instagram_reads": {
+      "accounts": 51,
+      "mean_seconds": 1.14,
+      "median_seconds": 1.1,
+      "max_seconds": 2.06,
+      "mean_cost": 0.9,
+      "max_cost": 3,
+      "max_cost_account": "danitello22",
+      "headers": {
+        "X-App-Usage": 51
+      },
+      "expected_cost": 2
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 0,
+    "upgrade_reads": 1,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc",
+      "fetch:bailabo_studio"
+    ],
+    "changes": [
+      {
+        "kind": "provisional",
+        "id": "real-charanga-26-dic",
+        "title": "Real Charanga",
+        "account": "salsacamaraoficial",
+        "date": "2026-12-26",
+        "detail": "leído por un modelo más liviano: Flash lo relee después"
+      },
+      {
+        "kind": "merged",
+        "id": "grandes-noches-navidad-salsera-23-dic",
+        "title": "Grandes Noches - Navidad Salsera",
+        "account": "salsacamaraoficial",
+        "date": "2026-12-23",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "pegar-un-grito-vagabundo-23-dic",
+        "title": "Pegar un grito vagabundo",
+        "account": "bilongocolombia",
+        "date": "2026-12-23",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "san-silvestre-fm-31-dic",
+        "title": "San Silvestre FM",
+        "account": "elratonsalsaclub",
+        "date": "2026-12-31",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "fiesta-de-navidad-con-punto-bare-24-dic",
+        "title": "Fiesta de Navidad con Punto Baré",
+        "account": "galeriacafelibro",
+        "date": "2026-12-24",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "archived",
+        "id": "taller-fenomenologia-sueno-y-luego-produzco-20-oct",
+        "title": "Taller Acrobalance desde el acroyoga",
+        "account": "danzaenlaciudad",
+        "date": "2026-10-20",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "celebrando-40-anos-de-trayectoria-enrique-barrios-22-oct",
+        "title": "Enrique Barrios & Gerband Latin Group",
+        "account": "galeriacafelibro",
+        "date": "2026-10-22",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "parchate-bailando-salsa-22-oct",
+        "title": "Párchate Bailando Salsa",
+        "account": "salsaysonoficial",
+        "date": "2026-10-22",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "tributo-a-bob-marley-22-oct",
+        "title": "Tributo a Bob Marley",
+        "account": "el_bochinche_cafe_",
+        "date": "2026-10-22",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "jueves-de-son-gozon-guije-su-combo-22-oct",
+        "title": "Jueves de Son Gozón: Güije & Su Combo",
+        "account": "salsacamaraoficial",
+        "date": "2026-10-22",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "pop-up-class-con-andrea-22-oct",
+        "title": "Pop Up Class con Andrea",
+        "account": "danceholicproject",
+        "date": "2026-10-22",
+        "detail": "terminó hace más de 60 días"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "provisional": 1,
+      "merged": 4,
+      "archived": 6
     }
   }
 ]
