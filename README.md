@@ -55,7 +55,7 @@ sweep writes into `..\pa-bailar-web\data`; set `DATA_DIR` to change it).
 
 Secrets live in `.env` (repository root, git-ignored, never commit it): copy `.env.example`, which lists the keys
 with what each is for (`GEMINI_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID`, `META_APP_ID`, `META_APP_SECRET`,
-`MEDIA_GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`), and below them, commented out, the optional settings
+`MEDIA_GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `APIFY_TOKEN`), and below them, commented out, the optional settings
 that only change a default. `GROQ_API_KEY` and `OPENROUTER_API_KEY` are optional: they're the sweep's last resort
 for extraction when Gemini runs out of quota (Groq first, then OpenRouter's free models), and without them the posts wait for
 Gemini's next quota day, as before. The admin page's secrets for local development go in `admin-web/.dev.vars` (copy
