@@ -27929,5 +27929,26 @@
     "by_hand": true,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-a5505b87fa632ef1": {
+    "account": "salsaalperreo",
+    "permalink": "https://www.instagram.com/salsaalperreo/",
+    "processed_at": "2026-12-22T21:47:27-05:00",
+    "is_event_post": true,
+    "reason": "Anuncia la fiesta de fin de año 'El Último Golazo del Año' el viernes 25 de diciembre en Salsa al Perreo Bar.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "el-ultimo-golazo-del-ano-25-dic"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "33139b938d4e17a6"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }

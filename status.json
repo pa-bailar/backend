@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T21:41:01-05:00",
+  "generated_at": "2026-12-22T21:47:28-05:00",
   "sweeps": {
     "recent": [
       {
@@ -510,7 +510,7 @@
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 14,
+        "used": 15,
         "budget": 18
       },
       {
@@ -632,11 +632,11 @@
     ]
   },
   "posts": {
-    "recorded": 1578,
+    "recorded": 1579,
     "provisional": 78
   },
   "events": {
-    "upcoming": 46,
+    "upcoming": 47,
     "low_confidence": 0
   },
   "new_series": [
@@ -663,6 +663,29 @@
     }
   ],
   "history": [
+    {
+      "kind": "story",
+      "slot": null,
+      "finished_at": "2026-12-22T21:47:27-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51231133188",
+      "target": "story-a5505b87fa632ef1",
+      "error": null,
+      "changes": [
+        {
+          "kind": "new",
+          "id": "el-ultimo-golazo-del-ano-25-dic",
+          "title": "El Último Golazo del Año",
+          "account": "salsaalperreo",
+          "date": "2026-12-25",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/el-ultimo-golazo-del-ano-25-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "new": 1
+      }
+    },
     {
       "kind": "story",
       "slot": null,
@@ -1113,29 +1136,6 @@
       "counts": {
         "new": 1,
         "archived": 6
-      }
-    },
-    {
-      "kind": "sweep",
-      "slot": "21:00",
-      "finished_at": "2026-12-20T21:07:30-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/50711158928",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "merged",
-          "id": "bachata-social-congress-2027-24-jun",
-          "title": "Bachata Social Congress 2027",
-          "account": "bachatasocialcongresss",
-          "date": "2027-06-24",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/bachata-social-congress-2027-24-jun/"
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "merged": 1
       }
     }
   ],
