@@ -35,8 +35,10 @@ ON_PER_RUN, ON_AT = 1, {"06:30": 3}
 
 @pytest.fixture(autouse=True)
 def second_opinion_on(monkeypatch):
+    """On, as in a run by hand whatever the clock says: from 6:00 to 9:30 the real one gave these runs the 6:30 sweep's
+    three checks, and four tests (and any PR's ci) failed (23 Dec 2026)."""
     monkeypatch.setattr(config, "TRIAGE_CHECKS_PER_RUN", ON_PER_RUN)
-    monkeypatch.setattr(config, "TRIAGE_CHECKS_AT", ON_AT)
+    monkeypatch.setattr(config, "TRIAGE_CHECKS_AT", {})
 
 
 def records() -> dict:
@@ -167,16 +169,16 @@ def test_a_run_belongs_to_the_scheduled_sweep_it_started_for():
     assert scheduled_sweep(bogota(29, "01:00")) is None
 
 
-def test_three_checks_at_6_30_one_in_the_others():
+def test_three_checks_at_6_30_one_in_the_others(monkeypatch):
     """The owner, 28 Oct 2026: at 21:00 and 3:00 Google's overload outlasted the wait in 4 of 6 sweeps; at 6:30 Flash
     answers."""
+    monkeypatch.setattr(config, "TRIAGE_CHECKS_AT", ON_AT)
     assert [triage_checks(bogota(28, clock)) for clock in ("03:10", "06:40", "21:05", "14:00")] == [1, 3, 1, 1]
 
 
 def test_off_none_in_any_sweep_and_nothing_held(monkeypatch):
     """The owner, 12 Nov 2026: off by default (config.py's values), with no special sweep left to pick from."""
     monkeypatch.setattr(config, "TRIAGE_CHECKS_PER_RUN", 0)
-    monkeypatch.setattr(config, "TRIAGE_CHECKS_AT", {})
     assert [triage_checks(bogota(28, clock)) for clock in ("03:10", "06:40", "21:05", "14:00")] == [0, 0, 0, 0]
     ids = ["t0", "t1"]
     instagram = FakeInstagram({"academia": [post(i, days_ago=1 + n) for n, i in enumerate(ids)], "otra": []})
@@ -188,6 +190,7 @@ def test_off_none_in_any_sweep_and_nothing_held(monkeypatch):
 
 
 def test_a_6_30_sweep_reads_three(monkeypatch):
+    monkeypatch.setattr(config, "TRIAGE_CHECKS_AT", ON_AT)
     ids = ["t0", "t1", "t2", "t3"]
     instagram = FakeInstagram({"academia": [post(i, days_ago=1 + n) for n, i in enumerate(ids)], "otra": []})
     extractor = FlashFor(10, {i: NO_EVENT for i in ids}, not_events=set(ids))
