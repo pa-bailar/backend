@@ -276,6 +276,9 @@ class HiddenEvent(BaseModel):
 
     hidden_at: str
     event: StoredEvent  # as it was on the site: what later posts are compared with
+    # Taken off with its story ("Ocultar historia"): only other stories are held to it (a bar posts the same flyer again
+    # the next day, and it came back); a post that announces it publishes it.
+    with_story: bool = False
 
 
 PostOutcome = Literal["event", "merged", "discarded", "not_event", "rejected", "hidden"]
@@ -447,6 +450,10 @@ class StoryGlance(BaseModel):
         "venue or the picture"
     )
     date: str | None = Field(description="YYYY-MM-DD, the event's first day; null if none is shown")
+    several: bool = Field(
+        description="True if the story lists more than one event or night, such as a week's agenda with a date for "
+        "each; false otherwise"
+    )
 
 
 class StoryGlances(BaseModel):

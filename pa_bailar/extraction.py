@@ -126,6 +126,14 @@ class EventExtractor:
         has no budget left today."""
         return self.pool.ready_at(config.EXTRACTION_MODELS)
 
+    def stories_wait(self) -> float | None:
+        """Seconds until a model that looks at stories (glance_stories) is free of its busy pause, 0 when one is now.
+        None when it isn't worth waiting: no budget left today, or not before the run's time is up."""
+        ready = self.pool.ready_at(config.TRIAGE_MODELS)
+        if ready is None or max(ready, time.monotonic()) > self.deadline - config.STORY_RETRY_MARGIN_SECONDS:
+            return None
+        return max(ready - time.monotonic(), 0.0)
+
     def can_analyze(self) -> bool:
         """Some model still has quota today for a new post (triage, extraction or provisional extraction), counting
         the last resort. A backup counts only while it isn't skipped for the run (Gemma's 14,400 a day would

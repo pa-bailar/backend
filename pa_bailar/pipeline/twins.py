@@ -4,7 +4,8 @@ in a story and then in a post must never show twice.)
 The merging rules (merging.py) go first and stay strict: they need the same title or time. What they leave apart on one
 day, for one account or venue, is settled here by the flyers (find_twins): the same picture on the same day is the same
 event; otherwise Flash-Lite compares the two (EventExtractor.same_event). Both ways round: a story after a post, and a
-post after a story.
+post after a story. A story is compared with the events hidden by hand too: one of them must not come back under the
+title another story gives it.
 
 When nothing settles it, only the post's event stays on the site (SweepBase._store_analysis): a story that may repeat
 an event isn't published, and an event only stories announced gives way to the post's.
@@ -12,13 +13,14 @@ an event isn't published, and an event only stories announced gives way to the p
 
 import io
 import logging
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from PIL import Image
 
 from .. import config, stories
 from ..instagram import Post
-from ..merging import find_existing, same_night_suspects, share_a_day
+from ..merging import find_existing, matches_hidden, same_night_suspects, share_a_day
 from ..models import ExtractedEvent, StoredEvent
 from . import common
 from .common import RETRYABLE_ERRORS, Extractor
@@ -32,6 +34,19 @@ class Twins:
 
     same: dict[int, str] = field(default_factory=dict)  # the stored event each one is
     unsure: dict[int, str] = field(default_factory=dict)  # the stored event each one may be
+    # Those of them only because no model could answer (busy, no quota): worth asking again.
+    unanswered: set[int] = field(default_factory=set)
+
+    def note(self, index: int, event_id: str, answer: str) -> None:
+        """What comparing the event at `index` with a stored one gave (_compare); a "yes" settles it."""
+        if answer == "yes":
+            self.same[index] = event_id
+            self.unsure.pop(index, None)
+            self.unanswered.discard(index)
+        elif answer != "no":
+            self.unsure.setdefault(index, event_id)
+            if answer == "unanswered":
+                self.unanswered.add(index)
 
 
 def stored_flyer(event: StoredEvent) -> bytes | None:
@@ -62,11 +77,16 @@ def looks_the_same(first: bytes, second: bytes) -> bool:
     return distance <= config.SAME_FLYER_BITS
 
 
+def takes_place(event: StoredEvent, day: str) -> bool:
+    """Whether that day is one from the event's first to its last."""
+    return bool(event.date) and (event.date or "") <= day <= (event.last_day or event.date or "")
+
+
 def on_the_site(events: list[StoredEvent], account: str, day: str, flyer: bytes) -> StoredEvent | None:
     """The account's stored event of that day with this flyer: the story only repeats it (bars post the same flyer every
     day until the night)."""
     for event in events:
-        if event.account == account and event.date and event.date <= day <= (event.last_day or event.date):
+        if event.account == account and takes_place(event, day):
             stored = stored_flyer(event)
             if stored and looks_the_same(stored, flyer):
                 return event
@@ -81,9 +101,11 @@ def find_twins(
     images: list[bytes],
     announced: set[str],
     extractor: Extractor,
+    hidden: Sequence[StoredEvent] = (),
 ) -> Twins:
     """Which stored event each of a post's (or story's) events is, or may be, beyond the merging rules. `announced`: the
-    ids of the events this post announced before (a re-read)."""
+    ids of the events this post announced before (a re-read). `hidden`: for a story nobody chose, the events hidden by
+    hand; one it may repeat counts as `unsure`, which keeps it off the site."""
     twins = Twins()
     for index, candidate in enumerate(found):
         if find_existing(events, account, candidate, post["id"], announced):
@@ -91,19 +113,20 @@ def find_twins(
         if again := _joined_before(events, post["id"], candidate):
             twins.same[index] = again.id
             continue
-        suspects = same_night_suspects(events, account, candidate, post["id"], post["media_type"] == "STORY")
-        if not suspects:
-            continue
+        if any(matches_hidden(event, account, candidate, post["id"]) for event in hidden):
+            continue  # the rules know it, and leave it off (SweepBase._add_event)
         flyer = images[common.image_index(candidate, len(images))] if images else None
         alone = sum(1 for other in found if share_a_day(other, candidate)) == 1
+        suspects = same_night_suspects(events, account, candidate, post["id"], post["media_type"] == "STORY")
         for suspect in suspects:
             answer = _compare(account, candidate, flyer, suspect, extractor, by_flyer=alone and len(suspects) == 1)
+            twins.note(index, suspect.id, answer)
             if answer == "yes":
-                twins.same[index] = suspect.id
-                twins.unsure.pop(index, None)
                 break
-            if answer == "unsure":
-                twins.unsure.setdefault(index, suspect.id)
+        if index not in twins.same:
+            for suspect in same_night_suspects(list(hidden), account, candidate, post["id"], from_story=True):
+                answer = _compare(account, candidate, flyer, suspect, extractor, by_flyer=False)
+                twins.note(index, suspect.id, "unsure" if answer == "yes" else answer)
     return twins
 
 
@@ -129,8 +152,8 @@ def _compare(
     extractor: Extractor,
     by_flyer: bool,
 ) -> str:
-    """ "yes", "no" or "unsure". `by_flyer`: the same picture settles it (one event each side that day: a weekend's
-    agenda shows several)."""
+    """ "yes", "no", "unsure", or "unanswered" when no model could say. `by_flyer`: the same picture settles it
+    (one event each side that day: a weekend's agenda shows several)."""
     stored = stored_flyer(suspect)
     picture = as_jpeg(flyer) if flyer else None
     if by_flyer and stored and picture and looks_the_same(stored, picture):
@@ -140,6 +163,6 @@ def _compare(
         answer = extractor.same_event((account, candidate, picture), (suspect.account, suspect, stored))
     except RETRYABLE_ERRORS as error:
         log.info("     couldn't tell whether it's %s: %s", suspect.id, error)
-        return "unsure"
+        return "unanswered"
     log.info("     is it %s? %s (%s)", suspect.id, answer.same, answer.reason)
     return answer.same

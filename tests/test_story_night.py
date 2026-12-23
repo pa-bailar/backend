@@ -4,6 +4,7 @@ a post both announce it (pipeline/twins.py), with fake readers, Instagram and Ge
 import io
 import json
 import re
+import time
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -14,7 +15,7 @@ from PIL import Image, ImageDraw
 from pa_bailar import changes, config, health, status, storage, stories
 from pa_bailar.commands import stories as command
 from pa_bailar.external import ExternalReport
-from pa_bailar.gemini import ExtractionError, OutOfTimeError, QuotaExhaustedError
+from pa_bailar.gemini import ExtractionError, GeminiKeyError, OutOfTimeError, QuotaExhaustedError
 from pa_bailar.merging import known_by_title
 from pa_bailar.models import (
     AccountState,
@@ -105,6 +106,13 @@ class FakeGemini:
         self.compared: list[tuple[str, str]] = []
         self.fail_glance: Exception | None = None
         self.fail_read: Exception | None = None
+        self.busy_once: set[str] = set()  # "glance", "read", "same": fails the first time only
+        self.wait: float | None = 0.0
+
+    def _maybe_busy(self, step: str) -> None:
+        if step in self.busy_once:
+            self.busy_once.remove(step)
+            raise ExtractionError("503")
 
     def _events(self, image: bytes):
         for note, events in self.says.items():
@@ -116,6 +124,7 @@ class FakeGemini:
         self.glanced.append((account, len(shown), rules))
         if self.fail_glance:
             raise self.fail_glance
+        self._maybe_busy("glance")
         answers = {}
         for place, (_, image) in enumerate(shown):
             events = self._events(image)
@@ -127,6 +136,7 @@ class FakeGemini:
                 title=events[0].title if events else None,
                 styles_named=self.named,
                 date=day,
+                several=len(events or []) > 1,
             )
         return answers
 
@@ -136,6 +146,7 @@ class FakeGemini:
         self.read.append((account, {"post": post, "rules": rules, "last_resort": last_resort, "known": known_events}))
         if self.fail_read:
             raise self.fail_read
+        self._maybe_busy("read")
         events = self._events(images[0]) or []
         return PostAnalysis(is_event_post=bool(events), reason="anuncia", events=events), "fake-flash", False
 
@@ -143,7 +154,11 @@ class FakeGemini:
         self.compared.append((first[1].title, second[1].title))
         if isinstance(self.same, Exception):
             raise self.same
+        self._maybe_busy("same")
         return SameEvent(reason="", same=self.same)
+
+    def stories_wait(self):
+        return self.wait
 
     def requests_this_run(self):
         return {"fake": len(self.read)}
@@ -555,8 +570,10 @@ def test_a_story_after_a_post_with_another_title(same):
     assert kept.doubts == []  # nor doubts it
     if same == "yes":
         assert record.events_merged == 1 and [item.media_type for item in kept.media] == ["IMAGE", "STORY"]
-    elif same != "no":
+    elif same == "unsure":
         assert record.left_out == 1 and record.unread == 0
+    elif same != "no":  # no model could say, twice: not published, and not settled either
+        assert record.left_out == 0 and record.unread == 1 and len(gemini.compared) == 2
 
 
 def test_a_story_of_the_whole_week_doesnt_stretch_one_of_its_classes():
@@ -748,3 +765,150 @@ def test_a_story_id_keeps_the_shape_of_one_added_by_hand():
     identifier = stories.instagram_story_id("4057428272806659305")
     assert stories.is_story_id(identifier)
     assert int(identifier.removeprefix("story-"), 16) == 4057428272806659305  # and Instagram's own can be read back
+
+
+# ---------- the audit of 23 Dec 2026 ----------
+
+
+@pytest.mark.parametrize("step", ["glance", "read", "same"])
+def test_what_a_busy_gemini_didnt_answer_is_tried_again_the_same_night(step):
+    """A story is gone after 24 hours: left for the next night, its event was lost."""
+    follow("bar bar", "academia")
+    store_post(sweep(FakeGemini()), "bar", party("Taller de la tarde", start_time="15:00"))
+    gemini = FakeGemini({shows(1, seed=1): [party("Gran Fiesta", start_time="21:00")]})
+    gemini.busy_once = {step}
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1)]})])
+    assert sorted(event.title for event in events()) == ["Gran Fiesta", "Taller de la tarde"]
+    assert (record.unread, record.stories, record.announcing, record.events_new) == (0, 1, 1, 1)  # each counted once
+    assert storage.load_stories_state().accounts["bar"].looked_at
+
+
+def test_a_picture_that_didnt_load_is_tried_again_the_same_night(monkeypatch):
+    follow("bar bar")
+    key = shows(1, seed=1)
+    tries = []
+
+    def picture(item):
+        tries.append(item.id)
+        if len(tries) == 1:
+            raise OSError("timeout")
+        return PICTURES[item.image_url]
+
+    monkeypatch.setattr(story_night, "story_image", picture)
+    record = sweep(FakeGemini({key: [party()]})).read_stories([FakeReader(found={"bar": [story(1)]})])
+    assert len(events()) == 1 and record.unread == 0
+
+
+def test_the_second_try_waits_for_a_busy_model_and_only_when_theres_time(monkeypatch):
+    follow("bar bar")
+    waited = []
+    monkeypatch.setattr(story_night.time, "sleep", waited.append)
+    key = shows(1, seed=1)
+    for wait, found in ((240.0, 1), (None, 0)):
+        storage.save_events([])
+        storage.save_processed_posts({})
+        storage.save_stories_state(StoriesState())
+        gemini = FakeGemini({key: [party()]})
+        gemini.busy_once, gemini.wait = {"glance"}, wait
+        record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1)]})])
+        assert len(events()) == found and record.unread == 1 - found
+    assert waited == [240.0]
+
+
+@pytest.mark.parametrize("error", [OutOfTimeError("no time"), GeminiKeyError("revoked")])
+def test_once_gemini_stops_no_more_free_requests_are_spent(monkeypatch, error):
+    """1,000 requests a month: stories nobody would read took one each."""
+    monkeypatch.setattr(config, "RAPIDAPI_AT_ONCE", 1)
+    accounts = [f"cuenta{number}" for number in range(30)]
+    follow(*accounts, "rota")
+    for number in range(30):
+        shows(number, seed=number)
+
+    class Slow(FakeReader):
+        def read(self, accounts):
+            time.sleep(0.02)
+            return super().read(accounts)
+
+    first = Slow(found={account: [story(number, account)] for number, account in enumerate(accounts)})
+    second = FakeReader("apify", left=4.0, cost=0.007)
+    gemini = FakeGemini()
+    gemini.fail_glance = error
+    if isinstance(error, GeminiKeyError):
+        with pytest.raises(GeminiKeyError):
+            sweep(gemini).read_stories([first, second])
+    else:
+        assert sweep(gemini).read_stories([first, second]).unread == 31
+    assert len(first.asked) < 10 and second.asked == []
+
+
+def test_a_known_night_in_a_weeks_agenda_doesnt_hide_the_others():
+    """@el_bochinche_cafe_'s "Agenda semanal" (22 Dec 2026) lists five nights: the first was on the site."""
+    follow("bar bar")
+    store_post(sweep(FakeGemini()), "bar", party("Ven, no tardes tanto"))
+    agenda = [party("Ven, no tardes tanto"), party("Gran Fiesta de Reyes", date="2027-01-05")]
+    sweep(FakeGemini({shows(1, seed=1): agenda})).read_stories([FakeReader(found={"bar": [story(1)]})])
+    assert [event.title for event in events()] == ["Ven, no tardes tanto", "Gran Fiesta de Reyes"]
+
+
+def hide_the_event() -> None:
+    sweep(FakeGemini()).hide_event(events()[0].id)
+
+
+def hide_its_story() -> None:
+    sweep(FakeGemini()).hide_story(events()[0].media[0].post_id)
+
+
+@pytest.mark.parametrize("hide", [hide_the_event, hide_its_story])
+@pytest.mark.parametrize(("seed", "same"), [(1, "no"), (4, "yes"), (4, "unsure")])  # the same flyer again, or another
+def test_what_the_owner_hid_doesnt_come_back_with_the_next_days_story(hide, seed, same):
+    """Bars post theirs again every day until the night, each time a new story, read with another title."""
+    follow("bar bar")
+    publish_story(party())
+    hide()
+    gemini = FakeGemini({shows(2, seed): [party("Orquesta en vivo", start_time="22:00")]}, same=same)
+    storage.save_stories_state(StoriesState())
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(2, hours_ago=1)]})])
+    assert events() == [] and record.left_out == 1
+
+
+@pytest.mark.parametrize("hide", [hide_the_event, hide_its_story])
+def test_another_event_of_that_bar_is_still_published(hide):
+    follow("bar bar")
+    publish_story(party())
+    hide()
+    shows(3, seed=1)  # the same template, another date
+    gemini = FakeGemini({"seen-3": [party("Fiesta de Reyes", date="2027-01-05")]})
+    storage.save_stories_state(StoriesState())
+    sweep(gemini).read_stories([FakeReader(found={"bar": [story(3, hours_ago=1)]})])
+    assert [event.date for event in events()] == ["2027-01-05"]
+
+
+def test_a_post_brings_back_an_event_hidden_only_with_its_story():
+    """ "Ocultar historia" is about the story (misread, say); "Ocultar" is about the event."""
+    follow("bar bar")
+    publish_story(party(start_time="21:00"))
+    event_id = events()[0].id
+    hide_its_story()
+    run = sweep(FakeGemini())
+    store_post(run, "bar", party(start_time="21:00"))
+    assert [event.id for event in events()] == [event_id] and storage.load_hidden_events() == {}
+    assert run.stats.changes[event_id].detail == "oculto antes, publicado de nuevo por una publicación que lo anuncia"
+    hide_the_event()
+    store_post(sweep(FakeGemini()), "bar", party(start_time="21:00"), post_id="p10")
+    assert events() == []
+
+
+def test_an_event_that_gave_way_is_whole_again_when_the_post_fails(monkeypatch):
+    follow("bar bar")
+    publish_story(party())
+    run = sweep(FakeGemini(same="unsure"))
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(run, "_add_readings", fail)
+    with pytest.raises(RuntimeError):
+        store_post(run, "bar", party("Otra", start_time="21:00"))
+    [event] = run.events
+    record = run.processed[event.media[0].post_id]
+    assert (record.outcome, record.event_ids) == ("event", [event.id]) and run.stats.changes == {}

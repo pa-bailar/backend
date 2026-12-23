@@ -36,7 +36,8 @@ class Hiding(SweepBase):
     def hide_story(self, story_id: str) -> HiddenStory:
         """Take a story added by hand off the site ("Ocultar historia"): its events lose it, and those only it
         announced disappear (with its flyer). Recorded as `hidden`; sharing the same screenshots again reads it
-        again."""
+        again. Those events are kept as hidden too, against the account's next stories of them (HiddenEvent.with_story:
+        bars post the same flyer again every day until the night)."""
         record = self.processed.get(story_id)
         if not stories.is_story_id(story_id) or record is None:
             raise AddPostError(f"No encontré la historia {story_id}: ¿se agregó hace más de 45 días?")
@@ -46,6 +47,10 @@ class Hiding(SweepBase):
         self.events = detach_post(self.events, story_id)
         remaining = {event.id for event in self.events}
         record.outcome = "hidden"
+        now = config.now_bogota().isoformat(timespec="seconds")
+        for event in affected:
+            if event.id not in remaining:
+                self.hidden[event.id] = HiddenEvent(hidden_at=now, event=event, with_story=True)
         self.stats.flyers_removed = storage.remove_unused_flyers(self.events)
         self._save()
         removed = [event for event in affected if event.id not in remaining]
