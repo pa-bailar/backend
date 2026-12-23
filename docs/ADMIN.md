@@ -56,7 +56,7 @@ address follows the tab you pick. On a keyboard, ← and → (or Home, End) move
 - **Agregar una cuenta a los barridos:** checks that Instagram can read it (business or creator accounts
   only), then adds it. The next sweep reads its last 30 days of posts.
 - **Agregar desde una historia:** an event announced in an Instagram story, from **screenshots** of it
-  (Instagram doesn't let anything outside the app read a story, and a story's link alone can't be read).
+  (a story's link alone can't be read).
   See "Adding an event from a story" below.
 - **Pedidos recientes:** the latest requests; tap one to see its answer again. The page follows a request it
   sent (or one you tapped) for 15 minutes; if it's still running then, it says so: tap it again later.
