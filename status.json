@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T21:54:58-05:00",
+  "generated_at": "2026-12-22T21:59:59-05:00",
   "sweeps": {
     "recent": [
       {
@@ -510,7 +510,7 @@
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 17,
+        "used": 18,
         "budget": 18
       },
       {
@@ -632,11 +632,11 @@
     ]
   },
   "posts": {
-    "recorded": 1580,
+    "recorded": 1581,
     "provisional": 78
   },
   "events": {
-    "upcoming": 48,
+    "upcoming": 49,
     "low_confidence": 0
   },
   "new_series": [
@@ -663,6 +663,29 @@
     }
   ],
   "history": [
+    {
+      "kind": "story",
+      "slot": null,
+      "finished_at": "2026-12-22T21:59:58-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51233131931",
+      "target": "story-40e9955cc384089a",
+      "error": null,
+      "changes": [
+        {
+          "kind": "new",
+          "id": "feria-de-cali-en-bulevar-26-dic-2",
+          "title": "Feria de Cali en Bulevar",
+          "account": "bulevarsalsabar",
+          "date": "2026-12-26",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/feria-de-cali-en-bulevar-26-dic-2/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "new": 1
+      }
+    },
     {
       "kind": "story",
       "slot": null,
@@ -1071,17 +1094,6 @@
       "counts": {
         "provisional": 4
       }
-    },
-    {
-      "kind": "sweep",
-      "slot": "06:30",
-      "finished_at": "2026-12-21T06:30:57-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/50790892114",
-      "target": null,
-      "error": null,
-      "changes": [],
-      "left_out": 0,
-      "counts": {}
     }
   ],
   "discovery": null

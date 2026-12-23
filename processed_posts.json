@@ -27971,5 +27971,26 @@
     "by_hand": true,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-40e9955cc384089a": {
+    "account": "bulevarsalsabar",
+    "permalink": "https://www.instagram.com/bulevarsalsabar/",
+    "processed_at": "2026-12-22T21:59:58-05:00",
+    "is_event_post": true,
+    "reason": "Anuncia la fiesta 'Feria de Cali en Bulevar' el sábado 26 de diciembre en Bulevar Salsa Bar.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "feria-de-cali-en-bulevar-26-dic-2"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "966d2206c8cc5733"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }
