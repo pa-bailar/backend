@@ -508,7 +508,8 @@ the three sweeps (`Sweep._due_accounts`, `pipeline.overdue_by_account`, `hours_o
   account whose turn the share left for the next run: that run reads it first (until 12 Nov 2026 it was read here
   for its provisional posts, then again on its turn).
 - **Not over its turn:** an account whose posts still wait (Gemini's quota, time) stays due next sweep. An
-  account that couldn't be read for another reason (not visible) waits for its next turn.
+  account that couldn't be read for another reason (not visible) waits for its next turn. One Meta didn't answer for
+  (a timeout, a server error: `instagram.is_transient`) keeps its turn and is due again next sweep.
 - **Watching it:** each run records its highest reading of Instagram's quota and which of Meta's measures it was
   (`instagram_usage`, `instagram_usage_detail`, also in the run's log), its reads in short (`instagram_reads`: Meta's
   mean and median seconds a read, the mean and highest cost, the header; one log line per read) and why it
@@ -523,7 +524,8 @@ the three sweeps (`Sweep._due_accounts`, `pipeline.overdue_by_account`, `hours_o
 
 A run **fails** (red, healthchecks.io `/fail`, email) only when something is actually broken:
 
-- **The Instagram token is invalid:** the run stops before reading anything.
+- **The Instagram token is invalid:** the run stops before reading anything. Meta not answering that first call is
+  asked twice more, then the run stops saying so, not that the token is bad.
 - **Every account failed for a reason other than Instagram's rate limit** (`commands/sweep.is_broken`).
 - **A workflow step failed:** for example the state push, or a data PR that didn't merge in 20 minutes.
 
@@ -1267,7 +1269,9 @@ flowchart TD
   announced before on that day is the one, if there's only one (`find_existing(announced=…)`): the event keeps its
   id, so links shared meanwhile still work (review, 7 Oct 2026). Three workshops a lighter model merged into one
   stay three when Flash reads them: the first takes the event, the others are new.
-- **Two events in the same post are never merged** with each other.
+- **Two events in the same post are never merged** with each other. A reading that lists one event twice (the same
+  title, days, times and place: `merging.listed_twice`) stores it once.
+- **A collaboration** is in both accounts' feeds: read again, it stays with the account it was first read under.
 - **One post, one identity:** the API and the post's public page (section 3.7) know a post by different
   ids (`public-<id>` for the page). Posts are matched by their link's code, so the same post is never
   analyzed twice: a post added by hand from its public page is renamed to the API's id when a sweep first

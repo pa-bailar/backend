@@ -145,9 +145,10 @@ Instagram posts, Gemini extracts the events, and the site rebuilds. Owner: jzamo
   leaves a PR unmergeable). Public means every push is public: never a key in a commit.
   `gh pr list --label` is a search, and a workflow's `GITHUB_TOKEN` searches only its own repository: from Actions, list
   another repository's PRs through the REST API (`gh api repos/…/pulls`), as the sweep's step 1b does since #191.
-- **Dates in the site's unit tests:** `CLOCK_AT=<ISO time> npx vitest run` runs them at any moment
+- **Dates in the unit tests:** the site's, `CLOCK_AT=<ISO time> npx vitest run` runs them at any moment
   (`tests/shiftedClock.ts`); `ci` also runs them a week, a month and months ahead on a Saturday night
-  (`npm run test:clock-ahead`). A test with fixed dates while the code reads the clock breaks only once the calendar
+  (`npm run test:clock-ahead`). The backend's too, since 23 Dec: `CLOCK_AT=<ISO time> pytest` (`tests/shifted_clock.py`).
+  A test with fixed dates while the code reads the clock breaks only once the calendar
   reaches them: pin the clock in it (`vi.setSystemTime`) or make its dates relative to today.
 - **WebKit (Safari's engine) in Playwright** is installed with the toolkit: use it for Safari checks. It isn't iOS
   (no real keyboard, toolbar or home-screen app). A screenshot injects a style the site's CSP refuses: those console
