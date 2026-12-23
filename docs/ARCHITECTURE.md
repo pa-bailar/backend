@@ -816,7 +816,8 @@ flowchart TB
 - **The look** (`EventExtractor.glance_stories`, `STORY_GLANCE_PROMPT`): Flash-Lite, up to 8 stories a request, with the
   account's own rules (a bar's regular nights aren't events: section 6.1). Most stories are videos and greetings. One
   that repeats an event of the account on the site, by its day and its title (`merging.known_by_title`) or its flyer,
-  isn't read further. An account followed for some styles only (`solo:`) needs one of them named in the story: a
+  isn't read further; not by its title when it lists several nights (a week's agenda), since the first one known says
+  nothing of the others. An account followed for some styles only (`solo:`) needs one of them named in the story: a
   reggaeton night's flyer was read as salsa because the account's rules ask for it.
 - **The reading** is a post's (section 6.3): the same prompt, models, safeguards, merging and records, without a caption.
   Never the last resort, since no later run reads a story again (its record is never provisional). Its media item is a
@@ -827,8 +828,16 @@ flowchart TB
   ("ciudad sin confirmar"), besides what a post is left out for.
 - **The accounts' turns to read posts don't change:** a story's record (`ProcessedPost.is_story`) doesn't count for the
   unproductive or short-notice accounts (section 5.2).
-- **When something fails:** an account whose stories couldn't be read (no reader, no Gemini quota or time, an error)
-  keeps its turn for the next night.
+- **What the owner hid stays hidden** (23 Dec 2026): bars post the same flyer again every day until the night, each time
+  a new story, often read with another title. A story with a hidden event's flyer and day isn't read; one that may be a
+  hidden event is compared with it as with the site's (section 9.2). "Ocultar historia" counts too
+  (`HiddenEvent.with_story`), against other stories only: a post that announces the event publishes it.
+- **When something fails** (a busy Gemini, a picture that didn't load), the account is tried once more at the end of the
+  night, waiting for a busy Flash-Lite's pause when the run's time allows it (`EventExtractor.stories_wait`): a story
+  lasts 24 hours, so by the next night it's usually gone. An account still unread then (or with no reader, Gemini quota
+  or time) keeps its turn. Once Gemini has no quota or time left, the readers aren't asked for the rest either.
+- **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone. A
+  "too many requests" with some of the month left is asked again, not taken as the month's end.
 
 ---
 
@@ -1364,7 +1373,7 @@ congress and one of its nights, nor two events of the same post.
 |---|---|---|
 | **The same** | It joins the post's event, last in `media`, and only fills in what's missing: it never changes a day, a time or a price nor adds a doubt, though it's newer | It joins the story's event, which keeps its id (its link). What the post says replaces the story's reading, title included, and its flyer becomes the cover |
 | **Different** | Two events | Two events |
-| **Can't tell** (`unsure`, or no answer) | The story isn't published ("posible repetido") | The story's event leaves the site (`dropped`) and the post's stays, unless the owner added the story by hand |
+| **Can't tell** (`unsure`, or no answer) | The story isn't published ("posible repetido"); without an answer it's tried again that night (section 6.4) | The story's event leaves the site (`dropped`) and the post's stays, unless the owner added the story by hand |
 
 A post read again (Flash's upgrade) whose event had joined a story's stays in it without asking again.
 
@@ -1385,7 +1394,7 @@ memory between runs; the site never sees it.
 | `gemini_usage.json` | Today's quota day (Pacific), requests per model, and the models not available to the key today (`models.GeminiUsage`) | The day's runs share the daily budgets |
 | `external_usage.json` | The last resort's day (UTC) and, per provider, requests, tokens and the answers per model | The day's runs share Groq's and OpenRouter's budgets (section 7.3) |
 | `status.json` | What `admin status --json` reports after the run (section 12.3) | The admin page shows it, read through GitHub with the signed-in visitor's access |
-| `hidden_events.json` | Events taken off the site by hand (`sweep --hide-event`), by id: the event as it was and when (`models.HiddenEvent`). Forgotten 60 days after its last day | The sweeps never publish them again from the same posts nor from a later post of the same event (`merging.matches_hidden`), and drop them from `events.json` on load. Adding one of its posts by hand publishes it again (ADMIN.md, "Ocultar evento") |
+| `hidden_events.json` | Events taken off the site by hand (`sweep --hide-event`), by id: the event as it was and when (`models.HiddenEvent`). Forgotten 60 days after its last day | The sweeps never publish them again from the same posts nor from a later post of the same event (`merging.matches_hidden`). Those of "Ocultar historia" too (`with_story`), only against other stories (section 6.4), and drop them from `events.json` on load. Adding one of its posts by hand publishes it again (ADMIN.md, "Ocultar evento") |
 | `run_history.json` | The last 180 runs in short (about two months, three a day: `HISTORY_RUNS`): accounts read, failed or skipped; posts, events, pending; errors; rate limit, time budget; Gemini requests (and the last resort's, per provider) and models the key couldn't use; what each of the last resort's models did, those set aside and the providers turned off; Instagram's highest reading and its measures, its reads in short and why it stopped (`instagram_reads`, `instagram_stop`: section 8); the provisional posts Flash re-read, the accounts read for them beyond their turn and the posts those reads didn't return (`upgraded`, `upgrade_reads`, `upgrade_misses`), and what Flash changed in lighter readings (`upgrade_changes`, section 7.2); the posts the triage ruled out that Flash read as a second opinion and those it found an event in (`triage_checked`, `triage_misses`, section 6.2); the site's data as the run found it (when it
 started, `started_at`; when the site's data was published, `site_data_at`, its `meta.json`'s `generated_at`; whether the
 run changed it, `data_changed`: section 11.1); warning keys; and what the run did to which event (`changes`, `change_counts`, `changes_left_out`: section 10.3) | The health rules compare a run with the previous ones (section 11); the admin page's history shows the changes |

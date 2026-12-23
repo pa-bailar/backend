@@ -402,7 +402,8 @@ The sweep workflow runs in story mode, one at a time with the sweeps:
 
 **Ocultar historia** (`sweep --hide-story story-…`): takes the story off every event; an event only the story
 announced disappears with its flyer, one other posts announce stays (without the story). The story is
-recorded as `hidden`; sharing the same screenshots again reads them again.
+recorded as `hidden`; sharing the same screenshots again reads them again. The account's next stories of that event
+don't bring it back (bars post the same flyer again every day); a post that announces it does.
 
 **Ocultar evento** (`sweep --hide-event <id>`, `Sweep.hide_event`): takes one event off the site, whatever it came
 from: the button in "Series nuevas", `/ocultar <id>`, or the form's "Ocultar evento" (field Evento). The id is
