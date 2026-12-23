@@ -27908,5 +27908,26 @@
     "by_hand": true,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-32ce65b43c831d5b": {
+    "account": "bulevarsalsabar",
+    "permalink": "https://www.instagram.com/bulevarsalsabar/",
+    "processed_at": "2026-12-22T21:41:00-05:00",
+    "is_event_post": true,
+    "reason": "Anuncia la fiesta Viernes de Bulevar - Feria de Cali el viernes 25 de diciembre.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "viernes-de-bulevar-feria-de-cali-25-dic-2"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "7834b5bbaae86c49"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }
