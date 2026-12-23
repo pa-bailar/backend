@@ -385,7 +385,8 @@ The sweep workflow runs in story mode, one at a time with the sweeps:
    name, `Screenshot_20261004-183012…`, else the file's date, else the upload): the next such date on or
    after it, or one up to 7 days before (`stories.RECENT_PAST_DAYS`: "SÁB 3 OCT" shared at 00:30 on 4 October
    is last night's, not next year's, so it isn't published); the printed weekday settles the year (or the
-   month, for "sábado 12"); "este sábado" is the next Saturday; a weekly night ("todos los viernes") publishes
+   month, for "sábado 12"); "hoy", "mañana" and "este sábado" count from the day the story was posted, when its age
+   ("5 h") was read: yesterday's "hoy", captured after midnight, is yesterday's; a weekly night ("todos los viernes") publishes
    only its next date. A series' sessions (`stories.resolve_sessions`) take the year that makes it the
    earliest series not over yet. A weekday that doesn't match the date makes the event low-confidence, with a
    doubt; a date more than 60 days ahead gets a doubt. A past event (a series: its last session) isn't

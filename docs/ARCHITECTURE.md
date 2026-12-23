@@ -838,6 +838,9 @@ flowchart TB
   (`STORY_LITE_PAUSE_SECONDS`), not the sweep's 15 minutes: with those, a replay during Google's overload (23 Dec 2026)
   lost 12 of 62 accounts, the Bulevar bars among them. An account still unread then (or with no reader, Gemini quota
   or time) keeps its turn. Once Gemini has no quota or time left, the readers aren't asked for the rest either.
+- **A reader that hangs or fails** doesn't take the night: after 8 failures in a row, or 10 minutes, the rest of the
+  accounts go to the backup (`STORY_READER_FAILURES`, `STORY_FIRST_READER_MINUTES`), and no Apify run starts that
+  couldn't end in the night's time.
 - **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone. A
   "too many requests" with some of the month left is asked again, not taken as the month's end.
 
@@ -1476,7 +1479,7 @@ per run, the most telling kinds first (`changes.KIND_ORDER`), the rest only coun
 
 `admin status` gathers both files as `history` (`status.history_of`): the latest 10 runs, newest first, each with
 its `kind` (`sweep`, or the request: `post`, `post_again`, `story`, `hide_event`, `hide_story`; or `stories`, a night's stories: section 6.4), `slot` (the
-scheduled sweep it was, `03:00`, `06:30` or `21:00`, when it ended within 90 minutes of that time; none: an extra one),
+scheduled sweep it was, `03:00`, `06:30` or `21:00`, when it ended within 3 hours of that time; none: an extra one),
 `finished_at`, `run_url`, `target`, `error`, `counts`, `left_out` and `changes` (each with its `url` on the site;
 `null` for a run recorded before 9 Oct 2026: its `events_new` and `events_merged` stand in as counts). Example:
 

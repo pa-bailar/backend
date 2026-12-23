@@ -941,3 +941,55 @@ def test_an_event_that_gave_way_is_whole_again_when_the_post_fails(monkeypatch):
     [event] = run.events
     record = run.processed[event.media[0].post_id]
     assert (record.outcome, record.event_ids) == ("event", [event.id]) and run.stats.changes == {}
+
+
+def test_a_first_reader_that_hangs_leaves_time_for_the_backup(monkeypatch):
+    """135 accounts, each request hanging for its whole minute: the workflow's step ended before the backup was asked
+    for one (the audit of 23 Dec 2026)."""
+    accounts = [f"cuenta{number}" for number in range(60)]
+    follow(*accounts)
+    first, second = FakeReader(broken=("*",)), FakeReader("apify", sure=True, left=4.0, cost=0.007)
+    record = sweep(FakeGemini()).read_stories([first, second])
+    assert config.STORY_READER_FAILURES <= len(first.asked) < config.STORY_READER_FAILURES + config.RAPIDAPI_AT_ONCE
+    assert second.asked and record.unread == 60 - len(second.asked)
+
+    slow = FakeReader(sure=True)
+    monkeypatch.setattr(story_night._Night, "minutes", lambda self: config.STORY_FIRST_READER_MINUTES)
+    storage.save_stories_state(StoriesState())
+    second = FakeReader("apify", sure=True, left=4.0, cost=0.007)
+    sweep(FakeGemini()).read_stories([slow, second])
+    assert slow.asked == [] and second.asked
+
+
+def test_scattered_failures_dont_stop_the_first_reader():
+    accounts = [f"cuenta{number}" for number in range(60)]
+    follow(*accounts)
+    first = FakeReader(sure=True, broken=tuple(accounts[::2]))
+    sweep(FakeGemini()).read_stories([first])
+    assert len(first.asked) == 60
+
+
+def test_no_run_of_the_backup_starts_that_couldnt_end_in_time(monkeypatch):
+    follow("bar bar", "otro bar")
+    monkeypatch.setattr(story_night._Night, "minutes", lambda self: config.STORIES_MAX_MINUTES - 3)
+    second = FakeReader("apify", sure=True, left=4.0, cost=0.007)
+    record = sweep(FakeGemini()).read_stories([FakeReader(), second])
+    assert second.asked == [] and record.unread == 2
+
+
+def test_a_flyer_that_cant_be_opened_is_compared_without_it():
+    """It ended that account's whole turn in the sweep."""
+    follow("bar bar")
+    publish_story(party())
+    run = sweep(FakeGemini())
+    post = {
+        "id": "p9",
+        "media_type": "IMAGE",
+        "permalink": "https://www.instagram.com/p/p9/",
+        "timestamp": "2026-12-24T12:00:00+0000",
+    }
+    analysis = PostAnalysis(is_event_post=True, reason="", events=[party("Otra cosa", start_time="22:00")])
+    assert (
+        run._store_analysis("bar", post, [b"not an image"], analysis, "fake-flash", False) is False
+    )  # left for the next run
+    assert run.extractor.compared == [("Otra cosa", "Feria de Cali en Bulevar")]

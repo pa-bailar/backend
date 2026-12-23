@@ -193,7 +193,8 @@ def normalize_styles(styles: Sequence[str]) -> list[str]:
 
 _WHATSAPP = re.compile(r"\b(whats\s*app?|wpp|wsp|wa|wasap|wassap|guasap)\b", re.IGNORECASE)
 _HANDLE = re.compile(rf"^@{HANDLE}$")  # longer than Instagram allows: not an account (dropped, unless it's digits)
-_WEBSITE = re.compile(r"^(https?://)?[\w-]+(\.[\w-]+)+(/\S*)?$", re.IGNORECASE)
+# Its ending starts with a letter: a phone written with dots ("300.123.4567") was linked as a website.
+_WEBSITE = re.compile(r"^(https?://)?[\w-]+(\.[\w-]+)*\.[a-z][\w-]*(/\S*)?$", re.IGNORECASE)
 
 
 def normalize_contact(contact: str | None) -> str | None:

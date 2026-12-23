@@ -185,8 +185,10 @@ def _next_with_day(day: int, after: date, weekday: int | None) -> date | None:
     return _first(matching, candidates)
 
 
-def resolve_date(event: StoryEvent, taken: date, today: date) -> ResolvedDate:
-    """The event's day from what the story prints, relative to the day the screenshot was taken:
+def resolve_date(event: StoryEvent, taken: date, today: date, posted: date | None = None) -> ResolvedDate:
+    """The event's day from what the story prints, relative to the day the screenshot was taken, or, for what only says
+    a day by its distance ("hoy", "este sábado"), to the day the story was `posted` when its age was read: a story of
+    yesterday's "hoy", captured after midnight, is yesterday's.
     - "hoy" / "mañana": that day or the next;
     - day and month: the next such date on or after the screenshot's day, or up to RECENT_PAST_DAYS before it (an
       event that just passed stays in the past, and isn't published, instead of becoming next year's), the printed
@@ -198,14 +200,16 @@ def resolve_date(event: StoryEvent, taken: date, today: date) -> ResolvedDate:
     Flags a weekday that doesn't match the date, an inferred year, and a date more than FAR_AHEAD_DAYS ahead."""
     if len(event.sessions or []) >= config.MIN_SERIES_SESSIONS and (series := resolve_sessions(event, taken)):
         return series
+    posted = posted or taken
     weekday = weekday_number(event.weekday)
     result = ResolvedDate(start=None, weekly=event.weekly)
     if event.relative_day == "hoy":
-        result.start = taken
+        result.start = posted
     elif event.relative_day == "mañana":
-        result.start = taken + timedelta(days=1)
+        result.start = posted + timedelta(days=1)
     elif event.day and event.month:
-        years = [event.year] if event.year else [taken.year, taken.year + 1]
+        # The year before too: "31 DIC" shared on 1 January is last night's, not next December's.
+        years = [event.year] if event.year else [taken.year - 1, taken.year, taken.year + 1]
         result.year_inferred = not event.year
         dates = [found for year in years if (found := _valid(year, event.month, event.day))]
         upcoming = [found for found in dates if found >= taken - timedelta(days=RECENT_PAST_DAYS)]
@@ -216,7 +220,7 @@ def resolve_date(event: StoryEvent, taken: date, today: date) -> ResolvedDate:
         if result.start:
             result.notes.append("mes deducido")
     elif weekday is not None:
-        start = max(taken, today) if event.weekly else taken
+        start = max(posted, today) if event.weekly else posted
         result.start = start + timedelta(days=(weekday - start.weekday()) % 7)
         result.notes.append("fecha deducida del día de la semana")
     if result.start is not None:

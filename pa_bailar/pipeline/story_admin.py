@@ -88,7 +88,7 @@ def _story_event(
 
 
 def _story_events(
-    analysis: StoryAnalysis, crops: list[stories.Crop], taken: datetime, today: date
+    analysis: StoryAnalysis, crops: list[stories.Crop], taken: datetime, published: datetime, today: date
 ) -> tuple[list[ExtractedEvent], dict[str, list[str]], list[str]]:
     """The story's events to store (each on the screenshot Gemini says shows it, else the best crop), how each one's
     date was worked out (by title), and the titles of those whose date has passed (not published)."""
@@ -97,7 +97,7 @@ def _story_events(
     date_notes: dict[str, list[str]] = {}
     past: list[str] = []
     for item in analysis.events:
-        resolved = stories.resolve_date(item, taken.date(), today)
+        resolved = stories.resolve_date(item, taken.date(), today, posted=published.date())
         index = item.image_index
         image_index = index if index is not None and 0 <= index < len(crops) else best
         event = _story_event(item, resolved, analysis.location_sticker, image_index)
@@ -162,10 +162,10 @@ class StoryAdmin(SweepBase):
         owner, source, checked = self._story_account(account, analysis)
         today = now.date()
         crops = [stories.crop(image, self._content_box(analysis, index)) for index, image in enumerate(images)]
-        extracted, date_notes, past = _story_events(analysis, crops, taken, today)
-
         age = stories.story_age(analysis.story_age)
         published = (taken - age) if age else taken
+        extracted, date_notes, past = _story_events(analysis, crops, taken, published, today)
+
         post = cast(
             Post,
             {
