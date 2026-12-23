@@ -165,5 +165,26 @@
     "change_counts": {
       "new": 1
     }
+  },
+  {
+    "finished_at": "2026-12-22T21:23:07-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/51226092181",
+    "action": "story",
+    "target": "story-5a9d9c1c9208f2e5",
+    "error": null,
+    "changes": [
+      {
+        "kind": "new",
+        "id": "viernes-de-bulevar-feria-de-cali-25-dic",
+        "title": "Viernes de Bulevar - Feria de Cali",
+        "account": "bulevarsalsarooftop",
+        "date": "2026-12-25",
+        "detail": null
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 1
+    }
   }
 ]

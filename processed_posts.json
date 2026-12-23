@@ -27866,5 +27866,26 @@
     "by_hand": false,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-5a9d9c1c9208f2e5": {
+    "account": "bulevarsalsarooftop",
+    "permalink": "https://www.instagram.com/bulevarsalsarooftop/",
+    "processed_at": "2026-12-22T21:23:07-05:00",
+    "is_event_post": true,
+    "reason": "Anuncia una noche con orquesta en vivo el viernes 25 de diciembre en Bulevar Rooftop.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "viernes-de-bulevar-feria-de-cali-25-dic"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "e8a4b38c8e9b173b"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }
