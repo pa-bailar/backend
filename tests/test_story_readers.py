@@ -98,6 +98,47 @@ def test_rapidapis_failures(monkeypatch, answer, error):
     assert type(RapidApiReader("k").read(["a"])["a"]) is error
 
 
+def test_too_many_at_once_isnt_the_end_of_the_month(monkeypatch):
+    """A 429 with requests left is asked again; still refused, it's that account's failure, not the reader's end: taken
+    as the end, the whole night went to the backup, which has room for about 30 accounts."""
+    waited = []
+    monkeypatch.setattr(story_readers.time, "sleep", waited.append)
+    busy = Answer({"message": "Too many requests"}, 429, left(900))
+    answers = [busy, Answer({"data": []}, headers=left(899)), busy, busy]
+    monkeypatch.setattr(requests, "get", lambda *a, **k: answers.pop(0))
+    found = RapidApiReader("k").read(["a", "b"])
+    assert isinstance(found["a"], AccountStories) and type(found["b"]) is ReaderError
+    assert waited == [config.RAPIDAPI_RETRY_SECONDS] * 2
+    answers = [Answer({"message": "MONTHLY quota"}, 429, left(0))]
+    assert type(RapidApiReader("k").read(["a"])["a"]) is ReaderSpentError and len(waited) == 2
+
+
+@pytest.mark.parametrize(
+    "row", [{"thumb": {"url": "x"}}, {"thumb": 7}, {"thumb": link("9" * 40)}, {"thumb": link(STORY), "media": 5}]
+)
+def test_rapidapis_answer_in_another_shape_is_that_accounts_failure_alone(monkeypatch, row):
+    """It's outside Meta and can change any day: one odd answer took the whole night down."""
+
+    def get(url, params, **kwargs):
+        return Answer({"data": [row] if "raro" in params["url"] else [{"thumb": link(STORY)}]})
+
+    monkeypatch.setattr(requests, "get", get)
+    found = RapidApiReader("k").read(["raro", "bien"])
+    assert len(found["bien"].stories) == 1
+    assert type(found["raro"]) is ReaderError or row.get("media") == 5
+
+
+@pytest.mark.parametrize("active", [["x"], "abc", 5, [{"id": "9" * 40}]])
+def test_apifys_answer_in_another_shape_is_that_accounts_failure_alone(monkeypatch, active):
+    rows = [
+        {"input": "raro", "storiesStatus": "success", "activeStories": active},
+        {"input": "bien", "storiesStatus": "success", "activeStories": [{"id": STORY, "imageUrl": "https://x"}]},
+    ]
+    monkeypatch.setattr(requests, "post", lambda *a, **k: Answer(rows))
+    found = ApifyReader("k").read(["raro", "bien"])
+    assert len(found["bien"].stories) == 1 and type(found["raro"]) is ReaderError
+
+
 def test_a_dropped_connection_is_that_accounts_failure_alone(monkeypatch):
     def get(url, params, **kwargs):
         if "roto" in params["url"]:
