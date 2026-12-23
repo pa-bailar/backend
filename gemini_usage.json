@@ -2,8 +2,8 @@
   "day": "2026-12-22",
   "requests": {
     "gemini-3.5-flash-lite": 25,
-    "gemini-3.8-flash": 15,
-    "gemini-3.6-flash": 12,
+    "gemini-3.8-flash": 18,
+    "gemini-3.6-flash": 13,
     "gemini-3-flash-preview": 10
   },
   "unavailable": []

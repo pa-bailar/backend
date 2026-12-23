@@ -27887,5 +27887,26 @@
     "by_hand": true,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-0b15a7c50bfa4791": {
+    "account": "bulevarsalsarooftop",
+    "permalink": "https://www.instagram.com/bulevarsalsarooftop/",
+    "processed_at": "2026-12-22T21:34:51-05:00",
+    "is_event_post": true,
+    "reason": "Anuncio de fiesta con orquesta en vivo 'Feria de Cali en Bulevar' para el sábado 26 de diciembre.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "feria-de-cali-en-bulevar-26-dic"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "6f2b2306aa8e172f"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }

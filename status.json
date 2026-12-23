@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-22T21:23:08-05:00",
+  "generated_at": "2026-12-22T21:34:52-05:00",
   "sweeps": {
     "recent": [
       {
@@ -504,13 +504,13 @@
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 15,
+        "used": 18,
         "budget": 18
       },
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 12,
+        "used": 13,
         "budget": 18
       },
       {
@@ -632,11 +632,11 @@
     ]
   },
   "posts": {
-    "recorded": 1576,
+    "recorded": 1577,
     "provisional": 78
   },
   "events": {
-    "upcoming": 44,
+    "upcoming": 45,
     "low_confidence": 0
   },
   "new_series": [
@@ -663,6 +663,29 @@
     }
   ],
   "history": [
+    {
+      "kind": "story",
+      "slot": null,
+      "finished_at": "2026-12-22T21:34:51-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51228343041",
+      "target": "story-0b15a7c50bfa4791",
+      "error": null,
+      "changes": [
+        {
+          "kind": "new",
+          "id": "feria-de-cali-en-bulevar-26-dic",
+          "title": "Feria de Cali en Bulevar",
+          "account": "bulevarsalsarooftop",
+          "date": "2026-12-26",
+          "detail": null,
+          "url": "https://pa-bailar.github.io/evento/feria-de-cali-en-bulevar-26-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "new": 1
+      }
+    },
     {
       "kind": "story",
       "slot": null,
@@ -1102,57 +1125,6 @@
       "changes": [],
       "left_out": 0,
       "counts": {}
-    },
-    {
-      "kind": "sweep",
-      "slot": "03:00",
-      "finished_at": "2026-12-20T03:07:57-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/50599300980",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "merged",
-          "id": "radio-bembe-en-vivo-19-dic",
-          "title": "Radio Bembé en Vivo",
-          "account": "casaquiebracanto",
-          "date": "2026-12-19",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/radio-bembe-en-vivo-19-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "tardeo-de-bulevar-19-dic",
-          "title": "Tardeo de Bulevar",
-          "account": "bulevarsalsabar",
-          "date": "2026-12-19",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/tardeo-de-bulevar-19-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "los-melodicos-19-dic",
-          "title": "Los Melódicos",
-          "account": "galeriacafelibro",
-          "date": "2026-12-19",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/los-melodicos-19-dic/"
-        },
-        {
-          "kind": "archived",
-          "id": "ritmos-cruzados-20-oct",
-          "title": "Ritmos Cruzados",
-          "account": "esferalatinaoficial",
-          "date": "2026-10-20",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "merged": 3,
-        "archived": 1
-      }
     }
   ],
   "discovery": null

@@ -186,5 +186,26 @@
     "change_counts": {
       "new": 1
     }
+  },
+  {
+    "finished_at": "2026-12-22T21:34:51-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/51228343041",
+    "action": "story",
+    "target": "story-0b15a7c50bfa4791",
+    "error": null,
+    "changes": [
+      {
+        "kind": "new",
+        "id": "feria-de-cali-en-bulevar-26-dic",
+        "title": "Feria de Cali en Bulevar",
+        "account": "bulevarsalsarooftop",
+        "date": "2026-12-26",
+        "detail": null
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 1
+    }
   }
 ]
