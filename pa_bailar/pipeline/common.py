@@ -16,7 +16,17 @@ from ..external import ExternalReport
 from ..gemini import ExtractionError, quota_reset
 from ..instagram import CallReading, Post, download_image, image_urls, slide_count, video_url
 from ..instagram_usage import ReadsSummary, StopReason
-from ..models import EventDetails, EventMedia, ExtractedEvent, PostAnalysis, StoredEvent, StoryAnalysis, Triage
+from ..models import (
+    EventDetails,
+    EventMedia,
+    ExtractedEvent,
+    PostAnalysis,
+    SameEvent,
+    StoredEvent,
+    StoryAnalysis,
+    StoryGlance,
+    Triage,
+)
 from ..text import clock
 
 # Errors that leave a post pending (retried next run) instead of stopping the sweep.
@@ -27,6 +37,12 @@ RETRYABLE_ERRORS = (ExtractionError, genai_errors.APIError, OSError, httpx.Trans
 # pasó"): what admin why explains, and what makes an account short-notice when a turn's read finds it
 # (sweep.missed_as_past).
 ENDED = "ya pasó"
+# Why a story's event isn't published although a post's would be (story_doubts), and why one that may be on the site
+# already isn't (twins.py).
+NO_VENUE = "sin lugar"
+NOT_SURE = "lectura dudosa"
+CITY_UNKNOWN = "ciudad sin confirmar"
+MAYBE_REPEATED = "posible repetido"
 
 
 class PostSource(Protocol):
@@ -67,6 +83,7 @@ class Extractor(Protocol):
         known_events: list[StoredEvent],
         allow_provisional: bool = ...,
         rules: str = ...,
+        last_resort: bool = ...,
     ) -> tuple[PostAnalysis, str, bool]: ...
     def extract_batch(self, account: str, items: list[BatchItem], known_events: list[StoredEvent]) -> BatchReading: ...
     def extract_story(
@@ -77,6 +94,12 @@ class Extractor(Protocol):
         notes: str | None,
         known_events: list[StoredEvent],
     ) -> tuple[StoryAnalysis, str, bool]: ...
+    def glance_stories(
+        self, account: str, shown: list[tuple[datetime, bytes]], rules: str = ...
+    ) -> dict[int, StoryGlance]: ...
+    def same_event(
+        self, first: tuple[str, EventDetails, bytes | None], second: tuple[str, EventDetails, bytes | None]
+    ) -> SameEvent: ...
 
 
 @dataclass
@@ -195,11 +218,26 @@ def unpublishable(event: ExtractedEvent) -> list[str]:
     return reasons
 
 
+def story_doubts(event: ExtractedEvent, bar: bool) -> list[str]:
+    """Why an event read from a story nobody chose isn't clear enough to publish (the owner, 22 Dec 2026: only clear
+    events), in Spanish: nobody checks it, it has no caption, and no later run reads it again. It needs a sure date, a
+    place (a bar's nights are at the bar) and no hint of another city (a New Year's party in Medellín, day 1 of the
+    trial)."""
+    reasons = []
+    if event.confidence == "low":
+        reasons.append(NOT_SURE)
+    if not (bar or event.venue or event.address):
+        reasons.append(NO_VENUE)
+    if event.in_bogota == "unknown":
+        reasons.append(CITY_UNKNOWN)
+    return reasons
+
+
 def no_quota_message() -> str:
     return f"No queda cuota de Gemini hoy: inténtalo después de las {clock(quota_reset(config.now_bogota()))}."
 
 
-def _image_index(event: ExtractedEvent, image_count: int) -> int:
+def image_index(event: ExtractedEvent, image_count: int) -> int:
     """The image Gemini says shows the event; the first image if it gave none or an invalid one."""
     if event.image_index is not None and 0 <= event.image_index < image_count:
         return event.image_index
@@ -217,10 +255,10 @@ def save_flyers(post_id: str, events: list[ExtractedEvent], images: list[bytes])
     saved: dict[int, str] = {}
     flyers: list[Flyer] = []
     for event in events:
-        image_index = _image_index(event, len(images))
-        if image_index not in saved:
-            saved[image_index] = storage.save_flyer(images[image_index], f"{post_id}-{image_index}")
-        flyers.append((saved[image_index], image_index))
+        slide = image_index(event, len(images))
+        if slide not in saved:
+            saved[slide] = storage.save_flyer(images[slide], f"{post_id}-{slide}")
+        flyers.append((saved[slide], slide))
     return flyers
 
 

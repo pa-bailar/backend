@@ -316,3 +316,29 @@ Rules:
 - confidence: high when the date (and time, if any) are printed explicitly; medium when something is implied
   (e.g. "este sábado"); low when the date itself is unclear.
 - doubts: only important gaps or assumptions, one short phrase each (e.g. "sin precio")."""
+
+# An account's current stories, looked at together by Flash-Lite before any extraction (pipeline/story_night.py): most
+# are videos of past nights, classes and greetings. Tried on 240 real stories (22 Dec 2026).
+STORY_GLANCE_PROMPT = """These are {count} Instagram stories of @{account}, numbered, each with when it was posted
+(Bogotá). @{account} is an account of Bogotá's (Colombia) social dance scene. Today is {today}.
+{account_rules}
+Give one entry per story, by its number.
+- announces_event: true only when the story itself announces a specific upcoming dance event (a social, a party, live
+  music to dance to, a workshop, a bootcamp, a congress, a festival, a competition) with a date, or a day such as "hoy"
+  or "este sábado". False for regular weekly classes (the first or the last one of a
+  course or of the year too), class schedules and courses, a plain opening-hours or "we're open
+  tonight" story, videos of past events, greetings, raffles, memes, auditions and sales of anything else.
+- date: the event's first day, worked out from the day the story was posted. title: its name as shown.
+- Leave a field null when the story doesn't show it: never guess."""
+
+# Two announcements of the same day, one of them a story's (pipeline/twins.py): one event or two?
+SAME_EVENT_PROMPT = """Above are two announcements of dance events in Bogotá, Colombia, on the same day, each with what
+was read from it and its flyer, if any. Are they the SAME event, one occasion people would go to once?
+
+- "yes": one occasion at one place, even when the title, the design, the language, the time or the prices are given
+  differently: a flyer and its reminder, the venue's flyer and the band's, a story's "Aires de Navidad" and a post's
+  "Fiesta de Navidad con <the same band>". A flyer that says less than the other doesn't make them two events.
+- "yes" too when one is a part of the other: a class of an intensive, a teacher of a congress.
+- "no": different places (two bars of one owner with the same party name are two events), or two occasions at one place
+  that day: a workshop in the afternoon and the party at night, two shows with their own tickets.
+- "unsure": the announcements don't settle it. Never guess."""

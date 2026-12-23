@@ -1,0 +1,73 @@
+{
+  "_comment": "The last night's stories in a line, as the status page (pa_bailar/status.py stories_line) and the admin page (admin-web/public/render.js storiesText) both write it, on 24 Dec 2026 at 22:00: tests/test_story_night.py and admin-web/test/render.test.mjs check both against these cases.",
+  "now": "2026-12-24T22:00:00-05:00",
+  "cases": [
+    {
+      "stories": {
+        "last": {
+          "at": "2026-12-24T21:20:00-05:00",
+          "due": 135,
+          "read": {
+            "rapidapi": 133,
+            "apify": 2
+          },
+          "unread": 0,
+          "events_new": 3,
+          "events_merged": 2
+        },
+        "active": 24,
+        "readers": {
+          "rapidapi": {
+            "left": 857,
+            "resets_at": "2027-01-22T21:20:00-05:00"
+          },
+          "apify": {
+            "left": 3.24,
+            "resets_at": "2027-01-21T23:59:59.999Z"
+          }
+        }
+      },
+      "text": "Historias (hoy 9:20 p. m.): 135 cuentas leídas, 3 nuevos, 2 unidos. Este mes quedan 857 lecturas en RapidAPI y US$3,2 en Apify.",
+      "failed": false
+    },
+    {
+      "stories": {
+        "last": {
+          "at": "2026-12-24T21:20:00-05:00",
+          "due": 1,
+          "read": {
+            "rapidapi": 1
+          },
+          "unread": 0,
+          "events_new": 1,
+          "events_merged": 0
+        },
+        "active": 0,
+        "readers": {
+          "rapidapi": {
+            "left": 12,
+            "resets_at": "2027-01-22T21:20:00-05:00"
+          }
+        }
+      },
+      "text": "Historias (hoy 9:20 p. m.): 1 cuenta leída, 1 nuevo, 0 unidos. Este mes quedan 12 lecturas en RapidAPI.",
+      "failed": false
+    },
+    {
+      "stories": {
+        "last": {
+          "at": "2026-12-24T21:20:00-05:00",
+          "due": 25,
+          "read": {},
+          "unread": 25,
+          "events_new": 0,
+          "events_merged": 0
+        },
+        "active": 25,
+        "readers": {}
+      },
+      "text": "Historias (hoy 9:20 p. m.): 0 cuentas leídas, 0 nuevos, 0 unidos, 25 cuentas sin leer.",
+      "failed": true
+    }
+  ]
+}

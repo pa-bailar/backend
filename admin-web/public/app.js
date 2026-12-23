@@ -6,7 +6,7 @@
 // picked here go to "Agregar desde una historia".
 
 import { HIDE_STORY_COMMAND, MAX_SCREENSHOTS, NOTES_MAX, POST_LINK_IN_TEXT, STORY_LINK_IN_TEXT } from "./patterns.js";
-import { escapeHtml, historyCard, publishedLine, runItem, seriesCard, when } from "./render.js";
+import { escapeHtml, historyCard, publishedLine, runItem, seriesCard, storiesLine, when } from "./render.js";
 import { initialTab, TAB_KEY, tabAfterKey, tabFromHash, tabsHtml } from "./tabs.js";
 
 const main = document.getElementById("main");
@@ -19,13 +19,13 @@ const MESSAGES = {
 };
 
 
-/** The latest sweeps, when the site's data was last published (warning when a sweep's never got there), the next
- * ones. */
-function sweepsCard(sweeps, site) {
+/** The latest sweeps, when the site's data was last published (warning when a sweep's never got there), the
+ * last night's stories, the next ones. */
+function sweepsCard(sweeps, site, stories) {
   const runs = sweeps.recent.length
     ? `<ul class="runs">${sweeps.recent.map((run) => runItem(run)).join("")}</ul>`
     : `<p class="muted">Todavía no hay barridos registrados.</p>`;
-  return `<section class="card"><h2>Barridos</h2>${runs}${publishedLine(site)}
+  return `<section class="card"><h2>Barridos</h2>${runs}${publishedLine(site)}${storiesLine(stories)}
     <p class="small muted">Próximos: ${sweeps.next.map((moment) => when(moment)).join(" y ")}</p></section>`;
 }
 
@@ -710,7 +710,7 @@ function statusCards(result) {
   if (!result.ok || status?.error) return note(`<p>${escapeHtml(status?.error ?? "No se pudo leer el estado.")}</p>`);
   try {
     const stats = [
-      sweepsCard(status.sweeps, status.site_data),
+      sweepsCard(status.sweeps, status.site_data, status.stories),
       historyCard(status.history),
       geminiCard(status.gemini),
       externalCard(status.external),

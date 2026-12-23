@@ -41,6 +41,9 @@ RUN_HISTORY_FILE = STATE_DIR / "run_history.json"  # each sweep in short, for th
 HIDDEN_EVENTS_FILE = STATE_DIR / "hidden_events.json"
 # The admin requests that changed events (Agregar, a story, Ocultar), for the admin page's history (changes.py).
 ADMIN_RUNS_FILE = STATE_DIR / "admin_runs.json"
+# The accounts' stories: when each was last looked at, what the readers have left, the latest nights
+# (models.StoriesState).
+STORIES_FILE = STATE_DIR / "stories.json"
 
 # ---------- Instagram (Meta Graph API) ----------
 GRAPH_API_URL = "https://graph.facebook.com/v26.0"
@@ -187,6 +190,42 @@ CLIP_MAX_DOWNLOAD_MB = 80  # longer videos are skipped
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 HTTP_TIMEOUT_SECONDS = 30
 
+# ---------- Accounts' stories (story_readers.py, story_turns.py, pipeline/story_night.py) ----------
+# Many nights, bars' above all, are announced only in stories, which Meta's API doesn't give (the owner, 22 Dec 2026:
+# day 1 of the trial found 7 clear events missing from the site among 240 stories of 135 accounts). Two readers outside
+# Meta give them, on free plans only (the owner pays for nothing): RapidAPI first, Apify when it fails, runs out, or
+# finds nothing where there usually is something. Unofficial, and with no login or token of ours: either
+# can stop working without notice, so losing them only loses the stories. Each is used only with its key set.
+RAPIDAPI_STORIES_HOST = "instagram-downloader-scraper-reels-igtv-posts-stories.p.rapidapi.com"
+RAPIDAPI_MONTHLY_REQUESTS = 1_000  # the free plan's hard limit; one request an account. Its answers say what's left
+RAPIDAPI_AT_ONCE = 4  # requests in parallel: each takes 4 to 13 s (22 Dec 2026)
+RAPIDAPI_TIMEOUT_SECONDS = 60
+APIFY_STORIES_ACTOR = "lance_api~instagram-stories-highlights-scraper-api"
+APIFY_MONTHLY_USD = 5.0  # the free plan's monthly credit: it stops there, no card on the account
+APIFY_USD_PER_ACCOUNT = 0.007  # an account looked at, with stories or not; no charge per run (22 Dec 2026)
+APIFY_USD_KEPT = 0.10  # never spent: its count of what's used comes a little late
+APIFY_ACCOUNTS_PER_RUN = 20  # about 5 s an account; the free plan takes up to 50
+APIFY_TIMEOUT_SECONDS = 280  # its synchronous call ends at 300
+# The nights (the evening sweep's weekday, Monday 0): the accounts whose stories announce events, on every one of them;
+# all the others only on the full one, Thursday, when the weekend is announced. A story lasts 24 hours, so consecutive
+# nights leave no gap from Tuesday night to Saturday night. About 910 requests a month with 25 of the first and 110 of
+# the others. Whoever a full night didn't reach is looked at on the next one.
+STORY_NIGHTS = (2, 3, 4, 5)
+STORY_FULL_NIGHT = 3
+STORY_NIGHT_HOURS = 5  # from the evening sweep's time: until 2:00, before the 3:00 sweep
+STORY_ACTIVE_DAYS = 28  # an account is one of the first while a story of its announced an event in this many days
+# When a night's RapidAPI answers are all "nothing" over at least this many accounts, it's the reader that is broken (it
+# says the same of an account without stories, a private one and one that doesn't exist).
+STORY_EMPTY_NIGHT_ACCOUNTS = 15
+STORY_IMAGES_PER_TRIAGE = 8  # an account's stories in one Flash-Lite request, to say which announce an event
+STORY_IMAGE_SIZE = (1080, 1920)
+# Two flyers whose hashes differ in at most this many bits (of 64) look the same. Never proof alone: a weekly flyer with
+# only its date changed differs in 0 (measured, 22 Dec 2026), so it counts only between events of the same day.
+SAME_FLYER_BITS = 4
+SAME_EVENT_SUSPECTS = 3  # stored events a new one is compared with, at most: one Gemini request each
+STORIES_MAX_MINUTES = 20  # no Gemini request starts after this; the workflow's step stops at 25
+STORY_NIGHTS_KEPT = 20  # the latest nights' records in state/stories.json
+
 # ---------- Gemini ----------
 # Free-tier limits as shown in AI Studio (aistudio.google.com/rate-limit): update them here if Google changes the
 # quotas. The model ids: list them with the API (client.models.list()); one listed may still be refused to this key
@@ -226,6 +265,10 @@ TRIAGE_MODELS = LITE_MODELS  # cheap yes/no: does the post announce an event?
 # Nor gemini-3.5-flash: deprecated on 9 Oct 2026 the same way, answered by 3.6 Flash (checked: model_version).
 FLASH_MODELS = ("gemini-3.8-flash", "gemini-3.6-flash")
 EXTRACTION_MODELS = LITE_MODELS if LITE_ONLY else FLASH_MODELS
+# Are two flyers of the same day the same event (pipeline/twins.py)? A yes, no or unsure; Flash-Lite got 7 of 7 real
+# pairs right (22 Dec 2026). An older Flash after them: at 21:00 Google's 503s are common, and without an answer a
+# story's event isn't published.
+SAME_EVENT_MODELS = LITE_MODELS if LITE_ONLY else (*LITE_MODELS, "gemini-3-flash-preview")
 # When those are out: saved, then upgraded on a later run (none in lite-only mode). An older Flash first (its reads
 # weren't compared with this generation's yet: a 6 Oct bake-off met Google's overload), then hydrogen (a backup),
 # then Flash-Lite, then Google's Gemma (backups: only once both Flash-Lites are out, before the external providers).

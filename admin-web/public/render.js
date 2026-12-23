@@ -112,6 +112,52 @@ export function publishedLine(site, now = new Date()) {
   return `<p class="small warn">⚠️ ${text}; ${lost}: revisa los ${prs} del sitio.</p>`;
 }
 
+const READER_NAMES = /** @type {Record<string, string>} */ ({ rapidapi: "RapidAPI", apify: "Apify" });
+
+/**
+ * The stories read by themselves, as status.json's `stories` gives them (pa_bailar/status.py stories_of): the last night
+ * and what each reader's free month had left.
+ * @typedef {{ last: { at: string, due: number, read: Record<string, number>, unread: number, events_new: number,
+ *   events_merged: number, problems?: string[] }, active: number,
+ *   readers: Record<string, { left: number, resets_at: string }> }} Stories
+ */
+
+/**
+ * "Historias (hoy 9:25 p. m.): 135 cuentas leídas, 3 nuevos, 2 unidos. Este mes quedan 865 lecturas en RapidAPI y US$3,2
+ * en Apify." status.py stories_line says the same (tests/fixtures/stories_lines.json).
+ * @param {Stories} stories
+ * @param {Date} [now]
+ */
+export function storiesText(stories, now = new Date()) {
+  const { last, readers } = stories;
+  const read = Object.values(last.read ?? {}).reduce((sum, number) => sum + number, 0);
+  const parts = [
+    amount(read, "cuenta leída", "cuentas leídas"),
+    amount(last.events_new ?? 0, "nuevo", "nuevos"),
+    amount(last.events_merged ?? 0, "unido", "unidos"),
+    count(last.unread ?? 0, "cuenta sin leer", "cuentas sin leer"),
+  ].filter(Boolean);
+  const left = Object.entries(readers ?? {}).map(([name, reader]) => {
+    const dollars = String(Number(reader.left.toFixed(1))).replace(".", ",");
+    const what = name === "rapidapi" ? `${reader.left.toFixed(0)} lecturas` : `US$${dollars}`;
+    return `${what} en ${Object.hasOwn(READER_NAMES, name) ? READER_NAMES[name] : name}`;
+  });
+  const month = left.length ? ` Este mes quedan ${left.join(" y ")}.` : "";
+  return `Historias (${when(last.at, now)}): ${parts.join(", ")}.${month}`;
+}
+
+/**
+ * The line in the sweeps card; in the warning's color when most of the accounts weren't read. Empty before the first
+ * night (or from an older backend).
+ * @param {Stories | null | undefined} stories
+ * @param {Date} [now]
+ */
+export function storiesLine(stories, now = new Date()) {
+  if (!stories?.last?.at) return "";
+  const failed = 2 * (stories.last.unread ?? 0) > (stories.last.due ?? 0);
+  return `<p class="small ${failed ? "warn" : "muted"}">${failed ? "⚠️ " : ""}${escapeHtml(storiesText(stories, now))}</p>`;
+}
+
 const amount = (number, one, many) => `${number} ${number === 1 ? one : many}`;
 const count = (number, one, many) => (number ? amount(number, one, many) : "");
 
@@ -211,6 +257,7 @@ const REQUESTS = {
   story: "Agregar historia",
   hide_event: "Ocultar evento",
   hide_story: "Ocultar historia",
+  stories: "Historias de la noche",
 };
 
 /**

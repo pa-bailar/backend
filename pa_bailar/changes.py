@@ -154,7 +154,8 @@ def counts(changes: Iterable[EventChange]) -> dict[str, int]:
 
 # ---------- the admin requests' runs ----------
 
-AdminAction = Literal["post", "post_again", "story", "hide_event", "hide_story"]
+# "stories": not a request but a night's stories read by themselves (commands/stories.py), a run apart from the sweep's.
+AdminAction = Literal["post", "post_again", "story", "hide_event", "hide_story", "stories"]
 
 
 class AdminRun(BaseModel):

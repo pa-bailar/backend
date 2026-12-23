@@ -1,6 +1,7 @@
 """Stories: events from screenshots of an Instagram story, shared to the admin page (docs/ADMIN.md).
 
-Nothing outside Instagram's app can read a story, so the admin page uploads screenshots of one (up to
+Meta's API doesn't give other accounts' stories. Some nights they're read by themselves (story_readers.py,
+pipeline/story_night.py); for any other story the admin page uploads screenshots of one (up to
 MAX_SCREENSHOTS, the slides of one story) and the sweep reads them with one Gemini request (`sweep --story`,
 pipeline.Sweep.add_story). This module holds the parts that need neither Gemini nor Instagram:
   - the story's id, `story-<hash>` of the screenshots' bytes (the same screenshots twice are one story, so a
@@ -65,6 +66,12 @@ def story_id(images: Sequence[bytes]) -> str:
     """ "story-<16 hex>", the same for the same screenshots in any order."""
     digests = sorted(hashlib.sha256(image).hexdigest() for image in images)
     return STORY_PREFIX + hashlib.sha256("".join(digests).encode()).hexdigest()[:16]
+
+
+def instagram_story_id(identifier: str) -> str:
+    """The id on the site of a story read by itself (pipeline/story_night.py): Instagram's own number, in 16 hex digits,
+    so it has the shape of one added by hand and "Ocultar historia" takes it."""
+    return f"{STORY_PREFIX}{int(identifier):016x}"
 
 
 def is_story_id(text: str) -> bool:

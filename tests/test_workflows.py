@@ -61,14 +61,18 @@ def test_the_steps_that_keep_progress_need_the_wait_to_have_passed():
 
 def test_the_sweep_job_has_room_for_its_longest_run():
     """A job timeout cancels the steps after it, the state's save among them: the job's limit must hold the wait for
-    an earlier data PR, the sweep step, an owner's request's wait for its own PR, and ~10 minutes for the rest
+    an earlier data PR, the sweep step, the stories', the wait for its own PR, and ~10 minutes for the rest
     (setup, the PR, the state). With the wait moved first (#136) the old 60 minutes didn't (the review pass, 6 Oct)."""
     job = SWEEP[SWEEP.index("\n  sweep:\n") :]
     job_limit = re.search(r"^    timeout-minutes: (\d+)", job, re.MULTILINE)
     sweep_step = job[job.index("- name: Run the sweep\n") :]
     step_limit = re.search(r"^        timeout-minutes: (\d+)", sweep_step, re.MULTILINE)
     assert job_limit and step_limit
-    longest = minutes("OPEN_DATA_PR_WAIT_MINUTES") + int(step_limit.group(1)) + minutes("MERGE_TIMEOUT_MINUTES") + 10
+    stories_step = job[job.index("- name: Read the accounts' stories\n") :]
+    stories_limit = re.search(r"^        timeout-minutes: (\d+)", stories_step, re.MULTILINE)
+    assert stories_limit and int(stories_limit.group(1)) > config.STORIES_MAX_MINUTES  # its own budget ends first
+    steps = int(step_limit.group(1)) + int(stories_limit.group(1))
+    longest = minutes("OPEN_DATA_PR_WAIT_MINUTES") + steps + minutes("MERGE_TIMEOUT_MINUTES") + 10
     assert int(job_limit.group(1)) >= longest, f"the job's {job_limit.group(1)} minutes < the longest run's {longest}"
 
 

@@ -221,11 +221,11 @@ jobs:
       # (or already was) and this job succeeded, data PR merged included. Otherwise they stay for a retry.
       delete_story: ${{ steps.sweep.outputs.story_done == 'true' && inputs.story || '' }}
     # The longest run: the wait for an earlier data PR (step 1b, OPEN_DATA_PR_WAIT_MINUTES), setup (~3 min), the
-    # sweep step (35: its own budget is 30), the PR and the state (~3), and an owner's request's wait for its own PR
-    # (MERGE_TIMEOUT_MINUTES): about 81 minutes. A step timeout counts as a failure, so the steps that keep progress
+    # sweep step (35: its own budget is 30), the stories' (25: theirs is 20), the PR and the state (~3), and the wait for
+    # its own PR (MERGE_TIMEOUT_MINUTES): about 106 minutes. A step timeout counts as a failure, so the steps that keep progress
     # still run; a job timeout would cancel them (the state's save, the answer on the issue), so the job's limit
     # leaves room (tests/test_workflows.py). Actions minutes are free: the repository is public.
-    timeout-minutes: 90
+    timeout-minutes: 115
     steps:
       - uses: actions/checkout@v7
         with:
@@ -401,6 +401,25 @@ jobs:
             python -m pa_bailar sweep --days "$LOOKBACK_DAYS" $ALL_ACCOUNTS
           fi
 
+      # The events the accounts announce only in their stories (pa_bailar/pipeline/story_night.py), after the evening sweep
+      # on some nights; the command does nothing otherwise, nor without a reader's key. Before the steps that publish, so
+      # its events go out in the same data PR. Its readers are services outside Meta that may fail any day: a failure
+      # here never fails the sweep (the health check says so when it lasts).
+      - name: Read the accounts' stories
+        id: stories
+        if: ${{ steps.sweep.outcome == 'success' && inputs.issue == '' && inputs.post_url == '' && inputs.story == '' && inputs.hide == '' }}
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_LITE_ONLY: ${{ vars.GEMINI_LITE_ONLY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          DATA_DIR: ${{ github.workspace }}/site/data
+        run: python -m pa_bailar stories
+
       # The admin page (admin-web/, docs/ADMIN.md) shows this: `admin status` as data, saved with the state.
       # One Graph API call (is the token working, the app's hourly usage); no Gemini.
       - name: Write the status for the admin page
@@ -513,7 +532,7 @@ jobs:
         run: |
           cp "$GITHUB_WORKSPACE/$STATE_FILES"/*.json .
           if [ "$PR_OUTCOME" != "success" ]; then
-            for file in processed_posts.json accounts.json; do
+            for file in processed_posts.json accounts.json stories.json; do
               git checkout -q -- "$file" 2>/dev/null || rm -f "$file"
             done
             echo "::warning::The data PR wasn't opened: this run's posts stay unread, to be read again next run."

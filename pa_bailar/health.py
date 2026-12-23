@@ -5,7 +5,8 @@ sweep-state branch with the rest of the state) and returns what needs a look:
   - warnings: something to fix or decide. A problem repeated over several runs (an account that can't be
     read, posts that keep failing, Instagram's rate limit or the time budget cutting every run short, a Gemini
     model this key can no longer use), a backlog that doesn't go down, a week of posts without a single event, a
-    scheduled sweep that stopped coming, an earlier sweep's data that never reached the site (its data PR didn't merge).
+    scheduled sweep that stopped coming, stories no reader reads any more, an earlier sweep's data that never reached
+    the site (its data PR didn't merge).
   - notices: worth knowing, nothing to do yet. This run's one-off problems, Flash's quota running out,
     accounts without posts for weeks, upcoming events worth a second look (Gemini wasn't confident, or
     doubted the date, or a congress or festival has a single day).
@@ -28,7 +29,7 @@ from . import config, storage
 from .changes import EventChange, bounded, counts
 from .instagram_usage import ReadsSummary, StopReason
 from .merging import title_words
-from .models import StoredEvent
+from .models import StoredEvent, StoryNightRecord
 from .normalize import MULTI_DOUBT
 from .pipeline import RunStats
 from .pipeline.base import CANCELLED_PARTICIPLES
@@ -45,6 +46,7 @@ INACTIVE_DAYS = 45  # an account without posts for this long may be abandoned
 # window on MISSED_DAYS days in a row: its cron-job.org job stopped (an expired token, a job paused), which
 # healthchecks.io's ping can't tell when the other sweeps still run.
 MISSED_DAYS = 2
+STORY_NIGHTS_FAILED = 3  # story nights in a row with most accounts unread: a reader (outside Meta) stopped working
 SHOWN_RUNS = 5  # sweeps linked in the unpublished-data warning; the rest only counted
 # Doubts about the date (folded text): the costliest mistake. Its words, a month or a year guessed ("mes deducido"),
 # and a weekday that doesn't fit ("dice sábado, pero el 12 es domingo": stories.py).
@@ -443,11 +445,43 @@ def _unpublished_findings(run: RunRecord, history: list[RunRecord]) -> list[Find
     ]
 
 
+def stories_findings(nights: list[StoryNightRecord]) -> list[Finding]:
+    """Whether the stories read by themselves (pipeline/story_night.py) still are: their readers are services outside
+    Meta that can stop working any day. A warning when the last STORY_NIGHTS_FAILED nights left most of their
+    accounts unread; a notice when only the last one did. Judged by the sweeps after them."""
+
+    def failed(night: StoryNightRecord) -> bool:
+        return night.due > 0 and 2 * night.unread > night.due
+
+    last = nights[-STORY_NIGHTS_FAILED:]
+    if not last or not failed(last[-1]):
+        return []
+    night = last[-1]
+    why = "; ".join(night.problems[:3]) or "see the run's log"
+    lasting = len(last) == STORY_NIGHTS_FAILED and all(failed(item) for item in last)
+    text = f"{night.unread} of {night.due} accounts' stories weren't read on {night.at[:10]} ({why})"
+    if not lasting:
+        return [Finding("notice", "stories-unread", f"{text}: they're tried again on the next story night.")]
+    return [
+        Finding(
+            "warning",
+            "stories-unread",
+            f"{text}, and neither were most of them the {STORY_NIGHTS_FAILED - 1} nights before: did a reader "
+            "(RapidAPI, Apify) change, or its key or free plan end? docs/ARCHITECTURE.md, section 3.11.",
+        )
+    ]
+
+
 def check(
-    run: RunRecord, history: list[RunRecord], stats: RunStats, today: date, swept: Collection[str] | None = None
+    run: RunRecord,
+    history: list[RunRecord],
+    stats: RunStats,
+    today: date,
+    swept: Collection[str] | None = None,
+    story_nights: list[StoryNightRecord] | None = None,
 ) -> list[Finding]:
     """What this run (with the ones before it) says needs a look. Warnings first. `swept`: the accounts in
-    accounts.txt (None: every account the history names)."""
+    accounts.txt (None: every account the history names). `story_nights`: the latest nights' stories."""
     runs = [*history, run]
     findings: list[Finding] = []
 
@@ -535,6 +569,7 @@ def check(
     findings += _model_findings(runs, run)
     findings += _missed_sweep_findings(runs, run)
     findings += _unpublished_findings(run, history)
+    findings += stories_findings(story_nights or [])
 
     for account, s in stats.by_account.items():
         if s.fetch_failed:

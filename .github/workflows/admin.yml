@@ -38,7 +38,7 @@ jobs:
       !github.event.issue.pull_request &&
       !contains(github.event.issue.labels.*.name, 'sweep-health')
     runs-on: ubuntu-latest
-    timeout-minutes: 100 # adding a post may wait up to 85 min for the sweeps and earlier requests
+    timeout-minutes: 125 # adding a post may wait up to 110 min for the sweeps and earlier requests
     steps:
       - uses: actions/checkout@v7
         with:
@@ -148,7 +148,7 @@ jobs:
           NOTES: ${{ steps.answer.outputs.notes }}
           STORY: ${{ steps.answer.outputs.story }} # hide-story
           EVENT: ${{ steps.answer.outputs.event }} # hide-event: an event's id (inbox.EVENT_ID)
-          WAIT_MINUTES: 85
+          WAIT_MINUTES: 110
         run: |
           sweeps_busy() {
             gh run list --workflow daily-sweep.yml --limit 20 --json status \

@@ -15,7 +15,7 @@ from pa_bailar.external import ExternalReport
 from pa_bailar.gemini import QuotaExhaustedError
 from pa_bailar.instagram import InstagramError
 from pa_bailar.merging import ordered_media
-from pa_bailar.models import StoryAnalysis, StoryEvent, StoryImage
+from pa_bailar.models import SameEvent, StoryAnalysis, StoryEvent, StoryImage
 from pa_bailar.pipeline import AddPostError, Sweep
 from pa_bailar.stories import Screenshot
 from pa_bailar.text import WEEKDAYS
@@ -286,6 +286,9 @@ class FakeStoryExtractor:
             raise QuotaExhaustedError("no quota")
         self.calls.append({"images": len(images), "account": account, "notes": notes, "taken": taken})
         return self.analysis, "fake-flash", False
+
+    def same_event(self, first, second):
+        return SameEvent(reason="otro evento", same="no")
 
 
 def analysis(events=None, **fields) -> StoryAnalysis:

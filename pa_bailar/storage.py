@@ -15,7 +15,7 @@ from pydantic import TypeAdapter
 from . import config
 from .account_options import AccountOptions, parse_line
 from .merging import ordered_media
-from .models import AccountState, GeminiUsage, HiddenEvent, ProcessedPost, StoredEvent
+from .models import AccountState, GeminiUsage, HiddenEvent, ProcessedPost, StoredEvent, StoriesState
 
 _events_adapter = TypeAdapter(list[StoredEvent])
 _processed_adapter = TypeAdapter(dict[str, ProcessedPost])
@@ -109,6 +109,17 @@ def load_hidden_events() -> dict[str, HiddenEvent]:
 
 def save_hidden_events(hidden: dict[str, HiddenEvent]) -> None:
     write_json(config.HIDDEN_EVENTS_FILE, _hidden_adapter.dump_python(hidden, mode="json"))
+
+
+# ---------- accounts' stories ----------
+
+
+def load_stories_state() -> StoriesState:
+    return StoriesState.model_validate(read_json(config.STORIES_FILE, {}))
+
+
+def save_stories_state(state: StoriesState) -> None:
+    write_json(config.STORIES_FILE, state.model_dump())
 
 
 # ---------- account state (backfill) ----------
