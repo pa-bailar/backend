@@ -14,15 +14,19 @@ One night:
      day so that nothing shows twice (twins.py). Its id is Instagram's, written as a story's id on the site
      (stories.instagram_story_id), so "Ocultar historia" takes it off like one added by hand.
 
+  5. An account something failed for (a busy Gemini, a picture that didn't load) is tried again at the end, while
+     there's time: a story lasts 24 hours, so the next night is usually too late for it.
+
 An account whose stories couldn't all be read keeps its turn for the next night. Nothing here can fail the sweep: it
 runs after it, as its own step."""
 
 import logging
+import time
 from collections.abc import Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
-from typing import cast
+from typing import Literal, cast
 
 from .. import config, links, storage, stories
 from ..account_options import AccountOptions, mentions_focus
@@ -34,7 +38,7 @@ from ..story_readers import AccountStories, Reader, ReaderError, ReaderSpentErro
 from ..story_turns import accounts_tonight, due_accounts, is_active, story_night
 from .base import SweepBase
 from .common import RETRYABLE_ERRORS
-from .twins import as_jpeg, on_the_site
+from .twins import as_jpeg, on_the_site, takes_place
 
 log = logging.getLogger(__name__)
 
@@ -50,7 +54,16 @@ class _Night:
     record: StoryNightRecord
     unread: set[str] = field(default_factory=set)
     empty: list[str] = field(default_factory=list)  # accounts a reader said "nothing" of without being sure
-    stopped: bool = False  # Gemini has no quota or time left: the accounts still to come wait for the next night
+    # Gemini has no quota or time left (or its key fails): the accounts still to come aren't asked for (a reader's
+    # request spent for nothing) and wait for the next night.
+    stopped: bool = False
+    failed: list[AccountStories] = field(default_factory=list)  # to try again at the end
+    counted: set[tuple[str, str]] = field(default_factory=set)  # (what, story) in the record: another try counts once
+
+    def count(self, what: Literal["announcing", "known", "left_out"], story: str) -> None:
+        if (what, story) not in self.counted:
+            self.counted.add((what, story))
+            setattr(self.record, what, getattr(self.record, what) + 1)
 
 
 class StoryNight(SweepBase):
@@ -79,6 +92,7 @@ class StoryNight(SweepBase):
         new, merged = self.stats.events_new, self.stats.events_merged
         for found in self._fetched(night, list(readers)):
             self._account_stories(night, found)
+        self._try_again(night)
         self._close_night(night, readers)
         night.record.events_new = self.stats.events_new - new
         night.record.events_merged = self.stats.events_merged - merged
@@ -97,7 +111,10 @@ class StoryNight(SweepBase):
         if waiting:
             log.info("   %s: %d of tonight's accounts fit its month", first.name, allowed)
         with_stories, answered = 0, 0
-        for account, result in self._at_once(first, now_first):
+        for account, result in self._at_once(night, first, now_first):
+            if result is None:  # not asked: nobody would read them
+                night.unread.add(account)
+                continue
             if isinstance(result, ReaderError):
                 waiting.append(account)
                 self._problem(night, first, result)
@@ -125,6 +142,9 @@ class StoryNight(SweepBase):
         """The second reader: the accounts the first one couldn't read or had no room for, the active ones first, then
         the ones whose "nothing" is worth checking. What it can't read either waits for the next night, except a
         "nothing", which stands."""
+        if night.stopped:
+            night.unread.update(waiting)
+            return
         order = {account: place for place, account in enumerate(night.due)}
         waiting.sort(key=lambda account: (account not in night.active, order[account]))
         wanted = [*waiting, *doubted]
@@ -145,16 +165,22 @@ class StoryNight(SweepBase):
             self._count_read(night, reader)
             yield result
 
-    def _at_once(self, reader: Reader, accounts: list[str]) -> Iterator[tuple[str, AccountStories | ReaderError]]:
+    def _at_once(
+        self, night: _Night, reader: Reader, accounts: list[str]
+    ) -> Iterator[tuple[str, AccountStories | ReaderError | None]]:
         """A reader's answers as they come, config.RAPIDAPI_AT_ONCE at a time. Once it says it has nothing left, the
-        accounts not asked yet aren't."""
+        accounts not asked yet aren't; nor once Gemini stopped (None)."""
         spent: ReaderSpentError | None = None
 
-        def ask(account: str) -> tuple[str, AccountStories | ReaderError]:
+        def ask(account: str) -> tuple[str, AccountStories | ReaderError | None]:
+            if night.stopped:
+                return account, None
             return account, spent or reader.read([account])[account]
 
         with ThreadPoolExecutor(config.RAPIDAPI_AT_ONCE) as pool:
-            asked: list[Future[tuple[str, AccountStories | ReaderError]]] = [pool.submit(ask, a) for a in accounts]
+            asked: list[Future[tuple[str, AccountStories | ReaderError | None]]] = [
+                pool.submit(ask, account) for account in accounts
+            ]
             for future in as_completed(asked):
                 account, result = future.result()
                 if isinstance(result, ReaderSpentError):
@@ -192,12 +218,30 @@ class StoryNight(SweepBase):
 
     # ---------- one account's stories ----------
 
-    def _account_stories(self, night: _Night, found: AccountStories) -> None:
-        """An account's stories: which announce an event, and those events published. It keeps its turn when something
-        kept them from being read (no quota or time, an error)."""
+    def _try_again(self, night: _Night) -> None:
+        """Again, the accounts something failed for: their stories are gone by the next night. Both Flash-Lites busy
+        is common at 21:00 and pauses them (config.STORY_LITE_PAUSE_SECONDS): waited for, round after round, while the
+        run's time allows it. Not when a round without a wait got nowhere: it isn't Gemini."""
+        for _ in range(config.STORY_TRIES_AGAIN):
+            wait = self.extractor.stories_wait() if night.failed and not night.stopped else None
+            if wait is None:
+                return
+            again, night.failed = night.failed, []
+            log.info("Again, the %d accounts something failed for, in %.0f s", len(again), wait)
+            time.sleep(wait)
+            for found in again:
+                self._account_stories(night, found, again=True)
+            if len(night.failed) == len(again) and not wait:
+                return
+
+    def _account_stories(self, night: _Night, found: AccountStories, again: bool = False) -> None:
+        """An account's stories: which announce an event, and those events published. When something kept them from
+        being read, it's tried again at the end (`again`: _try_again), unless Gemini has no quota or time left; what
+        still isn't read then keeps its turn."""
         account = found.account
         fresh = [item for item in found.stories if stories.instagram_story_id(item.id) not in self.processed]
-        night.record.stories += len(fresh)
+        if not again:
+            night.record.stories += len(fresh)
         done = True
         if fresh and night.stopped:
             done = False
@@ -206,6 +250,7 @@ class StoryNight(SweepBase):
             try:
                 done = self._announced(night, account, fresh)
             except GeminiKeyError:
+                night.stopped = True  # the readers' requests still in line stop too
                 raise
             except QuotaExhaustedError as error:  # out of today's requests, or of the run's time
                 log.info("   no Gemini quota or time left: @%s waits for the next night", account)
@@ -214,11 +259,15 @@ class StoryNight(SweepBase):
                 done = False
             except Exception:
                 log.exception("   unexpected error with @%s's stories, continuing", account)
-                night.record.problems.append(f"@{account}: unexpected error")
+                if (problem := f"@{account}: unexpected error") not in night.record.problems:
+                    night.record.problems.append(problem)
                 done = False
         if not done:
             night.unread.add(account)
+            if not night.stopped:
+                night.failed.append(found)
             return
+        night.unread.discard(account)
         known = night.state.accounts.setdefault(account, StoryAccount())
         known.looked_at, known.stories = config.now_bogota().isoformat(timespec="seconds"), len(found.stories)
         storage.save_stories_state(night.state)  # after each account: a run cut short keeps what it did
@@ -242,14 +291,18 @@ class StoryNight(SweepBase):
                 glance = glances.get(place)
                 if glance is None or not glance.announces_event:
                     continue
-                night.record.announcing += 1
+                night.count("announcing", item.id)
                 self._now_active(night, account)
                 if not self._in_focus(account, glance):
-                    night.record.left_out += 1
+                    night.count("left_out", item.id)
                     continue
-                if glance.date and (event := self._known(account, glance.date, glance.title, image)):
+                if glance.date and (event := self._known(account, glance, glance.date, image)):
                     log.info("   %s: already on the site (%s)", item.id, event.id)
-                    night.record.known += 1
+                    night.count("known", item.id)
+                    continue
+                if glance.date and (event := self._hidden_flyer(account, glance.date, image)):
+                    log.info("   %s: hidden by hand, left off the site (%s)", item.id, event.id)
+                    night.count("left_out", item.id)
                     continue
                 complete = self._read_story(night, item, image) and complete
         return complete
@@ -265,11 +318,25 @@ class StoryNight(SweepBase):
         log.info("   «%s» names none of the account's styles (%s): left out", glance.title, ", ".join(focus))
         return False
 
-    def _known(self, account: str, day: str, title: str | None, image: bytes) -> StoredEvent | None:
+    def _known(self, account: str, glance: StoryGlance, day: str, image: bytes) -> StoredEvent | None:
         """The event on the site this story only repeats, by its title or its flyer, both on its day: reading it again
-        would add nothing, and take one of Gemini's few requests."""
-        named = known_by_title(self.events, account, title, day) if title else None
+        would add nothing, and take one of Gemini's few requests. Not by the title when the story lists several nights
+        (@el_bochinche_cafe_'s "Agenda semanal", 22 Dec 2026): the first one known says nothing of the others."""
+        named = known_by_title(self.events, account, glance.title, day) if glance.title and not glance.several else None
         return named or on_the_site(self.events, account, day, image)
+
+    def _hidden_flyer(self, account: str, day: str, image: bytes) -> StoredEvent | None:
+        """The account's event of that day hidden by hand whose story showed this same flyer: bars post theirs again
+        every day until the night, each time a new story, and the title read from it can change."""
+        shown = stories.image_hash(image)
+        for item in self.hidden.values():
+            if item.event.account != account or not takes_place(item.event, day):
+                continue
+            records = [self.processed.get(media.post_id) for media in item.event.media]
+            hashes = [other for record in records if record for other in record.image_hashes]
+            if any(stories.hash_distance(shown, other) <= config.SAME_FLYER_BITS for other in hashes):
+                return item.event
+        return None
 
     @staticmethod
     def _now_active(night: _Night, account: str) -> None:
@@ -324,7 +391,7 @@ class StoryNight(SweepBase):
         record.image_hashes = [stories.image_hash(image)]
         self._save()
         if record.outcome not in ("event", "merged"):
-            night.record.left_out += 1
+            night.count("left_out", item.id)
             log.info("     not published: %s", record.detail or record.reason)
         return True
 

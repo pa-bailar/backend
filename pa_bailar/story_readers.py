@@ -16,6 +16,7 @@ import binascii
 import logging
 import subprocess
 import tempfile
+import time
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
@@ -59,6 +60,15 @@ class AccountStories:
     stories: list[StoryItem]
     # False: the reader can't tell an account without stories from one it couldn't read (RapidAPI's "nothing").
     sure: bool = True
+
+
+# What reading an answer of another shape raises: a service outside Meta can change its own any day, and one account's
+# odd answer took the whole night down (the audit of 23 Dec 2026).
+_ODD_ANSWER = (AttributeError, KeyError, TypeError, ValueError, OverflowError, OSError)
+
+
+def _odd_answer(error: Exception) -> ReaderError:
+    return ReaderError(f"an answer of another shape ({type(error).__name__})")
 
 
 class Reader(Protocol):
@@ -107,21 +117,22 @@ class RapidApiReader:
                 found[account] = self._read(account)
             except ReaderError as error:
                 found[account] = error
+            except _ODD_ANSWER as error:
+                found[account] = _odd_answer(error)
         return found
 
     def _read(self, account: str) -> AccountStories:
+        answer = self._ask(account)
+        if answer.status_code == 429 and self._has_some_left(answer):  # too many at once, not the month's end
+            time.sleep(config.RAPIDAPI_RETRY_SECONDS)
+            answer = self._ask(account)
         try:
-            answer = requests.get(
-                f"https://{config.RAPIDAPI_STORIES_HOST}/scraper",
-                params={"url": f"https://www.instagram.com/stories/{account}/"},
-                headers=self._headers,
-                timeout=config.RAPIDAPI_TIMEOUT_SECONDS,
-            )
-            self._note_left(answer)
             body = answer.json()
-        except (requests.RequestException, ValueError) as error:
+        except ValueError as error:
             raise ReaderError(type(error).__name__) from error
         message = str(body.get("message") or body.get("error") or "") if isinstance(body, dict) else ""
+        if answer.status_code == 429 and self._has_some_left(answer):
+            raise ReaderError(f"429 {message}"[:120])
         if answer.status_code in (401, 403, 429):
             raise ReaderSpentError(f"{answer.status_code} {message}"[:120])
         if answer.status_code == 400 and _NO_STORIES in message:
@@ -130,6 +141,24 @@ class RapidApiReader:
             raise ReaderError(f"{answer.status_code} {message}"[:120])
         rows = [row for row in body["data"] if isinstance(row, dict)]
         return AccountStories(account, [item for row in rows if (item := self._item(account, row))])
+
+    def _ask(self, account: str) -> requests.Response:
+        try:
+            answer = requests.get(
+                f"https://{config.RAPIDAPI_STORIES_HOST}/scraper",
+                params={"url": f"https://www.instagram.com/stories/{account}/"},
+                headers=self._headers,
+                timeout=config.RAPIDAPI_TIMEOUT_SECONDS,
+            )
+        except requests.RequestException as error:
+            raise ReaderError(type(error).__name__) from error
+        self._note_left(answer)
+        return answer
+
+    @staticmethod
+    def _has_some_left(answer: requests.Response) -> bool:
+        remaining = answer.headers.get("x-ratelimit-requests-remaining", "")
+        return remaining.isdigit() and int(remaining) > 0
 
     def _item(self, account: str, row: dict[str, Any]) -> StoryItem | None:
         image, media = row.get("thumb"), row.get("media")
@@ -188,6 +217,8 @@ class ApifyReader:
             batch = accounts[start : start + config.APIFY_ACCOUNTS_PER_RUN]
             try:
                 found |= self._run(batch)
+            except _ODD_ANSWER as error:
+                found |= dict.fromkeys(batch, _odd_answer(error))
             except ReaderError as error:
                 found |= dict.fromkeys(batch, error)
                 if isinstance(error, ReaderSpentError):
@@ -224,7 +255,13 @@ class ApifyReader:
         by_account = {
             str(row.get("input") or row.get("username")).lower(): row for row in rows if isinstance(row, dict)
         }
-        return {account: self._account(account, by_account.get(account.lower())) for account in accounts}
+        found: dict[str, AccountStories | ReaderError] = {}
+        for account in accounts:
+            try:
+                found[account] = self._account(account, by_account.get(account.lower()))
+            except _ODD_ANSWER as error:
+                found[account] = _odd_answer(error)
+        return found
 
     @staticmethod
     def _account(account: str, row: dict[str, Any] | None) -> AccountStories | ReaderError:
