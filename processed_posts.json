@@ -27950,5 +27950,26 @@
     "by_hand": true,
     "triage_checked": false,
     "upgrade_misses": 0
+  },
+  "story-f33634b2a6f3aec6": {
+    "account": "salsaalperreo",
+    "permalink": "https://www.instagram.com/salsaalperreo/",
+    "processed_at": "2026-12-22T21:54:57-05:00",
+    "is_event_post": true,
+    "reason": "Anuncia la fiesta Merry Christmas para el sábado 26 de diciembre en Salsa al Perreo Bar.",
+    "model": "gemini-3.6-flash",
+    "provisional": false,
+    "caption_hash": "e3b0c44298fc1c14",
+    "outcome": "event",
+    "event_ids": [
+      "merry-christmas-26-dic"
+    ],
+    "detail": null,
+    "image_hashes": [
+      "3b07987b4d8d0f0f"
+    ],
+    "by_hand": true,
+    "triage_checked": false,
+    "upgrade_misses": 0
   }
 }
