@@ -338,6 +338,19 @@ def test_only_paused_models_left_is_a_busy_failure_not_a_quota_wait(pool):
     assert fake.calls == []
 
 
+def test_a_busy_models_pause_can_be_shorter_for_a_run(pool):
+    """The stories' night (config.STORY_LITE_PAUSE_SECONDS): 15 minutes is longer than what's left of it."""
+    models = ("gemini-3.5-flash-lite", "gemini-3.8-flash")
+    busy = errors.ServerError(503, {"error": {"code": 503, "message": "busy", "status": "UNAVAILABLE"}})
+    pool.busy_pauses = {"gemini-3.5-flash-lite": 90}
+    with_models(pool, {model: [busy] * gemini.ATTEMPTS_PER_MODEL for model in models})
+    now = gemini.time.monotonic()
+    with pytest.raises(gemini.ExtractionError):
+        pool.generate(models, [], Triage)
+    assert pool._paused_until["gemini-3.5-flash-lite"] == pytest.approx(now + 90, abs=30)
+    assert pool._paused_until["gemini-3.8-flash"] == pytest.approx(now + gemini.BUSY_PAUSE_SECONDS, abs=30)
+
+
 def test_a_stories_second_try_waits_only_when_the_runs_time_allows_it(pool):
     """EventExtractor.stories_wait: until a Flash-Lite is free of its busy pause, unless that's too late or its quota is
     used up."""

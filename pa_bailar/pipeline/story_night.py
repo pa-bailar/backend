@@ -14,8 +14,8 @@ One night:
      day so that nothing shows twice (twins.py). Its id is Instagram's, written as a story's id on the site
      (stories.instagram_story_id), so "Ocultar historia" takes it off like one added by hand.
 
-  5. An account something failed for (a busy Gemini, a picture that didn't load) is tried once more at the end: a story
-     lasts 24 hours, so the next night is usually too late for it.
+  5. An account something failed for (a busy Gemini, a picture that didn't load) is tried again at the end, while
+     there's time: a story lasts 24 hours, so the next night is usually too late for it.
 
 An account whose stories couldn't all be read keeps its turn for the next night. Nothing here can fail the sweep: it
 runs after it, as its own step."""
@@ -57,8 +57,8 @@ class _Night:
     # Gemini has no quota or time left (or its key fails): the accounts still to come aren't asked for (a reader's
     # request spent for nothing) and wait for the next night.
     stopped: bool = False
-    failed: list[AccountStories] = field(default_factory=list)  # to try once more at the end
-    counted: set[tuple[str, str]] = field(default_factory=set)  # (what, story) in the record: a second try counts once
+    failed: list[AccountStories] = field(default_factory=list)  # to try again at the end
+    counted: set[tuple[str, str]] = field(default_factory=set)  # (what, story) in the record: another try counts once
 
     def count(self, what: Literal["announcing", "known", "left_out"], story: str) -> None:
         if (what, story) not in self.counted:
@@ -219,25 +219,25 @@ class StoryNight(SweepBase):
     # ---------- one account's stories ----------
 
     def _try_again(self, night: _Night) -> None:
-        """Once more, the accounts something failed for: their stories are gone by the next night. Both Flash-Lites
-        overloaded is common at 21:00 and pauses them (gemini.BUSY_PAUSE_SECONDS): waited for, if the run's time
-        allows it."""
-        if not night.failed or night.stopped:
-            return
-        wait = self.extractor.stories_wait()
-        if wait is None:
-            return
-        log.info(
-            "Once more, the %d accounts something failed for%s", len(night.failed), f", in {wait:.0f} s" * bool(wait)
-        )
-        time.sleep(wait)
-        for found in night.failed:
-            self._account_stories(night, found, again=True)
+        """Again, the accounts something failed for: their stories are gone by the next night. Both Flash-Lites busy
+        is common at 21:00 and pauses them (config.STORY_LITE_PAUSE_SECONDS): waited for, round after round, while the
+        run's time allows it. Not when a round without a wait got nowhere: it isn't Gemini."""
+        for _ in range(config.STORY_TRIES_AGAIN):
+            wait = self.extractor.stories_wait() if night.failed and not night.stopped else None
+            if wait is None:
+                return
+            again, night.failed = night.failed, []
+            log.info("Again, the %d accounts something failed for, in %.0f s", len(again), wait)
+            time.sleep(wait)
+            for found in again:
+                self._account_stories(night, found, again=True)
+            if len(night.failed) == len(again) and not wait:
+                return
 
     def _account_stories(self, night: _Night, found: AccountStories, again: bool = False) -> None:
         """An account's stories: which announce an event, and those events published. When something kept them from
-        being read, it's tried once more at the end (`again`), unless Gemini has no quota or time left; then it keeps
-        its turn."""
+        being read, it's tried again at the end (`again`: _try_again), unless Gemini has no quota or time left; what
+        still isn't read then keeps its turn."""
         account = found.account
         fresh = [item for item in found.stories if stories.instagram_story_id(item.id) not in self.processed]
         if not again:
@@ -264,7 +264,7 @@ class StoryNight(SweepBase):
                 done = False
         if not done:
             night.unread.add(account)
-            if not again:
+            if not night.stopped:
                 night.failed.append(found)
             return
         night.unread.discard(account)

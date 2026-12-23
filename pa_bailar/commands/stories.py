@@ -59,6 +59,7 @@ def main(argv: list[str] | None = None) -> None:
 
     deadline = time.monotonic() + config.STORIES_MAX_MINUTES * 60
     extractor = EventExtractor(config.require_env("GEMINI_API_KEY"), deadline=deadline)
+    extractor.pool.busy_pauses = dict.fromkeys(config.LITE_MODELS, config.STORY_LITE_PAUSE_SECONDS)
     sweep = Sweep(lookback_days=config.DEFAULT_LOOKBACK_DAYS, extractor=extractor)
     night = sweep.read_stories(readers, accounts)
     if night is None:

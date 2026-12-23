@@ -225,7 +225,12 @@ STORY_IMAGE_SIZE = (1080, 1920)
 SAME_FLYER_BITS = 4
 SAME_EVENT_SUSPECTS = 3  # stored events a new one is compared with, at most: one Gemini request each
 STORIES_MAX_MINUTES = 20  # no Gemini request starts after this; the workflow's step stops at 25
-STORY_RETRY_MARGIN_SECONDS = 60  # left of that, at least, for the second try to be worth waiting for a busy model
+STORY_RETRY_MARGIN_SECONDS = 60  # left of that, at least, for another try to be worth waiting for a busy model
+# A Flash-Lite busy on every attempt is skipped this long that night, not gemini.BUSY_PAUSE_SECONDS: with 15 minutes, a
+# replay under Google's overload (23 Dec 2026) lost 12 of 62 accounts, the time being up before the pause. Its 500
+# requests a day allow it (Flash's 20 don't).
+STORY_LITE_PAUSE_SECONDS = 90
+STORY_TRIES_AGAIN = 6  # rounds over the accounts something failed for, at most
 STORY_NIGHTS_KEPT = 20  # the latest nights' records in state/stories.json
 
 # ---------- Gemini ----------

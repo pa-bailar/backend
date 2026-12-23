@@ -177,6 +177,7 @@ class ModelPool:
         self._reserved: dict[str, int] = {}  # requests left for later runs today (`reserve`)
         # time.monotonic() after which no request starts (OutOfTimeError): the run's time budget, set by EventExtractor.
         self.deadline: float | None = None
+        self.busy_pauses: dict[str, float] = {}  # seconds a busy model is skipped, when not BUSY_PAUSE_SECONDS
 
     def used(self, model: str) -> int:
         """Requests to `model` counted today (this pool's usage file)."""
@@ -396,8 +397,9 @@ class ModelPool:
                 if attempt < ATTEMPTS_PER_MODEL:
                     time.sleep(SERVER_ERROR_BACKOFF_SECONDS * attempt)
                 else:
-                    log.info("    %s still busy: skipped for %s minutes", model, BUSY_PAUSE_SECONDS // 60)
-                    self._paused_until[model] = time.monotonic() + BUSY_PAUSE_SECONDS
+                    pause = self.busy_pauses.get(model, BUSY_PAUSE_SECONDS)
+                    log.info("    %s still busy: skipped for %g minutes", model, pause / 60)
+                    self._paused_until[model] = time.monotonic() + pause
             except errors.ClientError as error:
                 verdict = self._after_client_error(model, attempt, error)
                 if verdict == "retry":

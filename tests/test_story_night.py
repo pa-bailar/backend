@@ -8,6 +8,7 @@ import time
 from collections.abc import Sequence
 from datetime import datetime, timedelta
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from PIL import Image, ImageDraw
@@ -100,6 +101,7 @@ class FakeGemini:
     def __init__(self, says=None, same="no"):
         self.says: dict[str, list | None] = says or {}
         self.same = same
+        self.pool = SimpleNamespace(busy_pauses={})
         self.named: list[str] = []  # the styles the stories name
         self.glanced: list[tuple[str, int, str]] = []
         self.read: list[tuple[str, dict]] = []
@@ -107,6 +109,7 @@ class FakeGemini:
         self.fail_glance: Exception | None = None
         self.fail_read: Exception | None = None
         self.busy_once: set[str] = set()  # "glance", "read", "same": fails the first time only
+        self.busy_looks = 0  # so many looks fail
         self.wait: float | None = 0.0
 
     def _maybe_busy(self, step: str) -> None:
@@ -125,6 +128,9 @@ class FakeGemini:
         if self.fail_glance:
             raise self.fail_glance
         self._maybe_busy("glance")
+        if self.busy_looks:
+            self.busy_looks -= 1
+            raise ExtractionError("503")
         answers = {}
         for place, (_, image) in enumerate(shown):
             events = self._events(image)
@@ -718,13 +724,15 @@ def test_the_command_records_the_night_for_the_history(monkeypatch, tmp_path):
     follow("bar bar")
     key = shows(1, seed=1)
     monkeypatch.setattr(command, "readers_from_env", lambda: [FakeReader(found={"bar": [story(1)]})])
-    monkeypatch.setattr(command, "EventExtractor", lambda key_, deadline: FakeGemini({key: [party()]}))
+    gemini = FakeGemini({key: [party()]})
+    monkeypatch.setattr(command, "EventExtractor", lambda key_, deadline: gemini)
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     monkeypatch.setenv("META_ACCESS_TOKEN", "k")
     monkeypatch.setenv("IG_USER_ID", "1")
     summary = tmp_path / "summary.md"
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     command.main([])
+    assert gemini.pool.busy_pauses == dict.fromkeys(config.LITE_MODELS, config.STORY_LITE_PAUSE_SECONDS)
     [run] = changes.load_admin_runs()
     assert run.action == "stories" and run.change_counts == {"new": 1}
     assert "1 new events" in summary.read_text(encoding="utf-8")
@@ -813,6 +821,27 @@ def test_the_second_try_waits_for_a_busy_model_and_only_when_theres_time(monkeyp
         record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1)]})])
         assert len(events()) == found and record.unread == 1 - found
     assert waited == [240.0]
+
+
+def test_an_overload_that_lasts_is_waited_for_round_after_round(monkeypatch):
+    """23 Dec 2026, a replay while Google was overloaded: both Flash-Lites paused lost 12 of 62 accounts."""
+    follow("bar bar", "otro bar")
+    waited = []
+    monkeypatch.setattr(story_night.time, "sleep", waited.append)
+    gemini = FakeGemini({shows(1, seed=1): [party()], shows(2, seed=4): [party("Otra fiesta", venue="Otro bar")]})
+    gemini.busy_looks, gemini.wait = 5, 90.0  # both accounts twice, and one a third time
+    reader = FakeReader(found={"bar": [story(1)], "otro": [story(2, "otro")]})
+    record = sweep(gemini).read_stories([reader])
+    assert len(events()) == 2 and record.unread == 0 and waited == [90.0] * 3
+    assert sorted(reader.asked) == ["bar", "otro"]  # no more of the readers' free requests
+
+    storage.save_stories_state(StoriesState())
+    storage.save_processed_posts({})
+    waited.clear()
+    broken = FakeReader(found={"bar": [story(3)]})  # its picture never loads: not Gemini's fault, not insisted on
+    gemini = FakeGemini()
+    record = sweep(gemini).read_stories([broken], ["bar"])
+    assert record.unread == 1 and waited == [0.0]
 
 
 @pytest.mark.parametrize("error", [OutOfTimeError("no time"), GeminiKeyError("revoked")])

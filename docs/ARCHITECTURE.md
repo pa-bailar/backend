@@ -832,9 +832,11 @@ flowchart TB
   a new story, often read with another title. A story with a hidden event's flyer and day isn't read; one that may be a
   hidden event is compared with it as with the site's (section 9.2). "Ocultar historia" counts too
   (`HiddenEvent.with_story`), against other stories only: a post that announces the event publishes it.
-- **When something fails** (a busy Gemini, a picture that didn't load), the account is tried once more at the end of the
-  night, waiting for a busy Flash-Lite's pause when the run's time allows it (`EventExtractor.stories_wait`): a story
-  lasts 24 hours, so by the next night it's usually gone. An account still unread then (or with no reader, Gemini quota
+- **When something fails** (a busy Gemini, a picture that didn't load), the account is tried again at the end of the
+  night, round after round while the run's time allows it, waiting for a busy Flash-Lite (`Sweep._try_again`): a story
+  lasts 24 hours, so by the next night it's usually gone. A busy Flash-Lite is skipped for 90 seconds that night
+  (`STORY_LITE_PAUSE_SECONDS`), not the sweep's 15 minutes: with those, a replay during Google's overload (23 Dec 2026)
+  lost 12 of 62 accounts, the Bulevar bars among them. An account still unread then (or with no reader, Gemini quota
   or time) keeps its turn. Once Gemini has no quota or time left, the readers aren't asked for the rest either.
 - **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone. A
   "too many requests" with some of the month left is asked again, not taken as the month's end.
