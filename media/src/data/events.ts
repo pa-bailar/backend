@@ -100,12 +100,13 @@ export function timeLabel(hhmm: string | null): string | null {
 const MONEY = new Intl.NumberFormat("es-CO", { style: "currency", currency: "COP", maximumFractionDigits: 0 });
 
 /**
- * The price as the site says it (format.ts priceSummary): the lowest, "Gratis" when it's 0, "Desde $ 20.000" when
- * there are several and the lowest isn't free.
+ * The price as the site says it (format.ts priceSummary): "Gratis" only when every price is $0; else the lowest one
+ * paid, "Desde $ 20.000" when there are several. Free only for some ("Cumpleañeros gratis"): what the others pay.
  */
 export function priceLabel(prices: Price[]): string | null {
   if (!prices.length) return null;
-  const low = Math.min(...prices.map((p) => p.amount_cop));
-  const amount = low === 0 ? "Gratis" : MONEY.format(low);
-  return prices.length > 1 && low > 0 ? `Desde ${amount}` : amount;
+  const paid = prices.map((p) => p.amount_cop).filter((amount) => amount > 0);
+  if (!paid.length) return "Gratis";
+  const amount = MONEY.format(Math.min(...paid));
+  return paid.length > 1 ? `Desde ${amount}` : amount;
 }
