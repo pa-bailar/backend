@@ -21,7 +21,10 @@ def isolated_files(tmp_path, monkeypatch):
     monkeypatch.setattr(config, "RUN_HISTORY_FILE", tmp_path / "state" / "run_history.json")
     monkeypatch.setattr(config, "HIDDEN_EVENTS_FILE", tmp_path / "state" / "hidden_events.json")
     monkeypatch.setattr(config, "ADMIN_RUNS_FILE", tmp_path / "state" / "admin_runs.json")
+    monkeypatch.setattr(config, "STORIES_FILE", tmp_path / "state" / "stories.json")
     monkeypatch.setattr(config, "ACCOUNTS_FILE", tmp_path / "accounts.txt")
+    for key in ("RAPIDAPI_KEY", "APIFY_TOKEN"):  # from a local .env: no test may reach the story readers
+        monkeypatch.delenv(key, raising=False)
     for provider in config.EXTERNAL_PROVIDERS:  # keys from a local .env: no test may reach Groq or OpenRouter
         monkeypatch.delenv(provider.key_env, raising=False)
     return tmp_path

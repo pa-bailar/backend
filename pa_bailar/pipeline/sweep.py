@@ -34,6 +34,7 @@ from .common import ENDED, RETRYABLE_ERRORS, RunStats, caption_hash, clip_for, f
 from .hiding import Hiding
 from .manual_post import ManualPosts
 from .story_admin import StoryAdmin
+from .story_night import StoryNight
 
 log = logging.getLogger(__name__)
 
@@ -108,7 +109,7 @@ def overdue_by_account(
     """How long past its turn each account is (hours_overdue), its tier read from its state, from the posts read
     (unproductive_accounts, busy_accounts) and from the events on the site (busy_accounts). The sweep's order and the
     status page's waiting accounts both count turns with it, so a tier counts the same in both."""
-    posts = list(posts)
+    posts = [record for record in posts if not record.is_story]  # turns to read posts go by posts
     unproductive = unproductive_accounts(
         (record.account, had_events(record.outcome, record.is_event_post)) for record in posts
     )
@@ -147,7 +148,7 @@ def missed_as_past(posts: Iterable[ProcessedPost], now: datetime) -> Counter[str
     their event had ended ("ya pasó"). Not its first read's (a new account's first sweep reads posts a month old, a
     bar's the past week's nights: config.SHORT_NOTICE_FIRST_READ_HOURS after its earliest record; once those are
     forgotten, a later read's are skipped there, so it errs towards no evidence), nor a post added by hand."""
-    posts = list(posts)
+    posts = [record for record in posts if not record.is_story]
     earliest: dict[str, datetime] = {}
     for record in posts:
         when = datetime.fromisoformat(record.processed_at)
@@ -333,9 +334,9 @@ def _bad_key(error: GeminiKeyError) -> SystemExit:
     )
 
 
-class Sweep(Batches, ManualPosts, StoryAdmin, Hiding):
-    """The sweep (`run`) and the admin tools' operations (`add_post`, `add_story`, `hide_story`, `hide_event`), over
-    one shared state (SweepBase)."""
+class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
+    """The sweep (`run`), the accounts' stories (`read_stories`) and the admin tools' operations (`add_post`,
+    `add_story`, `hide_story`, `hide_event`), over one shared state (SweepBase)."""
 
     def run(self) -> RunStats:
         try:

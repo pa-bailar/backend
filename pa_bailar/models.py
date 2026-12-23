@@ -310,6 +310,12 @@ class ProcessedPost(BaseModel):
     # Stories: a perceptual hash (stories.image_hash) of each screenshot, so the same story shared again (another
     # screenshot of it) is recognized.
     image_hashes: list[str] = []
+
+    @property
+    def is_story(self) -> bool:
+        """A story's record (only stories have image hashes): the accounts' turns go by their posts alone."""
+        return bool(self.image_hashes)
+
     # Added by hand (Agregar, Volver a leer, a story's screenshots): later reads of it (an upgrade, an edited caption)
     # skip the account's extra rules and style filter too (account_options), as the first one did.
     by_hand: bool = False
@@ -420,6 +426,81 @@ class StoryAnalysis(BaseModel):
     )
     images: list[StoryImage]
     events: list[StoryEvent]
+
+
+# ---------- Stories read by themselves (story_readers.py, pipeline/story_night.py) ----------
+
+
+class StoryGlance(BaseModel):
+    """Whether one of an account's stories announces an event: the cheap look before the extraction."""
+
+    story: int = Field(description="The story's number, from 1")
+    announces_event: bool = Field(
+        description="True only if the story itself announces a specific upcoming dance event with a date, or a day "
+        "such as 'hoy' or 'este sábado'"
+    )
+    reason: str = Field(description="One short sentence, in Spanish")
+    title: str | None = Field(description="The event's name as shown; null if it announces none")
+    styles_named: list[str] = Field(
+        description="The words written in the story that name what's danced or played ('salsa', 'orquesta', 'bachata "
+        "sensual', 'perreo'), copied from it. Empty when none is written: never inferred from the account, the "
+        "venue or the picture"
+    )
+    date: str | None = Field(description="YYYY-MM-DD, the event's first day; null if none is shown")
+
+
+class StoryGlances(BaseModel):
+    stories: list[StoryGlance]
+
+
+class SameEvent(BaseModel):
+    """Whether two announcements of the same day are one event (pipeline/twins.py)."""
+
+    reason: str = Field(description="One short sentence: what decides it")
+    same: Literal["yes", "no", "unsure"] = Field(
+        description="'yes': one event; 'no': two different events; 'unsure': the announcements don't settle it"
+    )
+
+
+class StoryAccount(BaseModel):
+    """What's known of an account's stories (state/stories.json)."""
+
+    looked_at: str | None = None  # when its stories were last read (ISO, Bogotá)
+    stories: int = 0  # how many it had then
+    last_event: str | None = None  # the last day (YYYY-MM-DD) a story of its announced an event
+
+
+class ReaderLeft(BaseModel):
+    """What a reader's free plan had left the last time it said, and when it starts again."""
+
+    left: float  # requests (RapidAPI) or dollars (Apify)
+    resets_at: str  # ISO
+
+
+class StoryNightRecord(BaseModel):
+    """One night's stories in short: the admin page's line and the health check."""
+
+    at: str
+    run_url: str | None = None
+    due: int = 0  # accounts whose turn it was
+    read: dict[str, int] = {}  # accounts read, per reader
+    unread: int = 0  # accounts left for the next night (no quota, no time, an error)
+    stories: int = 0
+    announcing: int = 0  # stories that announce an event
+    known: int = 0  # of those, already on the site that day (the same title or flyer): not read again
+    events_new: int = 0
+    events_merged: int = 0
+    left_out: int = 0  # read, not published (no venue, another city, regular, maybe a repeat)
+    out_of_time: bool = False
+    problems: list[str] = []
+
+
+class StoriesState(BaseModel):
+    """state/stories.json."""
+
+    accounts: dict[str, StoryAccount] = {}
+    readers: dict[str, ReaderLeft] = {}
+    nights: list[StoryNightRecord] = []
 
 
 # ---------- Account discovery (python -m pa_bailar discover) ----------

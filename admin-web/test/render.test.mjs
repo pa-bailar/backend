@@ -9,6 +9,8 @@ import {
   escapeHtml,
   historyCard,
   publishedLine,
+  storiesLine,
+  storiesText,
   runItem,
   runLabel,
   runSummary,
@@ -280,5 +282,26 @@ describe("a run in short (runSummary, runItem)", () => {
     const run = { finished_at: "2026-11-12T06:50:00-05:00", events_new: 1 };
     assert.match(runItem({ ...run, run_url: "https://github.com/pa-bailar/backend/actions/runs/1" }), /<a href="https:/);
     assert.doesNotMatch(runItem({ ...run, run_url: "javascript:alert(1)" }), /<a /);
+  });
+});
+
+describe("the last night's stories", () => {
+  const { now, cases } = JSON.parse(readFileSync(new URL("../../tests/fixtures/stories_lines.json", import.meta.url), "utf8"));
+
+  it("says the same as the status page (pa_bailar/status.py stories_line)", () => {
+    for (const { stories, text } of cases) assert.equal(storiesText(stories, new Date(now)), text);
+  });
+
+  it("warns when most accounts weren't read", () => {
+    for (const { stories, failed } of cases) assert.equal(/class="small warn"/.test(storiesLine(stories, new Date(now))), failed);
+  });
+
+  it("is empty before the first night, or from an older backend", () => {
+    assert.equal(storiesLine(undefined), "");
+    assert.equal(storiesLine(null), "");
+  });
+
+  it("names the night in the history", () => {
+    assert.equal(runLabel({ kind: "stories", finished_at: now }), "Historias de la noche");
   });
 });

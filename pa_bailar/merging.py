@@ -324,6 +324,67 @@ def _linked(events: list[StoredEvent], account: str, candidate: ExtractedEvent) 
     return next((e for e in events if e.id == candidate.same_as and e.account == account), None)
 
 
+def known_by_title(events: list[StoredEvent], account: str, title: str, day: str) -> StoredEvent | None:
+    """The account's stored event of that day with this title, near enough (_same_words): what a quick look at a story
+    gives is enough to know it's on the site already."""
+    for event in events:
+        if event.account != account or not _within(day, event):
+            continue
+        if _same_words(event.title, title) if _multi_day(event) else _same_words(event.title, title, contained=True):
+            return event
+    return None
+
+
+def _same_words(stored: str, title: str, contained: bool = False) -> bool:
+    """The same title, or most of its distinctive words (`contained`: all of the shorter one's), no other kind of event
+    named in it."""
+    if fold(stored) == fold(title):
+        return True
+    kinds = _kinds(stored), _kinds(title)
+    if all(kinds) and not kinds[0] & kinds[1]:
+        return False
+    shorter, longer = sorted((title_words(stored), title_words(title)), key=len)
+    if not shorter or (longer - shorter) & _EVENT_WORDS:
+        return False
+    shared = shorter & longer
+    return shared == shorter if contained else len(shared) >= 2 and len(shared) / len(shorter) >= 0.6
+
+
+def announced_only_in_stories(event: StoredEvent) -> bool:
+    return all(item.media_type == "STORY" for item in event.media)
+
+
+def same_night_suspects(
+    events: list[StoredEvent], account: str, candidate: EventDetails, post_id: str, from_story: bool
+) -> list[StoredEvent]:
+    """Stored events a new one may repeat although the rules don't say so, when a story is one of the two (the owner,
+    22 Dec 2026: an event announced in a story and later in a post must not show twice): a day in common, and the same
+    account, the same venue, or one naming the other's account. pipeline/twins.py settles each by its flyer. Between two
+    posts of an account Gemini's same_as does it already (the prompt lists what the account announced); a story's event
+    often has another title ("Aires de Navidad" and "Fiesta de Navidad con Punto Baré") or no time.
+    Never a congress and a night of it (night_apart), nor an event this same post announces. The same account's
+    first."""
+
+    def related(event: StoredEvent) -> bool:
+        if event.account == account:
+            return True
+        venues = _key(event.venue), _key(candidate.venue)
+        if all(venues):
+            return venues[0] in venues[1] or venues[1] in venues[0]
+        return _names_account(event, account) or _names_account(candidate, event.account)
+
+    found = [
+        event
+        for event in events
+        if (from_story or any(item.media_type == "STORY" for item in event.media))
+        and all(item.post_id != post_id for item in event.media)
+        and share_a_day(event, candidate)
+        and not night_apart(event, candidate)
+        and related(event)
+    ]
+    return sorted(found, key=lambda event: event.account != account)[: config.SAME_EVENT_SUSPECTS]
+
+
 def refused_link(
     events: list[StoredEvent], account: str, candidate: ExtractedEvent, post_id: str
 ) -> StoredEvent | None:
@@ -360,7 +421,11 @@ def matches_hidden(hidden: StoredEvent, account: str, candidate: ExtractedEvent,
 
 
 def merge_into(
-    stored: StoredEvent, candidate: EventDetails, media: EventMedia, correcting: bool = False
+    stored: StoredEvent,
+    candidate: EventDetails,
+    media: EventMedia,
+    correcting: bool = False,
+    only_missing: bool = False,
 ) -> StoredEvent:
     """Add a post to an existing event: fill in what it was missing, and take dates, times and prices from
     the post if it's the newest one announcing the event (an older post re-analyzed never overrides). A post
@@ -372,19 +437,25 @@ def merge_into(
     safeguards guessed are replaced by the ones a model read (_styles_and_doubts).
 
     `correcting`: Flash re-reading a post of an event that only lighter models read so far (Sweep._add_event): what
-    it read replaces what they did, title included, as if it were the newest post."""
+    it read replaces what they did, title included, as if it were the newest post.
+
+    `only_missing`: a story joining an event a post announces (Sweep._add_event): it's usually newer, but it shows less
+    and a lighter model may have read it, so it only fills in what's missing, never changes the day, the time or a
+    price."""
     others = [m for m in stored.media if m.post_id != media.post_id]
-    is_newest = correcting or all(media.published >= other.published for other in others)
+    is_newest = correcting or (not only_missing and all(media.published >= other.published for other in others))
     one_of_its_days = _multi_day(stored) and not _multi_day(candidate) and share_a_day(stored, candidate)
     updates: dict[str, object] = {}
     for field in _DETAIL_FIELDS:
         current, new = getattr(stored, field), getattr(candidate, field)
         if field in _DAY_FIELDS or new in _EMPTY or (one_of_its_days and field in _RANGE_FIELDS):
             continue
+        if only_missing and field == "doubts":  # "sin hora", of a story whose event has its time in the post
+            continue
         updatable = correcting or field in _UPDATABLE_FIELDS
         if current in _EMPTY or (is_newest and updatable and new != current):
             updates[field] = new
-    if candidate.date and not one_of_its_days:
+    if candidate.date and not one_of_its_days and not (only_missing and stored.date):
         if is_newest or not stored.date:
             updates |= {"date": candidate.date, "end_date": candidate.end_date, "sessions": candidate.sessions}
         elif _completes_series(stored, candidate):

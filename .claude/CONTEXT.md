@@ -37,7 +37,7 @@ Instagram posts, Gemini extracts the events, and the site rebuilds. Owner: jzamo
 
 | Piece | Where |
 |---|---|
-| Backend (public) | `pa-bailar` → `pa-bailar/backend`. Python 3.12, `python -m pa_bailar sweep\|discover\|admin\|refresh-token` (`.venv/Scripts/python`) |
+| Backend (public) | `pa-bailar` → `pa-bailar/backend`. Python 3.12, `python -m pa_bailar sweep\|stories\|discover\|admin\|refresh-token` (`.venv/Scripts/python`) |
 | Site (public) | `pa-bailar-web` → `pa-bailar/pa-bailar.github.io`. Astro + vanilla TypeScript in `frontend/`, the data in `data/`. https://pa-bailar.github.io (`/`, `/calendario/`, `/guardados/`, `/evento/<id>/`) |
 | Images (public) | `pa-bailar/media`, cloned locally as `Code/pa-bailar-images`: the flyers, clips and the archive's small flyers. The site repository ignores `data/flyers/` and `data/previews/` (backend ARCHITECTURE §10.2) |
 | PB Admin | Cloudflare Worker from backend `admin-web/`, https://pa-bailar-admin.jzamorac-9.workers.dev (deploys on every push to the backend's `main`) |
@@ -56,6 +56,11 @@ Instagram posts, Gemini extracts the events, and the site rebuilds. Owner: jzamo
   through a data PR that merges itself, then the state saved on the `sweep-state` branch → the site's `deploy.yml`
   copies the images in, builds and publishes.
   Events 60 days past are archived (`data/archive/<year>.json`), not deleted.
+- **Stories (since 22 Dec 2026):** Wednesday to Saturday, the evening run also reads the accounts' stories (step 7b,
+  `python -m pa_bailar stories`), through two unofficial readers on free plans, RapidAPI and Apify: the active accounts
+  every one of those nights, all of them on Thursday. A story is a post without a caption from there on, stricter on
+  what's published, and `pipeline/twins.py` keeps an event from showing twice when a post and a story announce it.
+  Backend ARCHITECTURE §3.11, §6.4 and §9.2.
 - **The owner's hand:** PB Admin (a share target on the phone) or a GitHub issue → `admin.yml` → `pa_bailar admin`
   (no AI except reading a post or a story) → the bot's answer on the issue. Events can be added from a post or a
   story screenshot, hidden (`/ocultar`, with undo links), or re-read.
@@ -86,6 +91,9 @@ Instagram posts, Gemini extracts the events, and the site rebuilds. Owner: jzamo
 
 ### Backend
 
+- **Never call two events one by their flyers alone:** a weekly flyer with only its date changed gives the same perceptual
+  hash (0 bits of 64, 22 Dec 2026). The day must match too, and Gemini settles the rest (`twins.py`).
+- **RapidAPI's "page is private"** also means "no stories" and "no such account": never read it as a fact about one.
 - **Tunables in `config.py`;** the pipeline is a package of mixins (`pipeline/`); answers to the owner in
   `commands/answers.py`; prompts in `prompts.py`. State is written last so a stopped run leaves nothing half-done.
 - **Quota is the real constraint:** Gemini's free tier and Instagram's usage. **Each Gemini model has its own daily
@@ -151,7 +159,8 @@ The rules are in `WORKSPACE.md`; these are the lessons behind them.
 
 - **Merge only when every check reports pass** (not "mergeable": two PRs were merged early). Changes to the sweep path
   or workflows only outside the sweep windows (2:30–3:45, 6:00–7:15 and 20:30–21:45 Bogotá; a run can start a few
-  minutes late or run long: check `gh run list` first).
+  minutes late or run long, up to 25 minutes more from Wednesday to Saturday at 21:00, with the stories: check
+  `gh run list` first).
 - **Verify before claiming:** an unconfirmed "free Flash ends 20 Oct" came from news about the Gemini app, not the
   API. Say what was checked and what wasn't.
 - **A sweep succeeded is not the data published** (17 Oct 2026): five data PRs failed `ci` on 10–12 Oct and sat

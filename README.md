@@ -11,12 +11,14 @@ pull request three times a day. The site, its design system and the data contrac
 
 ```
 pa_bailar/            the collector (one Python package; every module in docs/ARCHITECTURE.md, Code map)
-  commands/           what you run: sweep, discover, refresh_token, admin (answers.py: the admin tools' answers)
+  commands/           what you run: sweep, stories, discover, refresh_token, admin (answers.py: the admin tools' answers)
   pipeline/           the sweep: Instagram -> Gemini -> events, merged and stored; and the admin tools' add a
                       post or a story, hide a story or an event (one module each)
   instagram.py        Instagram Graph API (Business Discovery); instagram_usage.py: what a read costs, the stop
   public_post.py      one post from its public page, when the API can't give it (admin tools)
   stories.py          a story's event from screenshots shared to the admin page: dates, crop, account
+  story_readers.py    the accounts' stories, read by themselves some nights (RapidAPI, Apify); story_turns.py: whose
+                      and how many, so the free plans last the month
   extraction.py       triage then extraction; prompts.py has the prompts, gemini.py the models and quotas;
                       batching.py: several posts in one request (off by default)
   external.py         the last resort when Gemini runs out (Groq, OpenRouter)
@@ -25,7 +27,7 @@ pa_bailar/            the collector (one Python package; every module in docs/AR
   account_options.py  what an accounts.txt line says besides the name (`bar`, `solo:<styles>`)
   merging.py, ids.py, normalize.py, clips.py, storage.py, media_store.py, models.py, config.py
   health.py, status.py, changes.py, why.py, inbox.py, links.py, patterns.py, sweep_state.py, discovery.py, text.py, logs.py
-tests/                unit and end-to-end tests (no network); fixtures/patterns.json and run_lines.json are shared with admin-web/test
+tests/                unit and end-to-end tests (no network); fixtures/patterns.json, run_lines.json and stories_lines.json are shared with admin-web/test
 gold/                 the test set: posts checked by hand against their flyers (admin bakeoff --gold; its README)
 .github/              the workflows (ci, media, admin, daily-sweep), the answer-issue and save-accounts actions, the admin issue form,
                       Dependabot's settings
@@ -55,10 +57,11 @@ sweep writes into `..\pa-bailar-web\data`; set `DATA_DIR` to change it).
 
 Secrets live in `.env` (repository root, git-ignored, never commit it): copy `.env.example`, which lists the keys
 with what each is for (`GEMINI_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID`, `META_APP_ID`, `META_APP_SECRET`,
-`MEDIA_GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `APIFY_TOKEN`), and below them, commented out, the optional settings
-that only change a default. `GROQ_API_KEY` and `OPENROUTER_API_KEY` are optional: they're the sweep's last resort
-for extraction when Gemini runs out of quota (Groq first, then OpenRouter's free models), and without them the posts wait for
-Gemini's next quota day, as before. The admin page's secrets for local development go in `admin-web/.dev.vars` (copy
+`MEDIA_GEMINI_API_KEY`, `OPENROUTER_API_KEY`, `GROQ_API_KEY`, `RAPIDAPI_KEY`, `APIFY_TOKEN`), and below them, commented
+out, the optional settings that only change a default. `GROQ_API_KEY` and `OPENROUTER_API_KEY` are optional: they're the
+sweep's last resort for extraction when Gemini runs out of quota (Groq first, then OpenRouter's free models), and without
+them the posts wait for Gemini's next quota day, as before. So are `RAPIDAPI_KEY` and `APIFY_TOKEN`, the readers of the
+accounts' stories: without both, stories aren't read. The admin page's secrets for local development go in `admin-web/.dev.vars` (copy
 `admin-web/.dev.vars.example`).
 
 First time (from the repository root):
@@ -75,6 +78,7 @@ Run the sweep:
 .venv\Scripts\python -m pa_bailar sweep --days 14  # look further back (at most 30)
 .venv\Scripts\python -m pa_bailar sweep --all      # read every account now, not only those whose turn it is
 .venv\Scripts\python -m pa_bailar sweep --post <link> [--account @x] [--again]  # add one post by hand (docs/ADMIN.md)
+.venv\Scripts\python -m pa_bailar stories [account ...]  # the accounts' stories: tonight's, or these ones now
 ```
 
 Lint, format, type check and tests:

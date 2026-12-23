@@ -4,6 +4,7 @@ Plain reading of what the sweeps record (no AI, no Gemini requests):
   - the latest sweeps and the next ones (run_history.json, config.SWEEP_TIMES);
   - when the site's data was last published, and earlier sweeps' data that never reached it (run_history.json:
     health.unpublished_runs);
+  - the stories read by themselves: the last night, and what's left of each reader's free month (stories.json);
   - today's Gemini usage per model against its daily budget, and when the quota resets (gemini_usage.json);
   - today's use of the last resort, the providers outside Gemini (Groq, OpenRouter: external_usage.json);
   - Instagram: whether the token works (one call, optional), and the last sweep's highest reading of its quota
@@ -28,8 +29,9 @@ from .changes import FIELD_NAMES
 from .external import usage_day, usage_reset
 from .gemini import daily_budget, quota_day, quota_reset
 from .health import RunRecord, unpublished_runs
-from .models import AccountState, GeminiUsage, ProcessedPost, StoredEvent
+from .models import AccountState, GeminiUsage, ProcessedPost, StoredEvent, StoriesState
 from .pipeline import overdue_by_account, short_notice_accounts
+from .story_turns import is_active
 from .text import WEEKDAYS, clock, parse_hhmm, sessions_label
 
 RECENT_RUNS = 5
@@ -320,6 +322,42 @@ def new_series(events: list[StoredEvent], processed: dict[str, dict[str, Any]], 
     return sorted(found, key=lambda item: item["first_published"], reverse=True)
 
 
+def stories_of(state: StoriesState, now: datetime) -> dict[str, Any] | None:
+    """The stories read by themselves (pipeline/story_night.py): the last night's record, the accounts read on every
+    story night, and what each reader's free month had left. None before the first night."""
+    if not state.nights:
+        return None
+    active = sum(1 for account in state.accounts.values() if is_active(account, now.date()))
+    return {
+        "last": state.nights[-1].model_dump(),
+        "active": active,
+        "readers": {name: left.model_dump() for name, left in state.readers.items()},
+    }
+
+
+READER_NAMES = {"rapidapi": "RapidAPI", "apify": "Apify"}
+
+
+def stories_line(stories: dict[str, Any], now: datetime) -> str:
+    """ "Historias (hoy 9:25 p. m.): 135 cuentas leídas, 3 nuevos, 2 unidos. Este mes quedan 865 lecturas en RapidAPI y
+    US$3,20 en Apify." The admin page's storiesLine (admin-web/public/render.js) says the same: both are checked against
+    tests/fixtures/stories_lines.json."""
+    night = stories["last"]
+    read = sum(night["read"].values())
+    parts = [
+        _amount(read, "cuenta leída", "cuentas leídas"),
+        _amount(night["events_new"], "nuevo", "nuevos"),
+        _amount(night["events_merged"], "unido", "unidos"),
+        _count(night["unread"], "cuenta sin leer", "cuentas sin leer"),
+    ]
+    left = []
+    for name, reader in stories["readers"].items():
+        amount = f"{reader['left']:.0f} lecturas" if name == "rapidapi" else f"US${_decimal(reader['left'])}"
+        left.append(f"{amount} en {READER_NAMES.get(name, name)}")
+    month = f" Este mes quedan {' y '.join(left)}." if left else ""
+    return f"Historias ({moment_label(night['at'], now)}): {', '.join(part for part in parts if part)}.{month}"
+
+
 def collect(
     now: datetime | None = None,
     instagram: Callable[[], dict[str, Any]] | None = check_instagram,
@@ -357,6 +395,7 @@ def collect(
             "next": [moment.isoformat(timespec="minutes") for moment in next_sweeps(now)],
         },
         "site_data": site_data(history),
+        "stories": stories_of(StoriesState.model_validate(read(config.STORIES_FILE.name, {})), now),
         "gemini": {
             "lite_only": config.LITE_ONLY,
             "resets_at": quota_reset(now).isoformat(timespec="minutes"),
@@ -536,6 +575,8 @@ def markdown(status: dict[str, Any]) -> str:
     lines += ["", "Próximos: " + " y ".join(moment_label(iso, now) for iso in sweeps["next"]), ""]
     if site := status.get("site_data"):
         lines += [site_data_line(site, now), ""]
+    if stories := status.get("stories"):
+        lines += [stories_line(stories, now), ""]
 
     lines += _models_lines(status, now)
 

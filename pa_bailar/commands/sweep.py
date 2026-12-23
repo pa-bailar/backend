@@ -110,7 +110,7 @@ def check_health(stats: RunStats, site: health.SiteData | None = None) -> tuple[
     swept = storage.read_accounts()
     run = health.record_of(stats, swept, url, site)
     today = config.now_bogota().date()
-    findings = health.check(run, history, stats, today, swept)
+    findings = health.check(run, history, stats, today, swept, storage.load_stories_state().nights)
     run.warnings = [finding.key for finding in findings if finding.level == "warning"]
     health.save_history([*history, run])
     review = health.events_to_review(storage.load_events(), today)

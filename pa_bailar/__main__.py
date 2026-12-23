@@ -2,6 +2,7 @@
 
 Commands:
   sweep           collect new events from the accounts in accounts.txt (what the daily workflow runs)
+  stories         publish the events the accounts announce only in their stories (after the evening sweep, some nights)
   discover        find dance academies among the accounts you follow (from your Instagram export)
   refresh-token   turn a Graph API Explorer token into a Page token that doesn't expire
   admin           tools for running it day to day: status, why, add-account, inbox (docs/ADMIN.md)
@@ -13,7 +14,13 @@ import importlib
 import sys
 
 # Command -> module in pa_bailar.commands. Imported only when run: each command needs different secrets.
-COMMANDS = {"sweep": "sweep", "discover": "discover", "refresh-token": "refresh_token", "admin": "admin"}
+COMMANDS = {
+    "sweep": "sweep",
+    "stories": "stories",
+    "discover": "discover",
+    "refresh-token": "refresh_token",
+    "admin": "admin",
+}
 
 
 def main() -> None:

@@ -43,7 +43,7 @@ def make_clip(url: str, name: str) -> str | None:
     try:
         with tempfile.TemporaryDirectory() as folder:
             source = Path(folder) / "source.mp4"
-            _download(url, source)
+            download(url, source)
             output = Path(folder) / "clip.mp4"
             command = [program, "-y", "-loglevel", "error", "-t", str(config.CLIP_SECONDS), "-i", str(source)]
             command += ["-an", "-vf", f"scale={config.CLIP_WIDTH}:-2,fps=24", "-c:v", "libx264", "-preset", "veryfast"]
@@ -57,7 +57,7 @@ def make_clip(url: str, name: str) -> str | None:
     return clip_path(name)
 
 
-def _download(url: str, path: Path) -> None:
+def download(url: str, path: Path) -> None:
     limit = config.CLIP_MAX_DOWNLOAD_MB * 1024 * 1024
     with requests.get(url, stream=True, timeout=config.HTTP_TIMEOUT_SECONDS) as response:
         response.raise_for_status()

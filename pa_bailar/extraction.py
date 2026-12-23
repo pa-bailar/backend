@@ -35,8 +35,18 @@ from .batching import BatchItem, BatchReading, batch_contents, split_answer
 from .external import ExternalReport, ExternalTier
 from .gemini import ExtractionError, ModelPool, OutOfTimeError, QuotaExhaustedError, UnreadableAnswerError
 from .instagram import Post
-from .models import BatchAnalysis, PostAnalysis, StoredEvent, StoryAnalysis, Triage
-from .prompts import EXTRACTION_PROMPT, STORY_PROMPT, TRIAGE_PROMPT
+from .models import (
+    BatchAnalysis,
+    EventDetails,
+    PostAnalysis,
+    SameEvent,
+    StoredEvent,
+    StoryAnalysis,
+    StoryGlance,
+    StoryGlances,
+    Triage,
+)
+from .prompts import EXTRACTION_PROMPT, SAME_EVENT_PROMPT, STORY_GLANCE_PROMPT, STORY_PROMPT, TRIAGE_PROMPT
 
 log = logging.getLogger(__name__)
 
@@ -64,6 +74,22 @@ def _known_list(known_events: list[StoredEvent]) -> str:
     return "\n".join(
         f"- {event.id} | {_known_days(event)} | {event.start_time or '?'} | {event.title}" for event in known_events
     )
+
+
+def _announcement(event: EventDetails) -> str:
+    """An event in a line, for comparing two (EventExtractor.same_event)."""
+    days = event.date if not event.end_date else f"{event.date} to {event.end_date}"
+    prices = ", ".join(f"{price.label}: {price.amount_cop}" for price in event.prices)
+    known = {
+        "type": event.event_type,
+        "date": days,
+        "time": event.start_time,
+        "venue": event.venue,
+        "address": event.address,
+        "artists": ", ".join(event.artists),
+        "prices": prices,
+    }
+    return "; ".join([f"«{event.title}»", *(f"{name}: {value}" for name, value in known.items() if value)])
 
 
 def _small_jpeg(image: bytes) -> bytes:
@@ -143,12 +169,14 @@ class EventExtractor:
         known_events: list[StoredEvent],
         allow_provisional: bool = True,
         rules: str = "",
+        last_resort: bool = True,
     ) -> tuple[PostAnalysis, str, bool]:
         """Every detail of the post's events: (analysis, model, provisional).
 
         `known_events` are this account's stored events, so Gemini can tell when a post (e.g. a video)
         announces one of them again. Provisional means a lighter model's answer (the older Flash, Flash-Lite or the
-        last resort), to be redone with Flash. `rules`: the account's own (prompts.account_rules).
+        last resort), to be redone with Flash. `rules`: the account's own (prompts.account_rules). `last_resort`: False
+        for a story, which no later run reads again, so a last-resort reading would stay.
         """
         known = _known_list(known_events)
         context = _format_context(account, post, published, rules)
@@ -157,7 +185,7 @@ class EventExtractor:
         for index, image in enumerate(images):
             contents += [f"Image {index}:", types.Part.from_bytes(data=image, mime_type="image/jpeg")]
         contents.append(prompt)
-        return self._extract(contents, PostAnalysis, allow_provisional)
+        return self._extract(contents, PostAnalysis, allow_provisional, last_resort)
 
     def extract_batch(self, account: str, items: list[BatchItem], known_events: list[StoredEvent]) -> BatchReading:
         """Several posts of one account in one request (batching.py, config.EXTRACTION_BATCH_POSTS): each post's
@@ -192,6 +220,34 @@ class EventExtractor:
             contents += [f"Screenshot {index}:", types.Part.from_bytes(data=image, mime_type="image/jpeg")]
         contents.append(prompt)
         return self._extract(contents, StoryAnalysis, allow_provisional=True, last_resort=False)
+
+    def glance_stories(
+        self, account: str, shown: list[tuple[datetime, bytes]], rules: str = ""
+    ) -> dict[int, StoryGlance]:
+        """Which of an account's stories (when posted, image) announce an event, by Flash-Lite in one request: by their
+        place in `shown`. One the answer leaves out counts as not announcing any (it's shown with the others again
+        while it lasts). `rules`: the account's own (prompts.account_rules)."""
+        contents: list[types.PartUnionDict] = []
+        for number, (posted, image) in enumerate(shown, 1):
+            when = posted.astimezone(config.BOGOTA_TZ).strftime("%Y-%m-%d %A %H:%M")
+            contents += [f"Story {number}, posted {when}:", types.Part.from_bytes(data=image, mime_type="image/jpeg")]
+        today = config.now_bogota().strftime("%Y-%m-%d %A")
+        contents.append(STORY_GLANCE_PROMPT.format(count=len(shown), account=account, today=today, account_rules=rules))
+        answer, _ = self.pool.generate(config.TRIAGE_MODELS, contents, StoryGlances, thinking=types.ThinkingLevel.LOW)
+        return {item.story - 1: item for item in answer.stories if 1 <= item.story <= len(shown)}
+
+    def same_event(
+        self, first: tuple[str, EventDetails, bytes | None], second: tuple[str, EventDetails, bytes | None]
+    ) -> SameEvent:
+        """Whether two announcements of the same day (each its account, its event as read, its flyer) are one event."""
+        contents: list[types.PartUnionDict] = []
+        for letter, (account, event, flyer) in zip("AB", (first, second), strict=True):
+            contents.append(f"Announcement {letter}, by @{account}: {_announcement(event)}")
+            if flyer:
+                contents.append(types.Part.from_bytes(data=flyer, mime_type="image/jpeg"))
+        contents.append(SAME_EVENT_PROMPT)
+        answer, _ = self.pool.generate(config.SAME_EVENT_MODELS, contents, SameEvent)
+        return answer
 
     def _extract[T: BaseModel](
         self, contents: list[types.PartUnionDict], schema: type[T], allow_provisional: bool, last_resort: bool = True

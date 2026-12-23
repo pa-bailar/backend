@@ -45,7 +45,7 @@ address follows the tab you pick. On a keyboard, ← and → (or Home, End) move
   - **Revisar:** whether its event is on the site and, if not, why. An answer in about a minute.
   - **Agregar:** reads the post and publishes its event. A few minutes: it waits for a running sweep (and
     any earlier request) to finish, then publishes through the usual data PR. If the sweeps are still busy
-    after 85 minutes, it answers so and doesn't start: ask again later. If the account isn't swept yet, it's added too.
+    after 110 minutes, it answers so and doesn't start: ask again later. If the account isn't swept yet, it's added too.
     Posts the API can't give (a personal account's, a collaboration, Instagram's limit reached) are read from
     the post's public page instead (see below).
   - **Volver a leer:** like Agregar, but it reads the post again even if it was read before and hasn't
@@ -71,6 +71,9 @@ since shows after the next sweep). In the warning color when earlier sweeps' dat
 PR didn't merge: the same rule as the health warning, backend ARCHITECTURE section 11.1): "⚠️ Datos publicados: sábado
 10/10, 9:15 p. m.; faltan los de 3 barridos con cambios, desde el de domingo 11/10, 6:58 a. m.: revisa los PR «data»
 abiertos del sitio", linked to them (added on 17 Oct 2026, after five data PRs stayed open for a week unnoticed).
+Under it, the last night's stories read by themselves ("Historias (ayer 9:20 p. m.): 135 cuentas leídas, 3 nuevos, 2
+unidos. Este mes quedan 857 lecturas en RapidAPI y US$3,2 en Apify."; in the warning color when most accounts weren't
+read: ARCHITECTURE.md section 6.4).
 Then the history (below), Gemini usage per model and when it resets,
 the last resort's use (Groq, OpenRouter: a card only on a day Gemini ran out), Instagram (whether the token works,
 the last sweep's highest reading of its quota, whether it stopped itself before the next read passed 98% or Meta
@@ -81,7 +84,7 @@ turn, or read in the evening sweep because they announce their nights the same d
 **Historial** (under Barridos, collapsed until tapped): what the latest 10 runs did to which event, so a count
 like "3 nuevos" says which. One row per run, newest first: what ran ("Barrido de la madrugada" at 3:00, "de la mañana", "de la noche", "Barrido
 extra" for one started by hand or at another time, or the request: "Agregar publicación", "Volver a leer",
-"Agregar historia", "Ocultar evento", "Ocultar historia"), when, and a summary ("1 cancelado · 2 nuevos · 1
+"Agregar historia", "Ocultar evento", "Ocultar historia"; or "Historias de la noche", the stories read by themselves), when, and a summary ("1 cancelado · 2 nuevos · 1
 corregido"). Tapping a row (the newest is open) lists its events: a colored label for what happened (Nuevo,
 Provisional, Unido, Corregido, Actualizado, Releído, Quitado, Cancelado, Revisar, Oculto, Sigue oculto,
 Restaurado, Duplicado, Archivado), the title (linked to its page while it's on the site), @cuenta, the event's day
@@ -112,6 +115,11 @@ Android can take up to a day), reinstall it (Chrome → the page → ⋮ → "In
 before the page is ready: it says so; share again.
 
 ### Adding an event from a story
+
+Since 22 December 2026 the accounts' stories are also read by themselves, Wednesday to Saturday after the evening sweep
+(ARCHITECTURE.md section 6.4), and their events show in Historial as "Historias de la noche". By hand is for the rest: an
+account that isn't swept, a story of another day, or one left out for not being clear. Sharing one already published
+joins its event. "Ocultar historia" takes either kind off the site.
 
 1. Open the story and take a **screenshot** (power + volume down). If the story shows another post's card
    (a reshared post), tap the card and share **that post** instead: its link gives a better image and the
@@ -438,7 +446,7 @@ flowchart LR
   `ci` passes (`.github/actions/save-accounts`): it reaches the sweeps a few minutes after the answer. Adding a post starts the sweep workflow with
   `post_url`, `account` and `issue`, and `again` (true for Volver a leer); adding a story with `story` (the
   screenshots' ids), `account`, `notes` and `issue`; hiding a story or an event with `hide` (its id) and
-  `issue`. Requests take turns, first come first served, for up to 85 minutes, and the workflow has no
+  `issue`. Requests take turns, first come first served, for up to 110 minutes, and the workflow has no
   concurrency group (ARCHITECTURE.md section 5.2, "Admin requests take turns").
 - **`.github/workflows/daily-sweep.yml`**, with `post_url`: `sweep --post` (`--again` with `again`) instead of
   the sweep, then the same data PR and state save; it saves an added account the same way and answers on the issue. With

@@ -18,6 +18,7 @@ from ..instagram import InstagramClient, Post
 from ..instagram_usage import ReadCosts
 from ..merging import (
     already_stored,
+    announced_only_in_stories,
     detach_post,
     find_existing,
     matches_hidden,
@@ -49,6 +50,7 @@ from ..text import PRICE_WORDS, fold
 from . import common
 from .common import (
     ENDED,
+    MAYBE_REPEATED,
     Extractor,
     Flyer,
     PostSource,
@@ -56,16 +58,20 @@ from .common import (
     caption_hash,
     has_ended,
     media_for,
+    story_doubts,
     unpublishable,
 )
+from .twins import Twins, find_twins
 
 log = logging.getLogger(__name__)
 
 
 def only_lighter_reads(event: StoredEvent, processed: Mapping[str, ProcessedPost]) -> bool:
-    """Whether every post or story the event stands on was read by a lighter model (provisional): only then does a
-    Flash reading of one of them correct the event (merging's `correcting`)."""
-    records = [processed.get(media.post_id) for media in event.media]
+    """Whether every post the event stands on was read by a lighter model (provisional): only then does a Flash reading
+    of one of them correct the event (merging's `correcting`). Its stories count only when it has nothing else: a
+    story's record is never provisional (nothing reads it again), and a post says more."""
+    posts = [media for media in event.media if media.media_type != "STORY"]
+    records = [processed.get(media.post_id) for media in posts or event.media]
     return all(record is not None and record.provisional for record in records)
 
 
@@ -417,6 +423,8 @@ class SweepBase:
         reasons: set[str] = set()
         for event in cleaned if analysis.is_event_post else []:
             why = self._discard_reasons(account, post["id"], event)
+            if post["media_type"] == "STORY" and not self._by_hand(post["id"]):
+                why += story_doubts(event, self._is_bar(account))
             reasons.update(why)
             if not why:
                 publishable.append(event)
@@ -438,6 +446,12 @@ class SweepBase:
         new, the post isn't)."""
         light = provisional or config.LITE_ONLY  # read by a lighter model (Flash-Lite, the last resort)
         publishable, reasons = self._publishable(account, post, analysis, light)
+        # Which of them a story (or a post, for a story's event) already put on the site, beyond the rules (twins.py).
+        announced = {event.id for event in self.events if any(media.post_id == post["id"] for media in event.media)}
+        twins = find_twins(self.events, account, post, publishable, images, announced, self.extractor)
+        if post["media_type"] == "STORY" and not self._by_hand(post["id"]) and twins.unsure:
+            publishable, twins = self._without_repeats(publishable, twins)
+            reasons.add(MAYBE_REPEATED)
         try:
             flyers = common.save_flyers(post["id"], publishable, images)  # through the module: tests replace it
         except OSError as error:
@@ -452,7 +466,6 @@ class SweepBase:
         # If this post was analyzed before, forget what it contributed and add it again below. Events that
         # only this post announced give their ids back, so a re-extraction keeps the events' URLs.
         reusable = [event for event in self.events if {media.post_id for media in event.media} == {post["id"]}]
-        announced = {event.id for event in self.events if any(media.post_id == post["id"] for media in event.media)}
         # As they were, for the run's changes (_note_changes).
         before = {event.id: event for event in self.events if event.id in announced}
         stored_ids, hidden_ids = {event.id for event in self.events}, set(self.hidden)
@@ -462,6 +475,7 @@ class SweepBase:
         events_before = [event.model_copy(deep=True) for event in self.events]
         try:
             self.events = detach_post(self.events, post["id"])
+            self._give_way(set(twins.unsure.values()), post)
             cancelled = not publishable and bool(announced) and _says_cancelled(post, analysis)
 
             if not publishable:
@@ -469,7 +483,7 @@ class SweepBase:
             readings = list(zip(publishable, flyers, strict=True))
             rebuilt = list(reusable)  # as they were: _add_readings takes from `reusable` as it gives their ids back
             added = self._add_readings(
-                account, post, readings, reusable, count=count_as_new, light=light, announced=announced
+                account, post, readings, reusable, count=count_as_new, light=light, announced=announced, same=twins.same
             )
             self._keep_review_flags(rebuilt)
             results = [result for result in added if result]
@@ -615,10 +629,12 @@ class SweepBase:
         count: bool,
         light: bool,
         announced: set[str],
+        same: Mapping[int, str],
     ) -> list[tuple[str, bool] | None]:
         """Each of the post's readings (an event and its flyer) merged or stored (_add_event), the results in the post's
-        order. The readings closest to an event this post announced before go first, so each takes that event's id
-        (_event_id): a new event listed before it took its URL (the bug-squash pass of 8 Oct 2026)."""
+        order. `same`: the stored event a reading is, by its place, when the flyers said so (twins.py). The readings
+        closest to an event this post announced before go first, so each takes that event's id (_event_id): a new event
+        listed before it took its URL (the bug-squash pass of 8 Oct 2026)."""
         closest_first = sorted(range(len(readings)), key=lambda i: _best_fit(readings[i][0], reusable), reverse=True)
         added: list[tuple[str, bool] | None] = [None] * len(readings)
         for i in closest_first:
@@ -632,6 +648,7 @@ class SweepBase:
                 count=count,
                 light=light,
                 announced=announced,
+                twin=same.get(i),
             )
         return added
 
@@ -645,13 +662,17 @@ class SweepBase:
         count: bool = True,
         light: bool = False,
         announced: frozenset[str] | set[str] = frozenset(),
+        twin: str | None = None,
     ) -> tuple[str, bool] | None:
         """Merge into the same event from another post, or store it as a new event: (its id, merged?). None when
         it's an event hidden by hand (hide_event): left off the site, unless the post is added by hand.
 
         `count=False` for re-extractions (upgrades), which replace events instead of adding new ones. A reading by
         Flash (not `light`) merged into an event settles a lighter model's several-events doubt (MULTI_DOUBT), and
-        corrects an event this post announced before (`announced`) that only lighter models read (merge_into).
+        corrects an event this post announced before (`announced`) that only lighter models read (merge_into), or one
+        only stories announced so far. A story added to an event a post announces only fills in
+        what it's missing, unless it was added by hand. `twin`: the stored event this one is, when the rules don't see
+        it (twins.py).
         """
         hidden = self._hidden_match(account, candidate, post["id"])
         if hidden and not self.by_hand:
@@ -666,9 +687,15 @@ class SweepBase:
             doubt = f"posible cambio de fecha: Gemini lo une a {refused.id}"
             candidate = candidate.model_copy(update={"doubts": [*candidate.doubts, doubt]})
         existing = find_existing(self.events, account, candidate, post["id"], announced)
+        if not existing and twin:
+            others = (e for e in self.events if all(m.post_id != post["id"] for m in e.media))
+            existing = next((event for event in others if event.id == twin), None)
         if existing:
-            correcting = not light and existing.id in announced and self._only_lighter_reads(existing)
-            merged = merge_into(existing, candidate, media, correcting=correcting)
+            story, only_stories = post["media_type"] == "STORY", announced_only_in_stories(existing)
+            read_again = existing.id in announced and self._only_lighter_reads(existing)
+            correcting = not light and (read_again or (only_stories and not story))
+            only_missing = story and not only_stories and not self._by_hand(post["id"])
+            merged = merge_into(existing, candidate, media, correcting=correcting, only_missing=only_missing)
             if not light and MULTI_DOUBT in merged.doubts:
                 merged = merged.model_copy(update={"doubts": [d for d in merged.doubts if d != MULTI_DOUBT]})
             self.events[self.events.index(existing)] = merged
@@ -685,6 +712,34 @@ class SweepBase:
             self.stats.count(account, "events_new")
         log.info("     event: %s %s | %s [%s]", _days(event), event.start_time or "", event.title, event.event_type)
         return event.id, False
+
+    @staticmethod
+    def _without_repeats(found: list[ExtractedEvent], twins: Twins) -> tuple[list[ExtractedEvent], Twins]:
+        """A story's events without those that may be on the site already (twins.unsure): they aren't published."""
+        for index in twins.unsure:
+            log.info("     may be %s, not published: %s", twins.unsure[index], found[index].title)
+        kept = [index for index in range(len(found)) if index not in twins.unsure]
+        same = {place: twins.same[index] for place, index in enumerate(kept) if index in twins.same}
+        return [found[index] for index in kept], Twins(same=same)
+
+    def _give_way(self, event_ids: set[str], post: Post) -> None:
+        """An event only stories announced leaves the site when a post's event may be the same and nothing settles it
+        (twins.py): the post says more, and showing both would show it twice. Not one from a story the owner added."""
+        for event in [event for event in self.events if event.id in event_ids]:
+            if not announced_only_in_stories(event) or any(self._by_hand(item.post_id) for item in event.media):
+                continue
+            self.events.remove(event)
+            for item in event.media:
+                record = self.processed.get(item.post_id)
+                if record is None:
+                    continue
+                record.event_ids = [other for other in record.event_ids if other != event.id]
+                if not record.event_ids:
+                    record.outcome, record.detail = "discarded", MAYBE_REPEATED
+            self.stats.note(
+                "dropped", event, "venía de una historia y puede ser el mismo de una publicación: queda esa"
+            )
+            log.info("     from a story, may be the same: gives way to %s", post["permalink"])
 
     def _only_lighter_reads(self, event: StoredEvent) -> bool:
         """only_lighter_reads, over the posts on record."""
