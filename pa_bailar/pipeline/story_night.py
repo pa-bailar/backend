@@ -58,7 +58,11 @@ class _Night:
     # request spent for nothing) and wait for the next night.
     stopped: bool = False
     failed: list[AccountStories] = field(default_factory=list)  # to try again at the end
+    started: float = field(default_factory=time.monotonic)
     counted: set[tuple[str, str]] = field(default_factory=set)  # (what, story) in the record: another try counts once
+
+    def minutes(self) -> float:
+        return (time.monotonic() - self.started) / 60
 
     def count(self, what: Literal["announcing", "known", "left_out"], story: str) -> None:
         if (what, story) not in self.counted:
@@ -154,28 +158,43 @@ class StoryNight(SweepBase):
         if not reader or not asked:
             return
         log.info("   %s: %d accounts (%d wanted)", reader.name, len(asked), len(wanted))
-        for account, result in reader.read(asked).items():
-            if isinstance(result, ReaderError):
-                self._problem(night, reader, result)
-                if account in waiting:
-                    night.unread.add(account)
-                continue
-            if account in night.empty:
-                night.empty.remove(account)
-            self._count_read(night, reader)
-            yield result
+        for start in range(0, len(asked), config.APIFY_ACCOUNTS_PER_RUN):
+            batch = asked[start : start + config.APIFY_ACCOUNTS_PER_RUN]
+            # A run of it may take its whole timeout: none starts that couldn't end, and be read, in the night's time.
+            if night.stopped or night.minutes() >= config.STORIES_MAX_MINUTES - config.APIFY_TIMEOUT_SECONDS / 60 - 1:
+                night.unread.update(account for account in asked[start:] if account in waiting)
+                return
+            for account, result in reader.read(batch).items():
+                if isinstance(result, ReaderError):
+                    self._problem(night, reader, result)
+                    if account in waiting:
+                        night.unread.add(account)
+                    continue
+                if account in night.empty:
+                    night.empty.remove(account)
+                self._count_read(night, reader)
+                yield result
 
     def _at_once(
         self, night: _Night, reader: Reader, accounts: list[str]
     ) -> Iterator[tuple[str, AccountStories | ReaderError | None]]:
         """A reader's answers as they come, config.RAPIDAPI_AT_ONCE at a time. Once it says it has nothing left, the
-        accounts not asked yet aren't; nor once Gemini stopped (None)."""
+        accounts not asked yet aren't; nor when it's down (config.STORY_READER_FAILURES) or slow
+        (config.STORY_FIRST_READER_MINUTES), nor once Gemini stopped (None)."""
         spent: ReaderSpentError | None = None
+        failures = 0  # in a row
 
         def ask(account: str) -> tuple[str, AccountStories | ReaderError | None]:
+            nonlocal failures
             if night.stopped:
                 return account, None
-            return account, spent or reader.read([account])[account]
+            if spent:
+                return account, spent
+            if failures >= config.STORY_READER_FAILURES or night.minutes() >= config.STORY_FIRST_READER_MINUTES:
+                return account, ReaderError("not asked any more tonight: failing or too slow")
+            result = reader.read([account])[account]
+            failures = failures + 1 if isinstance(result, ReaderError) else 0
+            return account, result
 
         with ThreadPoolExecutor(config.RAPIDAPI_AT_ONCE) as pool:
             asked: list[Future[tuple[str, AccountStories | ReaderError | None]]] = [

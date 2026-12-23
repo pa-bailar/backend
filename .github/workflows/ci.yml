@@ -42,6 +42,17 @@ jobs:
         run: mypy
       - name: Unit tests
         run: pytest -q
+      # A Saturday at 23:30 Bogotá a week, a month and months ahead (tests/shifted_clock.py): a test bound to today's date
+      # fails here, on the PR that adds it, instead of blocking every PR once the calendar reaches it.
+      - name: Unit tests with the clock ahead
+        run: |
+          for days in 7 30 120; do
+            at="$(python -c "from datetime import date, timedelta as days
+          day = date.today() + days($days)
+          print(day + days((5 - day.weekday()) % 7))")T23:30:00-05:00"
+            echo "The clock at $at"
+            CLOCK_AT="$at" pytest -q
+          done
       - uses: actions/setup-node@v7
         with:
           node-version: 24

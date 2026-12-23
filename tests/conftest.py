@@ -1,8 +1,12 @@
 """Shared test setup: every test writes to a temporary folder, never to the real data/ or state/."""
 
-import pytest
+from tests import shifted_clock
 
-from pa_bailar import config
+shifted_clock.shift()  # before anything below imports datetime (CLOCK_AT: the suite at another date)
+
+import pytest  # noqa: E402
+
+from pa_bailar import config  # noqa: E402
 
 
 @pytest.fixture(autouse=True)

@@ -170,6 +170,44 @@ def test_a_story_of_last_nights_event_shared_after_midnight_isnt_published(monke
     assert added.past == ["Social"] and storage.load_events() == []
 
 
+def test_a_december_night_shared_in_january_is_past_not_next_decembers():
+    """ "31 DIC" captured on 1 January was published as 31 December of the new year (the audit of 23 Dec 2026)."""
+    new_year = date(2027, 1, 1)
+    assert resolve(new_year, day=31, month=12).start == date(2026, 12, 31)
+    assert resolve(date(2027, 1, 2), day=30, month=12, weekday="miércoles").start == date(2026, 12, 30)
+    assert resolve(new_year, day=2, month=1).start == date(2027, 1, 2)
+    assert resolve(new_year, day=15, month=12).start == date(2027, 12, 15)  # more than a week back: the next one
+
+
+@pytest.mark.parametrize(
+    ("taken", "age", "says", "expected"),
+    [
+        ("20261226-003000", "5 h", {"relative_day": "hoy"}, "2026-12-25"),  # posted on the 25th at 19:30
+        ("20261226-150000", "18 h", {"relative_day": "mañana"}, "2026-12-26"),  # posted on the 25th at 21:00
+        ("20261227-100000", "14 h", {"weekday": "sábado"}, "2026-12-26"),  # posted that Saturday
+        ("20261225-200000", "2 h", {"relative_day": "hoy"}, "2026-12-25"),
+        (
+            "20261225-200000",
+            None,
+            {"relative_day": "mañana"},
+            "2026-12-26",
+        ),  # its age wasn't read: the screenshot's day
+    ],
+)
+def test_hoy_counts_from_when_the_story_was_posted(monkeypatch, taken, age, says, expected):
+    """Counted from the screenshot, a story of last night's "hoy" was published as tonight's."""
+    now = datetime.strptime(taken, "%Y%m%d-%H%M%S").replace(tzinfo=BOGOTA)
+    monkeypatch.setattr(config, "now_bogota", lambda: now)
+    event = story_event(title="Social", start_time="21:00", **({"day": None, "month": None} | says))
+    added = sweep(FakeStoryExtractor(analysis(events=[event], story_age=age))).add_story(
+        [Screenshot(screenshot(1), f"Screenshot_{taken}.jpg")]
+    )
+    if expected < now.date().isoformat():
+        assert added.past == ["Social"] and storage.load_events() == []
+    else:
+        assert [stored.date for stored in storage.load_events()] == [expected]
+
+
 def test_a_printed_year_is_kept_even_when_past():
     assert resolve(day=1, month=10, year=2026).start == date(2026, 10, 1)
 

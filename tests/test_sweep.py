@@ -15,6 +15,7 @@ from pa_bailar.ids import new_event_id
 from pa_bailar.instagram import APP_HEADER, CallReading, InstagramError
 from pa_bailar.models import AccountState, PostAnalysis, ProcessedPost, StoredEvent, Triage, had_events
 from pa_bailar.pipeline import Sweep, overdue_by_account, unproductive_accounts
+from pa_bailar.pipeline.common import caption_hash
 from pa_bailar.pipeline.sweep import hours_overdue, is_evening_sweep, lead_days, short_notice_accounts
 from pa_bailar.text import parse_hhmm
 from tests.factories import EVENT_DATE, event_id, extracted, make_image, media, stored
@@ -1706,3 +1707,91 @@ def test_meta_s_own_limit_is_recorded_as_meta_not_our_ceiling():
     limited = InstagramError("(#4) Application request limit reached", code=4)
     stats = run(FakeInstagram({"academia": limited, "otra": []}, usage=[100]), FakeExtractor({}))
     assert stats.instagram_stop == "meta"
+
+
+# ---------- the audit of 23 Dec 2026 ----------
+
+
+@pytest.mark.parametrize(
+    ("error", "due_again"),
+    [
+        (InstagramError("request failed: Read timed out", unanswered=True), True),
+        (InstagramError("Service temporarily unavailable", code=2), True),
+        (InstagramError("Invalid user id", code=110), False),  # personal or gone: its turn is over
+        (InstagramError("Unsupported request"), False),
+    ],
+)
+def test_an_account_meta_didnt_answer_for_keeps_its_turn(error, due_again):
+    """One timeout took an account's turn, a day or two; an evening's outage, every account's."""
+    sweep_ = Sweep(
+        lookback_days=7, instagram=FakeInstagram({"academia": error, "otra": []}), extractor=FakeExtractor({})
+    )
+    sweep_.run()
+    assert ("academia" in sweep_._due_accounts()) is due_again and "otra" not in sweep_._due_accounts()
+
+
+def test_meta_not_answering_isnt_a_bad_token(monkeypatch):
+    waited = []
+    monkeypatch.setattr("pa_bailar.pipeline.sweep.time.sleep", waited.append)
+
+    class Down(FakeInstagram):
+        answers = [InstagramError("request failed: timed out", unanswered=True)] * 3
+
+        def check_token(self):
+            if self.answers:
+                raise self.answers.pop()
+            return "us"
+
+    down = Down({"academia": [], "otra": []})
+    with pytest.raises(SystemExit, match="isn't answering"):
+        Sweep(lookback_days=7, instagram=down, extractor=FakeExtractor({})).run()
+    assert waited == list(config.TOKEN_CHECK_RETRY_SECONDS)
+    down.answers = [InstagramError("request failed: timed out", unanswered=True)]
+    Sweep(lookback_days=7, instagram=down, extractor=FakeExtractor({})).run()  # once, then it answers
+    down.answers = [InstagramError("Error validating access token", code=190)]
+    with pytest.raises(SystemExit, match="token invalid"):
+        Sweep(lookback_days=7, instagram=down, extractor=FakeExtractor({})).run()
+
+
+@pytest.mark.parametrize("batch", [1, 4])
+def test_an_edited_collaboration_stays_with_its_account(monkeypatch, batch):
+    """It's in both accounts' feeds: read again on the bar's turn, an academy's social became the bar's rumba."""
+    monkeypatch.setattr(config, "EXTRACTION_BATCH_POSTS", batch)
+    config.ACCOUNTS_FILE.write_text("academia\nelbar bar\n", encoding="utf-8")
+    first = post("c1")
+    gala = event_post("c1", title="Noche de gala", event_type="social")
+    run(FakeInstagram({"academia": [first], "elbar": []}), FakeExtractor({"c1": gala}))
+    edited = {**first, "caption": "Otra vez, con el precio"}
+    run(FakeInstagram({"academia": [], "elbar": [edited]}), FakeExtractor({"c1": gala}))
+    [event] = storage.load_events()
+    assert (event.account, event.event_type, event.bar) == ("academia", "social", False)
+    record = storage.load_processed_posts()["c1"]
+    assert record.account == "academia" and record.caption_hash == caption_hash(edited)  # not read again next time
+
+
+def test_an_event_a_post_lists_twice_is_stored_once():
+    """@galeriacafelibro's "Los Melódicos", a carousel's two slides, was on the site twice from 18 Dec 2026."""
+    twice = event_post("p1", title="Los Melódicos")
+    [event] = twice.events
+    twice.events = [event, event.model_copy(update={"activities": ["concierto"], "image_index": 0})]
+    twice.events.append(event.model_copy(update={"start_time": "23:45"}))  # a second show stays
+    run(FakeInstagram({"academia": [post("p1")], "otra": []}), FakeExtractor({"p1": twice}))
+    assert sorted(item.start_time or "" for item in storage.load_events()) == sorted([event.start_time or "", "23:45"])
+
+
+def test_three_copies_of_an_event_leave_every_post_pointing_at_the_one_kept():
+    same = {"title": "Social Acere", "start_time": "21:00"}
+    storage.save_events(
+        [
+            stored("a", posts=[media("p1")], **same),
+            stored("b", posts=[media("p2")], **same),
+            stored("c", posts=[media("p3")], **same, venue="Casa", address="Cra 1", contact="@z"),
+        ]
+    )
+    records = {}
+    for post_id, points_at in (("p1", "a"), ("p2", "b"), ("p3", "c")):
+        records[post_id] = processed_record(0).model_copy(update={"outcome": "event", "event_ids": [points_at]})
+    storage.save_processed_posts(records)
+    sweep_ = Sweep(lookback_days=7, instagram=FakeInstagram({}), extractor=FakeExtractor({}))
+    [kept] = sweep_.events
+    assert {tuple(record.event_ids) for record in sweep_.processed.values()} == {(kept.id,)}

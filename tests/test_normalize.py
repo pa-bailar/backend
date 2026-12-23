@@ -131,6 +131,8 @@ def test_negative_prices_are_removed():
     [
         ("@bureodancestudio", "@bureodancestudio"),
         ("appdanza.com", "appdanza.com"),
+        ("300.123.4567", "3001234567"),  # dots: a phone, not a website
+        ("salsa.club", "salsa.club"),
         ("distrito-social-academy.com/eventos", "distrito-social-academy.com/eventos"),
         ("3164952960", "3164952960"),
         ("350-537-2687", "350-537-2687"),

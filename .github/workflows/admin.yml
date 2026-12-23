@@ -130,8 +130,8 @@ jobs:
       # do the same): a newer one cancels it, and its request would never be answered. So requests take turns
       # instead, first come first served: this waits until no sweep is running or waiting AND no earlier admin
       # run is still going (it may be about to start one), then starts the sweep and waits until GitHub lists it,
-      # so the next request sees it. Still busy after 85 minutes (about the longest a sweep can run: its job stops
-      # at 90; 50 minutes could give up on a slow one, the bug hunt of 7 Oct 2026): it answers so and starts nothing.
+      # so the next request sees it. Still busy after 110 minutes (about the longest a sweep can run: its job stops
+      # at 115; 50 minutes could give up on a slow one, the bug hunt of 7 Oct 2026): it answers so and starts nothing.
       - name: Start adding the post or story, or hiding the story or event (sweep workflow)
         id: dispatch
         if: >-

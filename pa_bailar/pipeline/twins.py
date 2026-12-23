@@ -155,7 +155,10 @@ def _compare(
     """ "yes", "no", "unsure", or "unanswered" when no model could say. `by_flyer`: the same picture settles it
     (one event each side that day: a weekend's agenda shows several)."""
     stored = stored_flyer(suspect)
-    picture = as_jpeg(flyer) if flyer else None
+    try:
+        picture = as_jpeg(flyer) if flyer else None
+    except OSError:  # one PIL can't open: compared without it (it ended the account's whole turn)
+        picture = None
     if by_flyer and stored and picture and looks_the_same(stored, picture):
         log.info("     the same flyer and day as %s: the same event", suspect.id)
         return "yes"

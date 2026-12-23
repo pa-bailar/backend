@@ -47,15 +47,17 @@ class Profile(TypedDict, total=False):
 
 # Graph API error codes (https://developers.facebook.com/docs/graph-api/guides/error-handling).
 _NOT_VISIBLE_CODES = {100, 110}  # Business Discovery can't see the account: personal, private or missing
+_TRANSIENT_CODES = {1, 2}  # "an unknown error", "service temporarily unavailable": Meta's side
 _RATE_LIMIT_CODES = {4, 17, 32, 613, *range(80001, 80010)}  # app, user, page or business use case limits
 
 
 class InstagramError(RuntimeError):
     """The Graph API returned an error (bad token, unknown or personal account, rate limit...)."""
 
-    def __init__(self, message: str, code: int | None = None):
+    def __init__(self, message: str, code: int | None = None, unanswered: bool = False):
         super().__init__(message)
         self.code = code
+        self.unanswered = unanswered  # no answer from Meta at all: a timeout, the network, an HTML error page
 
 
 # What Meta's usage headers measure, each as a share (0-100) of what the app may use: calls, CPU time, total time.
@@ -145,7 +147,7 @@ class InstagramClient:
         except (requests.RequestException, ValueError) as error:
             # Network failure or a non-JSON answer (e.g. an HTML 5xx page): one account fails, not the run.
             # The token is in the URL, and connection errors quote the URL: never let it reach logs or answers.
-            raise InstagramError(f"request failed: {redact(str(error))}") from error
+            raise InstagramError(f"request failed: {redact(str(error))}", unanswered=True) from error
         app_header = response.headers.get("x-app-usage")
         business_header = response.headers.get("x-business-use-case-usage")
         self.last_call = CallReading(time.monotonic() - started, usage_by_header(app_header, business_header))
@@ -212,6 +214,11 @@ def redact(text: str) -> str:
 def is_rate_limited(error: InstagramError) -> bool:
     """True when Meta is throttling the app or user: stop and try again later (nothing is wrong with the account)."""
     return error.code in _RATE_LIMIT_CODES
+
+
+def is_transient(error: InstagramError) -> bool:
+    """True when Meta failed, not the account nor the token: a timeout, the network, a server error."""
+    return error.unanswered or error.code in _TRANSIENT_CODES
 
 
 def is_not_visible(error: InstagramError) -> bool:

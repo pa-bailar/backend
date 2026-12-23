@@ -10,6 +10,7 @@ from pa_bailar.models import PostAnalysis, StoredEvent
 from pa_bailar.normalize import GUESSED_STYLES_DOUBT, MULTI_DOUBT, normalize_style, styles_in_text
 from tests.factories import extracted, make_image, media, stored
 from tests.test_sweep import FakeExtractor, FakeInstagram, post, read, run
+from tests.test_upgrades import day
 
 
 @pytest.fixture(autouse=True)
@@ -46,9 +47,7 @@ def test_otherwise_the_accounts_usual_style_and_never_over_the_models_own():
         f"p{i}": PostAnalysis(
             is_event_post=True,
             reason="",
-            events=[
-                extracted(title=f"Social {i}", date=f"2027-01-0{i + 1}", styles=["bachata sensual"] if i < 3 else [])
-            ],
+            events=[extracted(title=f"Social {i}", date=day(10 + i), styles=["bachata sensual"] if i < 3 else [])],
         )
         for i in range(4)
     }
@@ -135,7 +134,7 @@ def test_guessed_styles_dont_make_an_accounts_usual_style():
     posts = [captioned(f"p{i}", "Social de bachata", days_ago=5 - i) for i in range(4)]
     analyses = {
         f"p{i}": PostAnalysis(
-            is_event_post=True, reason="", events=[extracted(title=f"Social {i}", date=f"2027-01-0{i + 1}", styles=[])]
+            is_event_post=True, reason="", events=[extracted(title=f"Social {i}", date=day(10 + i), styles=[])]
         )
         for i in range(4)
     }

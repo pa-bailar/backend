@@ -281,6 +281,19 @@ def looks_like_shared_event(stored: StoredEvent, account: str, candidate: EventD
     )
 
 
+def listed_twice(event: EventDetails, other: EventDetails) -> bool:
+    """Whether a reading of one post gives the same event twice: the same title, days, times and venue (a flyer's two
+    slides). Events of one post are never merged afterwards (find_existing), so both would stay: "Los Melódicos" of 19
+    Dec 2026 was on the site twice for two days."""
+    return (
+        fold(event.title) == fold(other.title)
+        and (event.date, event.end_date, event.sessions) == (other.date, other.end_date, other.sessions)
+        and (event.start_time, event.end_time) == (other.start_time, other.end_time)
+        and fold(event.venue or "") == fold(other.venue or "")
+        and fold(event.address or "") == fold(other.address or "")
+    )
+
+
 def find_existing(
     events: list[StoredEvent],
     account: str,

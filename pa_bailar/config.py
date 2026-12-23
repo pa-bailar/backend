@@ -189,6 +189,7 @@ CLIP_WIDTH = 480
 CLIP_MAX_DOWNLOAD_MB = 80  # longer videos are skipped
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 HTTP_TIMEOUT_SECONDS = 30
+TOKEN_CHECK_RETRY_SECONDS = (15, 45)  # before asking again when Meta doesn't answer the sweep's first call
 
 # ---------- Accounts' stories (story_readers.py, story_turns.py, pipeline/story_night.py) ----------
 # Many nights, bars' above all, are announced only in stories, which Meta's API doesn't give (the owner, 22 Dec 2026:
@@ -225,6 +226,10 @@ STORY_IMAGE_SIZE = (1080, 1920)
 SAME_FLYER_BITS = 4
 SAME_EVENT_SUSPECTS = 3  # stored events a new one is compared with, at most: one Gemini request each
 STORIES_MAX_MINUTES = 20  # no Gemini request starts after this; the workflow's step stops at 25
+# The readers' part of that. Each request may hang for its whole timeout: with 135 accounts due and one that never
+# answered, the step was over (25 minutes) before the backup was asked for one (the audit of 23 Dec 2026).
+STORY_READER_FAILURES = 8  # in a row, four at once: that reader is down tonight, the backup gets the rest
+STORY_FIRST_READER_MINUTES = 10  # the first reader isn't asked after this (135 accounts take 4 to 7)
 STORY_RETRY_MARGIN_SECONDS = 60  # left of that, at least, for another try to be worth waiting for a busy model
 # A Flash-Lite busy on every attempt is skipped this long that night, not gemini.BUSY_PAUSE_SECONDS: with 15 minutes, a
 # replay under Google's overload (23 Dec 2026) lost 12 of 62 accounts, the time being up before the pause. Its 500
@@ -473,7 +478,7 @@ BACKFILL_POSTS = 30
 BACKFILL_DAYS = 30
 
 # A run stops starting new Gemini work after this long and leaves the rest for the next run, inside the
-# sweep step's 35-minute timeout (the job's is 90): the steps after it still save the state and the data. No request
+# sweep step's 35-minute timeout (the job's is 115): the steps after it still save the state and the data. No request
 # starts after it (EventExtractor's deadline), so a run ends at most one Gemini request and one pause later (120 s +
 # 60 s), and the last resort never starts a request (or a wait) that wouldn't end before it.
 MAX_RUN_MINUTES = 30

@@ -28,7 +28,7 @@ def new_event_id(title: str, date: str, taken: set[str]) -> str:
     """'<title>-<day>-<month>', e.g. 'social-de-halloween-24-oct' for 2026-10-24.
 
     A number is added when the id is already used ('…-24-oct-2'), e.g. two academies with an event of
-    the same name on the same day, or the same name a year later.
+    the same name on the same day. A year later the first one is archived, and its id is free again.
     """
     _, month, day = (int(part) for part in date.split("-"))
     base = "-".join(part for part in (_shorten(slugify(title)), str(day), MONTHS[month - 1]) if part)

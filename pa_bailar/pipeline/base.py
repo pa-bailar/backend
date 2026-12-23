@@ -21,6 +21,7 @@ from ..merging import (
     announced_only_in_stories,
     detach_post,
     find_existing,
+    listed_twice,
     matches_hidden,
     merge_duplicates,
     merge_into,
@@ -428,7 +429,7 @@ class SweepBase:
             if post["media_type"] == "STORY" and not self._by_hand(post["id"]):
                 why += story_doubts(event, self._is_bar(account))
             reasons.update(why)
-            if not why:
+            if not why and not any(listed_twice(event, other) for other in publishable):
                 publishable.append(event)
         return publishable, reasons
 
@@ -829,7 +830,9 @@ class SweepBase:
         if not pairs:
             return
         kept_events = {event.id: event for event in self.events}
-        renamed = dict((dropped, kept) for kept, dropped in pairs)
+        renamed: dict[str, str] = {}
+        for kept, dropped in pairs:  # in order: the one kept before can be dropped into another (three of one event)
+            renamed = {old: kept if new == dropped else new for old, new in renamed.items()} | {dropped: kept}
         for record in self.processed.values():
             if any(event_id in renamed for event_id in record.event_ids):
                 record.event_ids = list(dict.fromkeys(renamed.get(i, i) for i in record.event_ids))

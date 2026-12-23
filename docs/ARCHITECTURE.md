@@ -508,7 +508,8 @@ the three sweeps (`Sweep._due_accounts`, `pipeline.overdue_by_account`, `hours_o
   account whose turn the share left for the next run: that run reads it first (until 12 Nov 2026 it was read here
   for its provisional posts, then again on its turn).
 - **Not over its turn:** an account whose posts still wait (Gemini's quota, time) stays due next sweep. An
-  account that couldn't be read for another reason (not visible) waits for its next turn.
+  account that couldn't be read for another reason (not visible) waits for its next turn. One Meta didn't answer for
+  (a timeout, a server error: `instagram.is_transient`) keeps its turn and is due again next sweep.
 - **Watching it:** each run records its highest reading of Instagram's quota and which of Meta's measures it was
   (`instagram_usage`, `instagram_usage_detail`, also in the run's log), its reads in short (`instagram_reads`: Meta's
   mean and median seconds a read, the mean and highest cost, the header; one log line per read) and why it
@@ -523,7 +524,8 @@ the three sweeps (`Sweep._due_accounts`, `pipeline.overdue_by_account`, `hours_o
 
 A run **fails** (red, healthchecks.io `/fail`, email) only when something is actually broken:
 
-- **The Instagram token is invalid:** the run stops before reading anything.
+- **The Instagram token is invalid:** the run stops before reading anything. Meta not answering that first call is
+  asked twice more, then the run stops saying so, not that the token is bad.
 - **Every account failed for a reason other than Instagram's rate limit** (`commands/sweep.is_broken`).
 - **A workflow step failed:** for example the state push, or a data PR that didn't merge in 20 minutes.
 
@@ -838,6 +840,9 @@ flowchart TB
   (`STORY_LITE_PAUSE_SECONDS`), not the sweep's 15 minutes: with those, a replay during Google's overload (23 Dec 2026)
   lost 12 of 62 accounts, the Bulevar bars among them. An account still unread then (or with no reader, Gemini quota
   or time) keeps its turn. Once Gemini has no quota or time left, the readers aren't asked for the rest either.
+- **A reader that hangs or fails** doesn't take the night: after 8 failures in a row, or 10 minutes, the rest of the
+  accounts go to the backup (`STORY_READER_FAILURES`, `STORY_FIRST_READER_MINUTES`), and no Apify run starts that
+  couldn't end in the night's time.
 - **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone. A
   "too many requests" with some of the month left is asked again, not taken as the month's end.
 
@@ -1264,7 +1269,9 @@ flowchart TD
   announced before on that day is the one, if there's only one (`find_existing(announced=…)`): the event keeps its
   id, so links shared meanwhile still work (review, 7 Oct 2026). Three workshops a lighter model merged into one
   stay three when Flash reads them: the first takes the event, the others are new.
-- **Two events in the same post are never merged** with each other.
+- **Two events in the same post are never merged** with each other. A reading that lists one event twice (the same
+  title, days, times and place: `merging.listed_twice`) stores it once.
+- **A collaboration** is in both accounts' feeds: read again, it stays with the account it was first read under.
 - **One post, one identity:** the API and the post's public page (section 3.7) know a post by different
   ids (`public-<id>` for the page). Posts are matched by their link's code, so the same post is never
   analyzed twice: a post added by hand from its public page is renamed to the API's id when a sweep first
@@ -1476,7 +1483,7 @@ per run, the most telling kinds first (`changes.KIND_ORDER`), the rest only coun
 
 `admin status` gathers both files as `history` (`status.history_of`): the latest 10 runs, newest first, each with
 its `kind` (`sweep`, or the request: `post`, `post_again`, `story`, `hide_event`, `hide_story`; or `stories`, a night's stories: section 6.4), `slot` (the
-scheduled sweep it was, `03:00`, `06:30` or `21:00`, when it ended within 90 minutes of that time; none: an extra one),
+scheduled sweep it was, `03:00`, `06:30` or `21:00`, when it ended within 3 hours of that time; none: an extra one),
 `finished_at`, `run_url`, `target`, `error`, `counts`, `left_out` and `changes` (each with its `url` on the site;
 `null` for a run recorded before 9 Oct 2026: its `events_new` and `events_merged` stand in as counts). Example:
 

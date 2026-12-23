@@ -23,7 +23,7 @@ from ..gemini import (
     UnreadableAnswerError,
     quota_date,
 )
-from ..instagram import InstagramError, Post, is_rate_limited, published_at, slide_count
+from ..instagram import InstagramError, Post, is_rate_limited, is_transient, published_at, slide_count
 from ..models import AccountState, PostOutcome, ProcessedPost, StoredEvent, had_events
 from ..stories import STORY_PREFIX
 from ..text import parse_hhmm
@@ -338,9 +338,26 @@ class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
     """The sweep (`run`), the accounts' stories (`read_stories`) and the admin tools' operations (`add_post`,
     `add_story`, `hide_story`, `hide_event`), over one shared state (SweepBase)."""
 
+    def _check_token(self) -> str:
+        """Our own username, from one cheap call: the token works. Meta not answering is asked again, and never told as
+        a bad token: one timeout ended the sweep telling the owner to make a new one (the audit of 23 Dec 2026)."""
+        for wait in (*config.TOKEN_CHECK_RETRY_SECONDS, None):
+            try:
+                return self.instagram.check_token()
+            except InstagramError as error:
+                if not is_transient(error):
+                    raise
+                if wait is None:
+                    raise SystemExit(
+                        f"Instagram isn't answering ({error}). Nothing to change: the next sweep reads these accounts."
+                    ) from error
+                log.info("Instagram isn't answering (%s): again in %d s", error, wait)
+                time.sleep(wait)
+        raise AssertionError("the last try returns or raises")
+
     def run(self) -> RunStats:
         try:
-            username = self.instagram.check_token()
+            username = self._check_token()
         except InstagramError as error:
             raise SystemExit(
                 f"Instagram token invalid ({error}). Generate a new one, run `python -m pa_bailar refresh-token` "
@@ -853,7 +870,7 @@ class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
     def _fetch_posts(self, account: str, state: AccountState, backfill: bool) -> list[Post] | None:
         """The account's latest posts (more for its first, deeper sweep, and back to its oldest provisional post of an
         event not over yet: _flash_depth). None when Instagram couldn't give them: its turn is over, unless Instagram's
-        rate limit stopped it."""
+        rate limit stopped it or Meta didn't answer (is_transient): then it's due again next run."""
         try:
             limit = config.BACKFILL_POSTS if backfill else max(config.POSTS_PER_ACCOUNT, self._flash_depth(account))
             return self.instagram.fetch_recent_posts(account, limit=limit)
@@ -862,7 +879,7 @@ class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
             self.rate_limited = is_rate_limited(error)
             if self.rate_limited:
                 self.stats.instagram_stop = "meta"  # Meta's own limit, before our ceiling
-            else:
+            elif not is_transient(error):
                 state.last_swept_at = config.now_bogota().isoformat(timespec="seconds")  # tried: its turn is over
             self.stats.count(account, "errors")
             self.stats.account(account).fetch_failed = True
@@ -874,6 +891,10 @@ class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
         unchanged."""
         record = self.processed.get(post["id"]) or self._adopt_public_record(post)
         post_hash = caption_hash(post)
+        # Read again as the account it's recorded under: a collaboration is in both feeds, and the other one's turn
+        # moved its event there, with that account's rules: a bar's made a social a rumba (until 12 Nov 2026 for
+        # the upgrades, 23 Dec for an edited caption).
+        owner = (record.account if record else None) or account
         if record is None:
             log.info("   %s %-14s %s", f"{published:%Y-%m-%d}", post["media_type"], post["permalink"])
             if self._out_of_time() or self._analyze_new_post(account, post, published) is False:
@@ -890,23 +911,21 @@ class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
             # events off the site if it no longer announces them ("CANCELADO"). Others go through the
             # filter as usual (Flash-Lite), keeping Flash's small quota for events.
             announced = had_events(record.outcome, record.is_event_post)
-            read = self._analyze_new_post(account, post, published, triage=not announced, reread=True)
+            read = self._analyze_new_post(owner, post, published, not announced, reread=True, alone=owner != account)
             if read:
                 self.stats.reanalyzed += 1
             elif read is False:  # no quota or time left, or an error: the account stays due, so the edit is read soon
                 self.stats.count(account, "pending")
-        elif self._filtered_before(account, post, record):
+        elif self._filtered_before(owner, post, record):
             log.info("   %s now names the account's styles, analyzing %s", f"{published:%Y-%m-%d}", post["permalink"])
-            read = False if self._out_of_time() else self._analyze_new_post(account, post, published, reread=True)
+            again = not self._out_of_time()
+            read = again and self._analyze_new_post(owner, post, published, reread=True, alone=owner != account)
             if read:
                 self.stats.reanalyzed += 1
             elif read is False:  # None: waiting in the batch, counted when it's read (batches.py)
                 self.stats.count(account, "pending")
         elif record.provisional:
-            # Re-read after every account, by urgency, as the account it's recorded under: a collaboration is in both
-            # feeds, and until 12 Nov 2026 the other one's turn moved its event there, with that account's rules
-            # (a bar's made a social a rumba).
-            self._to_upgrade.append((record.account or account, post, published))
+            self._to_upgrade.append((owner, post, published))  # after every account, by urgency
 
     def _adopt_public_record(self, post: Post) -> ProcessedPost | None:
         """A post added by hand from its public page, now among the account's posts: the same post, not a new
@@ -950,11 +969,18 @@ class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
     # ---------- per post ----------
 
     def _analyze_new_post(
-        self, account: str, post: Post, published: datetime, triage: bool = True, reread: bool = False
+        self,
+        account: str,
+        post: Post,
+        published: datetime,
+        triage: bool = True,
+        reread: bool = False,
+        alone: bool = False,
     ) -> bool | None:
         """Triage, then extract if it's an event (`triage=False`: extract directly). False when the post must be
         retried next run. With batched extraction on (batches.py), a post to extract waits in the account's batch:
-        None, and it's counted (pending, or re-analyzed when it was read before: `reread`) once the batch is read."""
+        None, and it's counted (pending, or re-analyzed when it was read before: `reread`) once the batch is read.
+        `alone`: not in the batch, which is another account's."""
         # A post that had events (triage=False) is read again whatever its caption says now ("CANCELADO").
         if triage and self._outside_focus(account, post):
             return True
@@ -988,7 +1014,7 @@ class Sweep(Batches, ManualPosts, StoryAdmin, StoryNight, Hiding):
             if triage_model and not self._by_hand(post["id"]):  # the triage's own "no": Flash may check it
                 self._hold_ruled_out(RuledOut(account, post, published, images))
             return True
-        if self._batching():
+        if self._batching() and not alone:
             rules = self._rules(account, post["id"])
             self._queue_extraction(account, BatchItem(post, published, images, rules=rules, reread=reread))
             return None
