@@ -189,6 +189,7 @@ CLIP_WIDTH = 480
 CLIP_MAX_DOWNLOAD_MB = 80  # longer videos are skipped
 FFMPEG = os.environ.get("FFMPEG", "ffmpeg")
 HTTP_TIMEOUT_SECONDS = 30
+TOKEN_CHECK_RETRY_SECONDS = (15, 45)  # before asking again when Meta doesn't answer the sweep's first call
 
 # ---------- Accounts' stories (story_readers.py, story_turns.py, pipeline/story_night.py) ----------
 # Many nights, bars' above all, are announced only in stories, which Meta's API doesn't give (the owner, 22 Dec 2026:
