@@ -17,7 +17,8 @@ from pa_bailar import changes, config, health, status, storage, stories
 from pa_bailar.commands import stories as command
 from pa_bailar.external import ExternalReport
 from pa_bailar.gemini import ExtractionError, GeminiKeyError, OutOfTimeError, QuotaExhaustedError
-from pa_bailar.merging import known_by_title
+from pa_bailar.health import review_reasons
+from pa_bailar.merging import known_by_title, merge_into
 from pa_bailar.models import (
     AccountState,
     PostAnalysis,
@@ -30,6 +31,7 @@ from pa_bailar.models import (
     StoryGlance,
     StoryNightRecord,
 )
+from pa_bailar.normalize import GUESSED_PLACE_DOUBT
 from pa_bailar.pipeline import Sweep, story_night, twins, unproductive_accounts
 from pa_bailar.pipeline.sweep import missed_as_past, overdue_by_account
 from pa_bailar.story_readers import INSTAGRAM_EPOCH_MS, AccountStories, ReaderError, ReaderSpentError, StoryItem
@@ -310,6 +312,91 @@ def test_a_bars_night_needs_no_venue():
     follow("bar bar")
     sweep(FakeGemini({shows(1, seed=1): [party(venue=None)]})).read_stories([FakeReader(found={"bar": [story(1)]})])
     assert len(events()) == 1
+
+
+LA_DIEZ = {"venue": "La Diez Luxury", "address": "Carrera 60 # 12 - 92", "area": "Outlets de las Américas"}
+
+
+def nights_before(*places: dict, account: str = "bar") -> None:
+    """Past nights of the account on the site, one per place."""
+    nowhere = {"venue": None, "address": None, "area": None}
+    nights = []
+    for number, place in enumerate(places, 1):
+        details = {"title": f"Noche {number}", "date": f"2026-11-0{number}"} | nowhere | place
+        nights.append(stored(f"noche-{number}", account, [media(f"p{number}")], **details))
+    storage.save_events(nights)
+
+
+def place_of(event: StoredEvent) -> tuple:
+    return event.venue, event.address, event.area
+
+
+def tonights(line: str = "bar bar", **details) -> StoredEvent:
+    """The event a story of @bar's puts on the site, read without a place unless `details` says so."""
+    follow(line)
+    gemini = FakeGemini({shows(1, seed=1): [party(**{"venue": None} | details)]})
+    sweep(gemini).read_stories([FakeReader(found={"bar": [story(1)]})])
+    return next(event for event in events() if event.date == PARTY_DAY)
+
+
+def test_a_bars_story_without_a_place_is_at_the_bar():
+    """@ladiezluxury_outlet's "Y aquí, en @ladiezluxury_outlet, te esperamos" went out without a place (23 Dec 2026)."""
+    mall = LA_DIEZ | {"address": "Outlets de las Américas"}
+    nights_before(mall, LA_DIEZ, LA_DIEZ | {"address": "Carrera 60 #12-92", "area": None})
+    event = tonights(contact="WhatsApp 3001234567")
+    assert place_of(event) == tuple(LA_DIEZ.values()) and GUESSED_PLACE_DOUBT in event.doubts
+    assert not review_reasons(event)  # nothing for the owner to look at
+
+
+@pytest.mark.parametrize(
+    ("before", "line", "details", "venue"),
+    [
+        ([LA_DIEZ] * 3, "bar bar", {"contact": "@chaney_plaza"}, None),  # tonight they're at another's
+        ([LA_DIEZ] * 3, "bar bar", {"contact": "@bar"}, "La Diez Luxury"),
+        ([LA_DIEZ] * 3, "bar bar", {"venue": "Chaney Plaza"}, "Chaney Plaza"),
+        ([LA_DIEZ] * 3, "bar bar", {"address": "Calle 1 # 2-3"}, None),
+        ([LA_DIEZ] * 2, "bar bar", {}, None),  # too few to tell
+        ([LA_DIEZ, LA_DIEZ, {"venue": "Bulevar Rooftop"}], "bar bar", {}, None),  # a bar with two places
+        ([LA_DIEZ] * 3, "bar", {"address": "Calle 1 # 2-3"}, None),  # not a bar: it may be anywhere
+    ],
+)
+def test_the_bars_place_is_filled_in_only_when_its_sure(before, line, details, venue):
+    nights_before(*before)
+    assert tonights(line, **details).venue == venue
+
+
+def test_an_event_already_on_the_site_gets_its_bars_place_on_the_next_run():
+    nights_before(LA_DIEZ, LA_DIEZ, LA_DIEZ)
+    here = stored("aguinaldos", "bar", [media("story-1", "STORY")], title="Aguinaldos", date=PARTY_DAY, venue=None)
+    from_a_post = stored("otra", "bar", [media("p9")], title="Otra", date="2026-12-31", venue=None)
+    storage.save_events([*events(), here, from_a_post])
+    follow("bar bar")
+    sweep(FakeGemini())
+    saved = {event.id: event for event in events()}
+    assert place_of(saved["aguinaldos"]) == tuple(LA_DIEZ.values())
+    assert saved["otra"].venue is None  # stories only
+    sweep(FakeGemini())
+    assert {event.id: event for event in events()} == saved  # once
+
+
+@pytest.mark.parametrize(
+    ("read", "place"),
+    [
+        ({"venue": "Chaney Plaza"}, ("Chaney Plaza", None, None)),
+        ({"venue": "LA DIEZ LUXURY"}, ("LA DIEZ LUXURY", *list(LA_DIEZ.values())[1:])),
+        ({"venue": None}, tuple(LA_DIEZ.values())),
+    ],
+)
+def test_a_place_read_later_replaces_the_deduced_one(read, place):
+    deduced = stored("e", "bar", [media("story-1", "STORY")], **LA_DIEZ, doubts=[GUESSED_PLACE_DOUBT])
+    merged = merge_into(deduced, extracted(**read), media("p1"))
+    assert place_of(merged) == place and (GUESSED_PLACE_DOUBT in merged.doubts) == (read["venue"] is None)
+
+
+def test_a_deduced_place_never_completes_one_that_was_read():
+    known = stored("e", "bar", [media("p1")], venue=None, address="Calle 1 # 2-3")
+    merged = merge_into(known, extracted(**LA_DIEZ, doubts=[GUESSED_PLACE_DOUBT]), media("story-1", "STORY"))
+    assert place_of(merged) == (None, "Calle 1 # 2-3", None) and GUESSED_PLACE_DOUBT not in merged.doubts
 
 
 def test_not_a_night_or_no_key_does_nothing(monkeypatch):

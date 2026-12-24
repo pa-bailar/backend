@@ -9,7 +9,7 @@ from datetime import date
 
 from . import config
 from .models import EventDetails, EventMedia, ExtractedEvent, StoredEvent, series_problems
-from .normalize import GUESSED_STYLES_DOUBT
+from .normalize import GUESSED_PLACE_DOUBT, GUESSED_STYLES_DOUBT
 from .text import fold, folded_words
 
 _DETAIL_FIELDS = list(EventDetails.model_fields)
@@ -447,7 +447,7 @@ def merge_into(
 
     The first and last day go together: the newest post's days replace both (one day, as posted, drops the
     old last day), and an older post only gives a missing last day to an event that starts the same day. Styles the
-    safeguards guessed are replaced by the ones a model read (_styles_and_doubts).
+    safeguards guessed are replaced by the ones a model read (_styles_and_doubts), and so is a deduced place (_place).
 
     `correcting`: Flash re-reading a post of an event that only lighter models read so far (Sweep._add_event): what
     it read replaces what they did, title included, as if it were the newest post.
@@ -480,12 +480,33 @@ def merge_into(
             }
         elif not stored.end_date and candidate.end_date and not candidate.sessions and candidate.date == stored.date:
             updates["end_date"] = candidate.end_date
+    updates |= _place(stored, candidate, updates)
     updates |= _styles_and_doubts(stored, candidate, updates)
     updates["media"] = ordered_media([*others, media])
     merged = stored.model_copy(update=updates)
     if not _valid_range(merged):  # a new date the old last day doesn't fit (rescheduled): one day, as posted
         merged.end_date, merged.sessions = None, None
     return merged
+
+
+def _place(stored: EventDetails, candidate: EventDetails, updates: dict[str, object]) -> dict[str, object]:
+    """The place deduced from a bar's other events (GUESSED_PLACE_DOUBT) gives way, whole, to one a model read, and
+    never fills in part of one; the doubt stays only while the event's place is the deduced one."""
+    fields = ("venue", "address", "area")
+    deduced = GUESSED_PLACE_DOUBT in stored.doubts
+    candidate_deduced = GUESSED_PLACE_DOUBT in candidate.doubts
+    place: dict[str, object] = {}
+    if deduced and not candidate_deduced and (candidate.venue or candidate.address):
+        same = bool(candidate.venue) and _key(candidate.venue) == _key(stored.venue)  # read now: its address stays
+        place = {field: getattr(candidate, field) or (getattr(stored, field) if same else None) for field in fields}
+        deduced = False
+    elif candidate_deduced and (stored.venue or stored.address):
+        place = {field: getattr(stored, field) for field in fields}
+    elif candidate_deduced:
+        deduced = True
+    current = updates.get("doubts", stored.doubts)
+    doubts = [doubt for doubt in current if doubt != GUESSED_PLACE_DOUBT] if isinstance(current, list) else []
+    return place | {"doubts": [*doubts, GUESSED_PLACE_DOUBT] if deduced else doubts}
 
 
 def _styles_and_doubts(stored: EventDetails, candidate: EventDetails, updates: dict[str, object]) -> dict[str, object]:

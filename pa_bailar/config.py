@@ -208,6 +208,12 @@ APIFY_USD_PER_ACCOUNT = 0.007  # an account looked at, with stories or not; no c
 APIFY_USD_KEPT = 0.10  # never spent: its count of what's used comes a little late
 APIFY_ACCOUNTS_PER_RUN = 20  # about 5 s an account; the free plan takes up to 50
 APIFY_TIMEOUT_SECONDS = 280  # its synchronous call ends at 300
+# What an account's stored events say of the next one that comes back without it: the styles (Sweep._usual_styles) or
+# a bar's place (common.usual_place) that this share of them have, with this many or more to go by. The address and the
+# area are written in more ways (a street, the mall it's in): most of those that give one is enough.
+USUAL_MIN_EVENTS = 3
+USUAL_SHARE = 0.8
+USUAL_PLACE_DETAIL_SHARE = 0.6
 # The nights (the evening sweep's weekday, Monday 0): the accounts whose stories announce events, on every one of them;
 # all the others only on the full one, Thursday, when the weekend is announced. A story lasts 24 hours, so consecutive
 # nights leave no gap from Tuesday night to Saturday night. About 910 requests a month with 25 of the first and 110 of
