@@ -59,6 +59,7 @@ class _Night:
     stopped: bool = False
     failed: list[AccountStories] = field(default_factory=list)  # to try again at the end
     started: float = field(default_factory=time.monotonic)
+    splits: int = 0  # refused requests asked again story by story (StoryNight._glances)
     counted: set[tuple[str, str]] = field(default_factory=set)  # (what, story) in the record: another try counts once
 
     def minutes(self) -> float:
@@ -297,15 +298,8 @@ class StoryNight(SweepBase):
         complete = len(shown) == len(items)
         for start in range(0, len(shown), config.STORY_IMAGES_PER_TRIAGE):
             batch = shown[start : start + config.STORY_IMAGES_PER_TRIAGE]
-            rules = self._rules(account, "")
-            try:
-                glances = self.extractor.glance_stories(account, [(item.posted, image) for item, image in batch], rules)
-            except QuotaExhaustedError:
-                raise
-            except RETRYABLE_ERRORS as error:
-                log.info("   couldn't look at them: %s", error)
-                complete = False
-                continue
+            glances, looked = self._glances(night, account, batch)
+            complete = looked and complete
             for place, (item, image) in enumerate(batch):
                 glance = glances.get(place)
                 if glance is None or not glance.announces_event:
@@ -325,6 +319,48 @@ class StoryNight(SweepBase):
                     continue
                 complete = self._read_story(night, item, image) and complete
         return complete
+
+    def _glances(
+        self, night: _Night, account: str, batch: list[tuple[StoryItem, bytes]]
+    ) -> tuple[dict[int, StoryGlance], bool]:
+        """What Flash-Lite says of these stories, by their place, and whether it looked at them (False: worth another
+        try). A request it refuses (one picture is enough: its safety filter) is asked again story by story, so the
+        others aren't lost with it, for at most config.STORY_SPLITS_PER_NIGHT requests: were it to refuse everything,
+        the day's quota would go in this. A story refused by itself is left at that, unless all of them are."""
+        rules = self._rules(account, "")
+
+        def look(stories_shown: list[tuple[StoryItem, bytes]]) -> dict[int, StoryGlance]:
+            return self.extractor.glance_stories(
+                account, [(item.posted, image) for item, image in stories_shown], rules
+            )
+
+        try:
+            return look(batch), True
+        except QuotaExhaustedError:
+            raise
+        except RejectedRequestError as error:
+            log.info("   Gemini refuses to look at %d of them: %s", len(batch), error)
+            if len(batch) == 1 or night.splits >= config.STORY_SPLITS_PER_NIGHT:
+                return {}, False
+        except RETRYABLE_ERRORS as error:
+            log.info("   couldn't look at them: %s", error)
+            return {}, False
+        night.splits += 1
+        found: dict[int, StoryGlance] = {}
+        refused, busy = 0, False
+        for place, story in enumerate(batch):
+            try:
+                if (glance := look([story]).get(0)) is not None:
+                    found[place] = glance
+            except QuotaExhaustedError:
+                raise
+            except RejectedRequestError as error:
+                log.info("   %s: refused by itself too: %s", story[0].id, error)
+                refused += 1
+            except RETRYABLE_ERRORS as error:
+                log.info("   %s: couldn't look at it: %s", story[0].id, error)
+                busy = True
+        return found, not busy and refused < len(batch)
 
     def _in_focus(self, account: str, glance: StoryGlance) -> bool:
         """Whether a story of an account followed only for some styles (accounts.txt `solo:`) names one of them, as a
