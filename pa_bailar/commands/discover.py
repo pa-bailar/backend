@@ -14,7 +14,7 @@ import logging
 import time
 from pathlib import Path
 
-import httpx
+import httpx2
 from google.genai import errors as genai_errors
 
 from pa_bailar import config, discovery, storage, sweep_state
@@ -104,7 +104,7 @@ def classify(pool: ModelPool, cache: dict[str, discovery.DiscoveredAccount], max
                 "  classification stopped: Gemini's API key doesn't work (%s): replace it in .env and run again", error
             )
             break
-        except (ExtractionError, genai_errors.APIError, httpx.TransportError) as error:
+        except (ExtractionError, genai_errors.APIError, httpx2.TransportError) as error:
             # Out of quota, or Gemini busy or unreachable: what's classified so far is saved.
             log.warning("  classification stopped: %s (run again later to continue)", error)
             break

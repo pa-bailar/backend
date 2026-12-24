@@ -517,6 +517,7 @@ httpx2==2.18.1 \
     --hash=sha256:f88c9d269efd0b6ee4a8e646a58d2729e91deca8573c99b735de5c9623cb58d6
     # via
     #   -c requirements.txt
+    #   -r requirements.in
     #   google-genai
 idna==3.20 \
     --hash=sha256:a7db850025b95ded1eae8a46181a1a6c56c92c96f0e2b005d9ff8dc0210cab44 \

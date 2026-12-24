@@ -1,8 +1,11 @@
 """ModelPool: per-model daily budgets, quota errors and fallbacks, without calling Gemini."""
 
+import threading
+from collections.abc import Iterator
 from datetime import UTC, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
-import httpx
+import httpx2
 import pytest
 from google.genai import errors
 
@@ -166,7 +169,7 @@ def test_server_errors_are_retried(pool):
     assert fake.calls == ["gemini-3.8-flash", "gemini-3.8-flash"]
 
 
-@pytest.mark.parametrize("network_error", [httpx.ReadTimeout("timed out"), httpx.ConnectError("connection reset")])
+@pytest.mark.parametrize("network_error", [httpx2.ReadTimeout("timed out"), httpx2.ConnectError("connection reset")])
 def test_network_timeouts_and_dropped_connections_are_retried_like_busy_servers(pool, network_error):
     fake = with_models(pool, {"gemini-3.8-flash": [network_error, ANSWER]})
     assert pool.generate(("gemini-3.8-flash",), [], Triage) == (ANSWER, "gemini-3.8-flash")
@@ -174,7 +177,7 @@ def test_network_timeouts_and_dropped_connections_are_retried_like_busy_servers(
 
 
 def test_a_model_that_keeps_timing_out_is_a_failure_not_a_quota_wait(pool):
-    timeouts = [httpx.ReadTimeout("timed out") for _ in range(gemini.ATTEMPTS_PER_MODEL)]
+    timeouts = [httpx2.ReadTimeout("timed out") for _ in range(gemini.ATTEMPTS_PER_MODEL)]
     with_models(pool, {"gemini-3.8-flash": timeouts})
     with pytest.raises(gemini.ExtractionError) as raised:
         pool.generate(("gemini-3.8-flash",), [], Triage)
@@ -394,3 +397,49 @@ def test_every_model_of_every_role_has_its_limits():
     for role in (config.TRIAGE_MODELS, config.EXTRACTION_MODELS, config.PROVISIONAL_MODELS):
         assert role and all(model in config.MODEL_LIMITS for model in role)
     assert not set(config.EXTRACTION_MODELS) & set(config.PROVISIONAL_MODELS)  # a final read is never provisional
+
+
+# ---------- The real SDK, against a server on this machine ----------
+# The fakes above raise what we believe the SDK raises. google-genai 3 changed both its HTTP library (httpx to httpx2:
+# a timeout was no longer caught) and its default API version, with every test above still passing.
+
+
+@pytest.fixture
+def silent_gemini(monkeypatch) -> Iterator[list[str]]:
+    """A Gemini that takes each request and never answers; the paths it was asked for."""
+    asked: list[str] = []
+    done = threading.Event()
+
+    class Silent(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            asked.append(self.path)
+            done.wait(20)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Silent)
+    server.daemon_threads = True
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setattr(config, "GEMINI_TIMEOUT_SECONDS", 1)
+    yield asked
+    done.set()
+    server.shutdown()
+    server.server_close()
+
+
+def test_a_real_timeout_of_the_sdk_goes_on_to_the_next_model(silent_gemini, monkeypatch, tmp_path):
+    monkeypatch.setattr(config, "GEMINI_USAGE_FILE", tmp_path / "usage.json")
+    monkeypatch.setattr(config, "BACKUP_MODEL_TIMEOUTS", {"gemini-4-hydrogen": 1})
+    monkeypatch.setattr(gemini, "ATTEMPTS_PER_MODEL", 1)
+    pool = gemini.ModelPool("unused-key")
+    with pytest.raises(gemini.ExtractionError) as raised:
+        pool.generate(("gemini-3.8-flash", "gemini-4-hydrogen"), ["hola"], Triage)
+    assert not isinstance(raised.value, gemini.QuotaExhaustedError)
+    assert pool.paused("gemini-3.8-flash") and pool.paused("gemini-4-hydrogen")
+    # The backup's own timeout goes in the request's options: they must not drop the client's API version.
+    assert silent_gemini == [
+        f"/{config.GEMINI_API_VERSION}/models/{model}:generateContent"
+        for model in ("gemini-3.8-flash", "gemini-4-hydrogen")
+    ]

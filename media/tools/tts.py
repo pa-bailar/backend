@@ -86,7 +86,8 @@ def say(text: str, voice: str, direction: str) -> tuple[bytes, str]:
     from google import genai
     from google.genai import types
 
-    client = genai.Client(api_key=api_key(), http_options=types.HttpOptions(timeout=90_000))
+    # v1beta, the SDK's default until google-genai 3: v1 lacks some preview models, and these voices are previews.
+    client = genai.Client(api_key=api_key(), http_options=types.HttpOptions(api_version="v1beta", timeout=90_000))
     last = ""
     for model in MODELS:
         for attempt in range(3):
