@@ -739,8 +739,10 @@ post with an event on the day of an event an earlier post of the batch announced
      - an event that comes back with no styles gets the ones its title or caption names
        (`normalize.styles_in_text`: the style list and its synonyms, longest first, with the words around a style
        that captions use instead of its name: salsero, salsoteca, Fania, bachatero, perreo, afrobeats, milonga…),
-       else its account's usual ones (`_usual_styles`: styles a model read on at least 80% of its 3+ stored
-       events); otherwise the dance filters would miss the event. The text leaves out synonyms captions use as
+       else its account's usual ones (`_usual_styles`: styles a model read on at least 80% of its 3+ events, the
+       archived ones too; when they only share a family, "salsa" and "salsa caleña", the family; the owner, 24 Dec
+       2026: leaving out one event at a time, 93% right as before, for 38 accounts instead of 28); otherwise the
+       dance filters would miss the event. The text leaves out synonyms captions use as
        plain words or names, which gave wrong styles ("la mejor rumba" isn't afro, "street food", "Casino
        Royal", "Mambo Cafe"…); the model's
        own styles keep every synonym. One of several events in a post looks at its own title first, and takes
@@ -833,7 +835,8 @@ flowchart TB
   share, so a bar with two places, or with too few events to tell, stays without. Not when the story names another account
   as its contact: it may be there. It carries the doubt "lugar deducido de la cuenta, no leído en la historia"
   (`normalize.GUESSED_PLACE_DOUBT`), so a place read later replaces it (`merging._place`). Events that only stories
-  announce are checked again as each run loads them, so one gets its place once the bar has enough events.
+  announce are checked again as each run loads them (`Sweep._as_its_account`), so one gets its place, and its account's
+  usual style (section 6.3), once the account has enough events; neither when the story names another account.
 - **The accounts' turns to read posts don't change:** a story's record (`ProcessedPost.is_story`) doesn't count for the
   unproductive or short-notice accounts (section 5.2).
 - **What the owner hid stays hidden** (23 Dec 2026): bars post the same flyer again every day until the night, each time
@@ -1435,7 +1438,7 @@ itself: `pa_bailar/sweep_state.py` fetches it and reads each file with `git show
 |---|---|
 | `data/events.json` | Every stored event, sorted by date (its first day) and time. The format is the data contract (`docs/DATA.md` in the site repository); `pa_bailar/models.py` (`StoredEvent`) is its source of truth |
 | `data/meta.json` | `schema_version`, `generated_at` (Bogotá time), `accounts` (every account swept, the site's list of sources) and the stats of the run that wrote it. Rewritten every run, but only committed together with a real change to events or flyers |
-| `data/archive/<year>.json` | Past events, archived instead of deleted: their records as in `events.json`, by the year of their last day, each flyer pointing to the archive's small copy and no clip. Not read by the site's pages |
+| `data/archive/<year>.json` | Past events, archived instead of deleted: their records as in `events.json`, by the year of their last day, each flyer pointing to the archive's small copy and no clip. Not read by the site's pages; the sweep counts them for an account's usual styles (section 6.3) |
 | `data/flyers/*.webp`, `data/previews/*.mp4` | The flyer copies and videos' preview clips (6 s, silent). **Not in the site repository** (it ignores them): they live in `pa-bailar/media` (below). Unused ones are deleted at the end of every run |
 
 **The images' repository, `pa-bailar/media`** (since 5 Oct 2026; `pa_bailar/media_store.py`, its `README.md`):
