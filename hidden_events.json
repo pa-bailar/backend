@@ -50,6 +50,7 @@
         }
       ],
       "bar": false
-    }
+    },
+    "with_story": false
   }
 }

@@ -291,5 +291,123 @@
     "change_counts": {
       "new": 1
     }
+  },
+  {
+    "finished_at": "2026-12-23T21:36:01-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/51487412239",
+    "action": "stories",
+    "target": null,
+    "error": null,
+    "changes": [
+      {
+        "kind": "new",
+        "id": "noche-de-salsa-26-dic",
+        "title": "Noche de Salsa",
+        "account": "valkandela",
+        "date": "2026-12-26",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "sandunguera-semana-de-navidad-miercoles-23-23-dic",
+        "title": "Sandunguera Semana de Navidad - Miércoles 23",
+        "account": "sandunguera.salsabar",
+        "date": "2026-12-23",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "el-pre-hoy-salsa-y-son-23-dic",
+        "title": "El Pre Hoy - Salsa y Son",
+        "account": "salsaysonoficial",
+        "date": "2026-12-23",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "super-golazo-de-navidad-23-dic",
+        "title": "Súper Golazo de Navidad",
+        "account": "ladiezluxury_outlet",
+        "date": "2026-12-23",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "gran-rumba-de-aguinaldos-26-dic",
+        "title": "Gran rumba de aguinaldos",
+        "account": "ladiezluxury_outlet",
+        "date": "2026-12-26",
+        "detail": null
+      },
+      {
+        "kind": "merged",
+        "id": "taller-de-heels-carolina-bonilla-12-ene",
+        "title": "Taller de Heels - Carolina Bonilla",
+        "account": "bureodancestudio",
+        "date": "2027-01-12",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "semana-de-entrenamiento-4-ene",
+        "title": "Semana de Entrenamiento",
+        "account": "distritosocialbog",
+        "date": "2027-01-04",
+        "detail": "una historia de @bachatamania_bogota"
+      },
+      {
+        "kind": "merged",
+        "id": "ven-no-tardes-tanto-fiesta-decembrina-23-dic",
+        "title": "Ven, no tardes tanto",
+        "account": "el_bochinche_cafe_",
+        "date": "2026-12-23",
+        "detail": "una historia de @valkandela"
+      },
+      {
+        "kind": "merged",
+        "id": "rumba-prenavidena-22-dic",
+        "title": "¡Rumba Prenavideña!",
+        "account": "galeriacafelibro",
+        "date": "2026-12-22",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "grandes-noches-navidad-salsera-23-dic",
+        "title": "Grandes Noches - Navidad Salsera",
+        "account": "salsacamaraoficial",
+        "date": "2026-12-23",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "real-charanga-26-dic",
+        "title": "Real Charanga",
+        "account": "salsacamaraoficial",
+        "date": "2026-12-26",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "viernes-de-bulevar-feria-de-cali-25-dic-2",
+        "title": "Viernes de Bulevar - Feria de Cali",
+        "account": "bulevarsalsabar",
+        "date": "2026-12-25",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "feria-de-cali-en-bulevar-26-dic-2",
+        "title": "Feria de Cali en Bulevar",
+        "account": "bulevarsalsabar",
+        "date": "2026-12-26",
+        "detail": "una historia"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 5,
+      "merged": 8
+    }
   }
 ]
