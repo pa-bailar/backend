@@ -38,6 +38,7 @@ from ..models import (
     StoredEvent,
 )
 from ..normalize import (
+    GUESSED_PLACE_DOUBT,
     GUESSED_STYLES_DOUBT,
     MULTI_DOUBT,
     doubtful_city,
@@ -59,8 +60,10 @@ from .common import (
     caption_hash,
     has_ended,
     media_for,
+    names_another_account,
     story_doubts,
     unpublishable,
+    usual_place,
 )
 from .twins import Twins, find_twins
 
@@ -76,7 +79,7 @@ def only_lighter_reads(event: StoredEvent, processed: Mapping[str, ProcessedPost
     return all(record is not None and record.provisional for record in records)
 
 
-def _with_doubt(event: ExtractedEvent, doubt: str) -> ExtractedEvent:
+def _with_doubt[E: EventDetails](event: E, doubt: str) -> E:
     return event if doubt in event.doubts else event.model_copy(update={"doubts": [*event.doubts, doubt]})
 
 
@@ -268,6 +271,10 @@ class SweepBase:
         # An event is a bar's when its account is one now (accounts.txt): marking or unmarking an account updates
         # its stored events too.
         self.events = [self._as_bar_says(event) for event in stored if event.id not in self.hidden]
+        self.events = [
+            self._at_its_bar(event.account, event) if announced_only_in_stories(event) else event
+            for event in self.events
+        ]
         self.processed = storage.load_processed_posts()
         self._merge_duplicates()
         if self.events != stored:
@@ -310,6 +317,16 @@ class SweepBase:
                 updates["event_type"] = kind
         return event.model_copy(update=updates) if updates else event
 
+    def _at_its_bar[E: EventDetails](self, account: str, event: E) -> E:
+        """A bar's story that gives no place gets the bar's own (common.usual_place): it invites to "here", or only tags
+        itself. Not when it names another account (names_another_account), nor when the bar has two places. A deduced
+        place carries GUESSED_PLACE_DOUBT, so one a model reads later replaces it (merging.merge_into). The owner, 23
+        Dec 2026."""
+        if not self._is_bar(account) or event.venue or event.address or names_another_account(event, account):
+            return event
+        place = usual_place(self.events, account)
+        return _with_doubt(event.model_copy(update=place), GUESSED_PLACE_DOUBT) if place else event
+
     def _typed(self, account: str, post: Post, event: ExtractedEvent) -> ExtractedEvent:
         """A bar's night read as a social is a party unless it announces one (normalize.party_at_a_bar)."""
         if not self._is_bar(account):
@@ -325,13 +342,13 @@ class SweepBase:
             for event in self.events
             if event.account == account and event.styles and GUESSED_STYLES_DOUBT not in event.doubts
         ]
-        if len(events) < 3:
+        if len(events) < config.USUAL_MIN_EVENTS:
             return []
         counts: dict[str, int] = {}
         for event in events:
             for style in event.styles:
                 counts[style] = counts.get(style, 0) + 1
-        return [style for style, count in counts.items() if count >= 0.8 * len(events)]
+        return [style for style, count in counts.items() if count >= config.USUAL_SHARE * len(events)]
 
     def _is_bar(self, account: str) -> bool:
         return self.options.get(account, AccountOptions()).bar
@@ -420,6 +437,8 @@ class SweepBase:
             self._typed(account, post, self._safeguarded(account, post, normalize_event(event), several))
             for event in checked
         ]
+        if post["media_type"] == "STORY":
+            cleaned = [self._at_its_bar(account, event) for event in cleaned]
         if several and light:
             cleaned = [_with_doubt(event, MULTI_DOUBT) for event in cleaned]
         publishable: list[ExtractedEvent] = []

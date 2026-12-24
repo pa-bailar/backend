@@ -166,6 +166,8 @@ def style_family(style: str) -> str:
 # Styles the safeguards filled in (from the text or the account, pipeline/base.py: _safeguarded), not read from the
 # post: a later reading's own styles replace them (merging.merge_into), and they don't count as the account's usual.
 GUESSED_STYLES_DOUBT = "estilos deducidos del texto o de la cuenta, no leídos en el post"
+# Likewise the place of a bar's story that gives none: the bar's own (pipeline/base.py: _at_its_bar).
+GUESSED_PLACE_DOUBT = "lugar deducido de la cuenta, no leído en la historia"
 
 
 # A post announcing several events, read only by a lighter model (Flash-Lite as the final reader, or a provisional

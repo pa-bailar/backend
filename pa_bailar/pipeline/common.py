@@ -2,6 +2,9 @@
 images into flyers and media records."""
 
 import hashlib
+import re
+from collections import Counter
+from collections.abc import Sequence
 from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from typing import Any, Protocol
@@ -27,7 +30,8 @@ from ..models import (
     StoryGlance,
     Triage,
 )
-from ..text import clock
+from ..normalize import GUESSED_PLACE_DOUBT
+from ..text import clock, fold
 
 # Errors that leave a post pending (retried next run) instead of stopping the sweep.
 # OSError covers network and image errors; httpx.TransportError, Gemini's timeouts and dropped connections.
@@ -232,6 +236,46 @@ def story_doubts(event: ExtractedEvent, bar: bool) -> list[str]:
     if event.in_bogota == "unknown":
         reasons.append(CITY_UNKNOWN)
     return reasons
+
+
+PLACE_FIELDS = ("venue", "address", "area")
+
+
+def _agreed(values: Sequence[str], share: float) -> str | None:
+    """The value at least this share of them are, whatever its accents and punctuation ("Calle 22 #01-26", "Calle 22 #
+    01 - 26"), as it's written most often; None when they differ."""
+    spellings: dict[str, Counter[str]] = {}
+    for value in values:
+        spellings.setdefault("".join(filter(str.isalnum, fold(value))), Counter())[value] += 1
+    most = max(spellings.values(), key=Counter.total, default=None)
+    return most.most_common(1)[0][0] if most and most.total() >= share * len(values) else None
+
+
+def usual_place(events: Sequence[StoredEvent], account: str) -> dict[str, str]:
+    """Where nearly all of an account's stored events are (its venue, and the address and area most of them give), or
+    nothing: a new account, or a bar with two places. Only what a model read counts, not a deduced place."""
+    held = [
+        event
+        for event in events
+        if event.account == account and event.venue and GUESSED_PLACE_DOUBT not in event.doubts
+    ]
+    venue = _agreed([event.venue for event in held if event.venue], config.USUAL_SHARE)
+    if len(held) < config.USUAL_MIN_EVENTS or not venue:
+        return {}
+    there = [event for event in held if _agreed([event.venue or "", venue], 1)]
+    place = {"venue": venue}
+    for field_name in ("address", "area"):
+        written = [value for event in there if (value := getattr(event, field_name))]
+        if agreed := _agreed(written, config.USUAL_PLACE_DETAIL_SHARE):
+            place[field_name] = agreed
+    return place
+
+
+def names_another_account(event: EventDetails, account: str) -> bool:
+    """Whether the event's contact is another account ("En @chaney_plaza", in a story of @ladiezluxury_outlet, 23 Dec
+    2026): it may be there."""
+    handles = [handle.rstrip(".").lower() for handle in re.findall(r"@([\w.]+)", event.contact or "")]
+    return bool(handles) and account.lower() not in handles
 
 
 def no_quota_message() -> str:

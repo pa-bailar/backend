@@ -828,6 +828,12 @@ flowchart TB
 - **Only clear events** (`common.story_doubts`), stricter than a post's: nobody checks them. Left out, with why in the
   record: low confidence ("lectura dudosa"), no venue nor address except at a bar ("sin lugar"), a hint of another city
   ("ciudad sin confirmar"), besides what a post is left out for.
+- **A bar's story that gives no place gets the bar's own** (`Sweep._at_its_bar`, `common.usual_place`; the owner, 23 Dec
+  2026): bars invite to "here", or only tag themselves. The place is the one nearly all of the bar's stored events
+  share, so a bar with two places, or with too few events to tell, stays without. Not when the story names another account
+  as its contact: it may be there. It carries the doubt "lugar deducido de la cuenta, no leído en la historia"
+  (`normalize.GUESSED_PLACE_DOUBT`), so a place read later replaces it (`merging._place`). Events that only stories
+  announce are checked again as each run loads them, so one gets its place once the bar has enough events.
 - **The accounts' turns to read posts don't change:** a story's record (`ProcessedPost.is_story`) doesn't count for the
   unproductive or short-notice accounts (section 5.2).
 - **What the owner hid stays hidden** (23 Dec 2026): bars post the same flyer again every day until the night, each time
