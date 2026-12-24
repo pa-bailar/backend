@@ -112,6 +112,9 @@ Instagram posts, Gemini extracts the events, and the site rebuilds. Owner: jzamo
 - **`accounts.txt` options:** `bar` (only special nights, `bar: true`), `solo:<styles>` (a focus filter); silent
   accounts commented out with why.
 - **The admin bot is not AI:** fixed patterns (shared with `admin-web` through `tests/fixtures/patterns.json`).
+- **A green `ci` on a dependency update proves little for the outside services:** the tests use fake clients.
+  google-genai 3 (24 Dec 2026, #255) changed the errors a timeout raises and the API version, with every test
+  passing. Read the changelog's breaking changes, and try the real library.
 - **Checks:** `ruff check .`, `ruff format --check .`, `mypy`, `pytest -q`, `node --test "admin-web/test/*.test.mjs"`.
 
 ## 6. This machine (Windows) and the tools

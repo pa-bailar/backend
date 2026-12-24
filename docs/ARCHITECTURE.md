@@ -5,7 +5,7 @@ How the whole system works, from an academy posting a flyer on Instagram to that
 `pa-bailar/backend`) in depth, and every service around it. The site's side is in the site
 repository's `docs/ARCHITECTURE.md` (`pa-bailar/pa-bailar.github.io`).
 
-Last reviewed: 12 November 2026 (stories: 22 December).
+Last reviewed: 24 December 2026.
 
 Contents:
 
@@ -279,8 +279,8 @@ with, which get banned.
 
 | Name | Kind | Where | Used by | Notes |
 |---|---|---|---|---|
-| `GEMINI_API_KEY` | Secret | GitHub Actions secret, local `.env` | Sweep step, `discover`, `admin bakeoff` | Google AI Studio API key |
-| `META_ACCESS_TOKEN` | Secret | GitHub Actions secret, local `.env` | Sweep step, the status step, the admin workflow's Answer step (`admin why`, `admin add-account`, the status), `discover`, `refresh-token` | Non-expiring Page token (section 3.1) |
+| `GEMINI_API_KEY` | Secret | GitHub Actions secret, local `.env` | Sweep step, "Read the accounts' stories" step, `discover`, `admin bakeoff` | Google AI Studio API key |
+| `META_ACCESS_TOKEN` | Secret | GitHub Actions secret, local `.env` | Sweep step, "Read the accounts' stories" step, the status step, the admin workflow's Answer step (`admin why`, `admin add-account`, the status), `discover`, `refresh-token` | Non-expiring Page token (section 3.1) |
 | `IG_USER_ID` | Secret | GitHub Actions secret, local `.env` | The same as `META_ACCESS_TOKEN` | Id of our Instagram professional account |
 | `META_APP_ID`, `META_APP_SECRET` | Secret | Local `.env` only | `refresh-token` | Never on GitHub: only the token command needs them |
 | `APP_PRIVATE_KEY` | Secret | GitHub Actions secret (the `.pem` file stays in `private/`) | "Get a token" step | pa-bailar-bot's private key, used to mint a short-lived installation token |
@@ -314,6 +314,7 @@ sequenceDiagram
     participant R as Actions runner (backend)
     participant IG as Instagram Graph API
     participant G as Gemini API
+    participant SR as Story readers
     participant M as Images repository
     participant S as Site repository
     participant HC as healthchecks.io
@@ -339,6 +340,10 @@ sequenceDiagram
         end
     end
     R->>R: retention, write meta.json, health checks, run history
+    opt the evening sweep, Wednesday to Saturday (section 6.4)
+        R->>SR: the accounts' current stories (RapidAPI, then Apify)
+        R->>G: which announce an event, then their extraction
+    end
     R->>M: push new and changed images to main (pa-bailar-bot)
     opt events changed
         R->>S: push data/sweep-... branch, open PR (label data), enable auto-merge (pa-bailar-bot)
@@ -348,7 +353,7 @@ sequenceDiagram
     R->>GH: update the Sweep health issue (if warnings)
     alt a data PR was opened
         S->>S: ci passes, squash merge, deploy to Pages (images copied in)
-        R->>S: an owner's request waits for the merge (up to 20 min)
+        R->>S: wait for the merge (up to 20 min), merging it if GitHub didn't
     else nothing changed
         R->>S: start deploy.yml with checked_at (pa-bailar-bot)
     end
@@ -374,7 +379,7 @@ sequenceDiagram
   artifact kept a day. If it can't, it answers on the issue (an open `admin` issue by `jzamora5` only).
 - **`sweep`** (after `request` and `story-images`, or without them: neither failed), the steps below. Job
   limit: 115 minutes, for the longest run (a 20-minute wait for an earlier data PR, the 35-minute sweep, the 25-minute
-  stories, the 20-minute wait for its own PR; usual runs take 15 to 35 minutes): a job timeout would cancel the
+  stories, the 20-minute wait for its own PR; usual runs take a few minutes to 30, about 40 with a night's stories): a job timeout would cancel the
   state's save. Its output `delete_story` lists the screenshots to delete when the story is published.
 - **`story-cleanup`** (after a successful `sweep` with `delete_story`): deletes those screenshots from the
   Worker's KV, with its own identity token.
@@ -1722,7 +1727,8 @@ guide.
 - `ruff format --check`;
 - `mypy` (strict, with the Pydantic plugin) on `pa_bailar/` and the video toolkit's `media/tools/` (since 22 Oct
   2026; the toolkit's own environments' packages, numpy, librosa, faster-whisper and ACE-Step, have no stubs in CI);
-- `pytest`;
+- `pytest`, then again with the clock a week, a month and about four months ahead, on a Saturday at 23:30 Bogotá
+  (`CLOCK_AT`, `tests/shifted_clock.py`): a test that passes only on today's date fails on its own PR;
 - the admin page's Worker tests (`node --test "admin-web/test/*.test.mjs"`, Node 24);
 - and, in its own workflow `media-ci.yml`, the video toolkit: `npm ci`, `tsc --noEmit` and its Node tests
   (`media/tests`), only on pull requests that change `media/` outside `media/site-checks/` (its Python tests run
@@ -1758,7 +1764,7 @@ model of a role having its limits).
 | Risk | Mitigation |
 |---|---|
 | A compromised dependency reading the repository token during the sweep | No checkout keeps credentials (`persist-credentials: false`). The write token is only handed to the steps that write (the state save, an added account's branch, issues), and the App token is minted after the sweep |
-| Secrets exposed to steps that don't need them | The Gemini secrets (and Groq's and OpenRouter's) are only in the sweep step's environment; the Meta token and the Instagram user id, in the sweep step, the status step after it (`admin status --json`) and the admin workflow's Answer step (section 4). The Meta app secret isn't on GitHub at all |
+| Secrets exposed to steps that don't need them | Each key is only in the environment of the steps that use it: Gemini's, in the sweep and stories steps; Groq's and OpenRouter's, in the sweep step; the story readers', in the stories step; the Meta token and the Instagram user id, in the sweep and stories steps, the status step after them (`admin status --json`) and the admin workflow's Answer step (section 4). The Meta app secret isn't on GitHub at all |
 | A leaked cron-job.org token | Scope: start or cancel runs of this repository only, no code or secrets. `--days` is capped at 30, so a forced run can't spend the day's quotas on old posts. `concurrency` caps the runs at one running and one waiting. The admin inputs (`post_url`, `story`, `hide`) need an open `admin` issue by `jzamora5` and their exact shapes, and never reach shell code directly (the `request` job, section 5.2), so the token can't publish or hide anything or run commands |
 | The Meta token in error text | It's sent in the URL; `instagram.redact` removes it (and the app secret and exchanged tokens of `refresh-token`) from every error before logs, `status.json` or admin answers (section 8) |
 | Odd text in a link or a public page reaching files, accounts or issues | Post codes match ASCII letters, digits, `_` and `-` only (`patterns.POST_LINK`, like the site's `check-data.mjs`); a public page's author must be a valid username; the admin page only accepts a value that is one post link and nothing else (`POST_LINK` in `admin-web/public/patterns.js`, which the Worker imports: anchored at both ends, no spaces or new lines) |
@@ -1776,7 +1782,7 @@ model of a role having its limits).
 
 ## 14. Quotas and capacity
 
-With **about 130 followed accounts** (131 on 12 November 2026, `accounts.txt`) and three runs a day (3:00, 6:30 and 21:00 since
+With **about 130 followed accounts** (133 on 24 December 2026, `accounts.txt`) and three runs a day (3:00, 6:30 and 21:00 since
 9 Oct 2026; each account read about once a day, quiet, occasional, unproductive and dormant ones less often:
 section 5, "Whose turn it is"):
 
@@ -1787,8 +1793,8 @@ section 5, "Whose turn it is"):
 | Groq (last resort) | 1,000 requests and 200,000 tokens / day; 8,000 tokens / minute (budget: 900 and 180,000) | Only when Flash and Flash-Lite are out, extractions only: about 7,250 tokens each (one image) | 0 on a normal day | About 24 extractions a day (180,000 / 7,250); the minute's 8,000 tokens fit one, so each waits for the one before (up to 60 s): one a minute |
 | OpenRouter free models (last resort) | 50 / day without credit, 20 / minute (budget: 40) | Only when Gemini and Groq are out | 0 on a normal day | Small, and often busy upstream |
 | Gemini Flash (two for extraction, one older for provisional reads) | 20 / day each (36 usable for extraction, 18 more provisional; 3.7 and 3.5 Flash left the pool on 9 Oct 2026: deprecated, answered by 3.8 and 3.6) | 1 per post that announces events, plus upgrades of provisional posts | All of it most days: about 40–70 posts a day announce events, the rest are read provisionally (by the older Flash or Flash-Lite) | The binding limit, but it loses no events: the overflow is read provisionally and shown. The three sweeps share one quota day (midnight Pacific: 2:00 Bogotá, 3:00 in the Pacific's winter), 3:00 first, so a sweep leaves each later one an equal share (`flash_reserve`: the 3:00 one keeps two thirds of each model's 18, the 6:30 one a third; 12 of the 36 per sweep, and what one leaves unused passes on to the next), and spare requests re-read provisional posts after every account is read, the soonest events first (`Sweep._upgrade_by_urgency`; the owner, 6 Oct 2026); Flash's second opinion on posts the triage ruled out (section 6.2) took a fixed share before them from 22 Oct 2026, and is off since 12 Nov (the owner: its requests go to the upgrades). A provisional post of an event not over yet is reached wherever it is: a turn's read of its account goes back to it, and up to 10 accounts not read that run are read for such posts alone (section 7.2; 17 Oct 2026: until then the 6:30 sweep, which since read-ahead usually reads no account, left its share unused); not one those reads missed 3 times in a row, nor one whose events Flash read through another post (22 Oct 2026). A post whose events are over leaves the line once it leaves the lookback, so the backlog doesn't grow without end. Batched extraction (`GEMINI_BATCH_POSTS`, off by default; section 7.2) reads an account's posts two or three per request: on the records of 9 Oct 2026 about 19% (two) or 30% (three) fewer extraction requests, the posts confirmed alone included |
-| GitHub Actions minutes (backend, public since 6 Oct 2026) | Unlimited | 15–30 min (measured 6 Oct 2026: Gemini's pacing and busy retries, Instagram; no longer waiting for the data PR, #124) | ~50–75 (three runs) | Free. Before (private: 2,000 a month), about 1,100–1,500 a month went to the sweeps, plus ci on pull requests |
-| GitHub Actions minutes (public site repository) | Unlimited | ci + deploy, ~2 min | | |
+| GitHub Actions minutes (backend, public since 6 Oct 2026) | Unlimited | 1–30 min, about 40 with a night's stories (measured 18–24 Dec 2026: the accounts due, Gemini's pacing and busy retries, and since 5 Dec the wait for its own data PR) | ~15–75 (three runs) | Free. Before (private: 2,000 a month), about 1,100–1,500 a month went to the sweeps, plus ci on pull requests |
+| GitHub Actions minutes (public site repository) | Unlimited | ci + deploy, ~7 min when events changed | | |
 | RapidAPI (the accounts' stories) | 1,000 requests a month, a hard limit | Four nights a week: about 25 requests, and about 135 on Thursday | About 910 a month | Small: a month with five Thursdays needs about 1,050, and Apify takes the rest (section 6.4) |
 | Apify (their backup) | $5 of credit a month, about 700 accounts | The accounts RapidAPI couldn't read, or has no room for | A few | Room for new accounts, and about five full nights if RapidAPI goes |
 | cron-job.org | Unlimited jobs | 1 call | 3 | |
@@ -1816,11 +1822,9 @@ spent only on the few that announce events.
 | cron-job.org email with HTTP `404` | Workflow file renamed, or the token can't see the repository | Fix the URL or the token's repository access |
 | healthchecks.io "DOWN", **no ping** | No run started: cron-job.org disabled, or GitHub accepted the call but never ran it | Check cron-job.org's history and the Actions page. Start a run with *Run workflow* |
 | Warning: no sweep at a scheduled time on the last 2 days | Its cron-job.org job stopped: an expired token (cron-job.org emails a `401`), or the job paused | Check the job's history in cron-job.org; replace the token in all three jobs if it expired (section 3.4). Meanwhile the next sweep reads what the missed one would have |
-| Warning: no sweep at 06:30 or 21:00 on the last 2 days | The cron-job.org job was disabled or its token expired | cron-job.org's history; see the rows above |
 | healthchecks.io "DOWN", **failure ping** | The run failed: open the run log linked in the ping body | See the next rows |
 | "Instagram token invalid" | The Page token was revoked (for example, a Facebook password change) | Section 12.2: `refresh-token`, then update the `META_ACCESS_TOKEN` secret |
 | "Every account failed" | Something besides the rate limit broke every call (the Graph API version retired, a permission removed from the Meta app) | Read the errors in the log. Check the app in Meta for Developers. Raise `GRAPH_API_URL`'s version if Meta retired it |
-| "The data PR did not merge within 20 minutes" | The site's `ci` failed on the data (`check-data.mjs`), or GitHub was slow | Open the PR in the site repository and read `ci`. A contract mismatch means `models.py` and the site's `check-data.mjs` / `types.ts` disagree: fix both |
 | Warning: `@account` couldn't be read in 3 runs | Renamed, made private, or switched to a personal account | Check on Instagram. Update or remove the line in `accounts.txt` |
 | Warning: Instagram's hourly quota in 3 runs | Too many accounts, Meta slow (the notice's seconds a read, the dashboard's), or `discover` running at sweep times | Reduce `discover` runs. If Meta is slow, nothing to do: the accounts not reached go first next sweep. If it lasts, more tiers or fewer accounts (section 5) |
 | Warning: backlog stuck | Gemini's free quota is too small for the posts coming in | Lower `POSTS_PER_ACCOUNT`, remove inactive accounts, or check AI Studio's current limits and update `MODEL_LIMITS` |
@@ -1828,7 +1832,7 @@ spent only on the few that announce events.
 | "Gemini API key doesn't work" (the run fails) | The key was revoked, expired or deleted | Create a key in Google AI Studio and update `GEMINI_API_KEY` (`.env` and the GitHub secret). No post was marked: they're read on the next run (`GeminiKeyError`) |
 | "The data PR wasn't opened" (a warning; the run fails at step 9 or 10) | The App token couldn't be minted (key revoked, App uninstalled), or GitHub's API or the push failed | Fix the cause (section 4: `APP_ID`, `APP_PRIVATE_KEY`, the App's installation). Nothing is lost: the run kept this run's posts unread, so the next run reads them again and opens the PR. The run's artifact `site-data-<run id>` (14 days) holds the events and flyers it had, if you'd rather open the PR by hand |
 | Warning: data that never reached the site (or PB Admin's ⚠️ "Datos publicados") | A data PR whose `ci` failed and that step 1b didn't stop on, or one closed without merging. If the sweep it names failed to open its PR ("The data PR wasn't opened"), nothing is lost: the next sweep read its posts again, and the warning goes once that sweep's PR merges | Open the site repository's open `data` PRs (the link in the warning): read `ci`, fix the data or the contract (`models.py` against `check-data.mjs` / `types.ts`) and merge them, oldest first. A PR that now conflicts (later data merged past it) can't merge: close it, and bring its events back by re-reading its posts (PB Admin's "Volver a leer"; the PR's diff of `events.json` lists them), since they're marked as analyzed |
-| "The data PR did not merge within 20 minutes" (the run fails at step 13), then "A data PR hasn't merged" (the next run fails at step 1b) | The data PR's `ci` failed, or it took more than 20 minutes (step 1b already set it to merge itself again if GitHub had turned that off) | Open it in the site repository: fix what `ci` says and merge it (or merge it if it just needed time). Sweeps resume on the next run |
+| "The data PR did not merge within 20 minutes" (the run fails at step 13), then "A data PR hasn't merged" (the next run fails at step 1b) | The data PR's `ci` failed, or it took more than 20 minutes (step 1b already set it to merge itself again if GitHub had turned that off) | Open it in the site repository: fix what `ci` says and merge it (or merge it if it just needed time). A contract mismatch means `models.py` and the site's `check-data.mjs` / `types.ts` disagree: fix both. Sweeps resume on the next run |
 | Warning: accounts' stories unread on 3 nights in a row | A reader (section 3.11) changed, closed or refused the key, or its free plan ended | The night's `problems` in `stories.json`, or the step's log, say what it answered. Check the reader's page and its free plan; if one is gone, delete its secret (the other goes on alone) or replace it in `story_readers.py`. To turn the stories off: delete both secrets |
 | An event from a story is wrong, or shows twice | A misread story, or two flyers taken for two events | "Ocultar historia" or "Ocultar" (ADMIN.md): it doesn't come back. `stories.json`'s last nights and the step's log say what was compared |
 | Notice: the last resort was used | Gemini's daily quotas ran out (a backlog of new accounts) | Nothing to do: its reads are provisional and Flash upgrades them. If it happens every day, see "backlog stuck" |
