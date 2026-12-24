@@ -5,6 +5,7 @@ and keeping one identity per post (the API's id, or public-<id> when it was read
 import logging
 import re
 import time
+from collections import Counter
 from collections.abc import Mapping
 from datetime import datetime, timedelta
 from typing import Any, NamedTuple, cast
@@ -271,9 +272,9 @@ class SweepBase:
         # An event is a bar's when its account is one now (accounts.txt): marking or unmarking an account updates
         # its stored events too.
         self.events = [self._as_bar_says(event) for event in stored if event.id not in self.hidden]
+        self.archived = storage.load_archived_events()
         self.events = [
-            self._at_its_bar(event.account, event) if announced_only_in_stories(event) else event
-            for event in self.events
+            self._as_its_account(event) if announced_only_in_stories(event) else event for event in self.events
         ]
         self.processed = storage.load_processed_posts()
         self._merge_duplicates()
@@ -300,10 +301,23 @@ class SweepBase:
             styles = own or (caption if len({style_family(style) for style in caption}) == 1 else [])
         else:
             styles = styles_in_text(f"{event.title} {post.get('caption') or ''}")
-        styles = styles or self._usual_styles(account)
-        if not styles:
+        if styles:
+            return _with_doubt(event.model_copy(update={"styles": styles}), GUESSED_STYLES_DOUBT)
+        if post["media_type"] == "STORY" and names_another_account(event, account):
+            return event  # maybe not one of its own nights (_as_its_account says the same)
+        return self._in_its_style(account, event)
+
+    def _in_its_style[E: EventDetails](self, account: str, event: E) -> E:
+        """An event without styles gets its account's usual one (_usual_styles), if it has one."""
+        styles = [] if event.styles else self._usual_styles(account)
+        return _with_doubt(event.model_copy(update={"styles": styles}), GUESSED_STYLES_DOUBT) if styles else event
+
+    def _as_its_account(self, event: StoredEvent) -> StoredEvent:
+        """A stored event only stories announce, with the place and the style its story didn't give (_at_its_bar,
+        _in_its_style): no later run reads the story again, and the account may have too few events until later."""
+        if names_another_account(event, event.account):
             return event
-        return event.model_copy(update={"styles": styles, "doubts": [*event.doubts, GUESSED_STYLES_DOUBT]})
+        return self._in_its_style(event.account, self._at_its_bar(event.account, event))
 
     def _as_bar_says(self, event: StoredEvent) -> StoredEvent:
         """A stored event as its account's options say now: `bar` follows accounts.txt, and a bar's social is a
@@ -335,20 +349,25 @@ class SweepBase:
         return event if kind == event.event_type else event.model_copy(update={"event_type": kind})
 
     def _usual_styles(self, account: str) -> list[str]:
-        """The styles nearly all of an account's stored events share (at least 3 events, 80% of them): a bachata
-        school's bachata. Empty when the account is varied or new. Only styles a model read count, not guessed ones."""
-        events = [
-            event
-            for event in self.events
+        """The styles nearly all of an account's events share, the archived ones too (at least 3 events, 80% of them):
+        a bachata school's bachata. When they only share a family (salsa, salsa caleña), the family: "salsa". Empty when
+        the account is varied or new. Only styles a model read count, not guessed ones."""
+        read = [
+            event.styles
+            for event in [*self.archived, *self.events]
             if event.account == account and event.styles and GUESSED_STYLES_DOUBT not in event.doubts
         ]
-        if len(events) < config.USUAL_MIN_EVENTS:
+        if len(read) < config.USUAL_MIN_EVENTS:
             return []
-        counts: dict[str, int] = {}
-        for event in events:
-            for style in event.styles:
-                counts[style] = counts.get(style, 0) + 1
-        return [style for style, count in counts.items() if count >= config.USUAL_SHARE * len(events)]
+
+        def shared(each: list[set[str]]) -> list[str]:
+            counts = Counter(name for names in each for name in sorted(names))
+            return [name for name, count in counts.items() if count >= config.USUAL_SHARE * len(each)]
+
+        styles = shared([set(styles) for styles in read])
+        families = shared([{style_family(style) for style in styles} for styles in read])
+        covered = {style_family(style) for style in styles}
+        return styles + [family for family in families if family not in covered]
 
     def _is_bar(self, account: str) -> bool:
         return self.options.get(account, AccountOptions()).bar

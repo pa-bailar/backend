@@ -228,6 +228,15 @@ def archive_events(events: list[StoredEvent]) -> int:
     return len(events)
 
 
+def load_archived_events() -> list[StoredEvent]:
+    """Every archived event, of every year: what an account's past ones say of it (Sweep._usual_styles)."""
+    return [
+        event
+        for path in sorted(config.ARCHIVE_DIR.glob("*.json"))
+        for event in _events_adapter.validate_python(read_json(path, []))
+    ]
+
+
 def _archive_flyer(flyer: str | None) -> str | None:
     """The archive's small copy of a flyer (made once), as a path relative to data/. None without the flyer file or
     when it can't be read: the record is archived all the same, and one bad file never stops the run's clean-up."""

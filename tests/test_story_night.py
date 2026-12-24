@@ -31,7 +31,7 @@ from pa_bailar.models import (
     StoryGlance,
     StoryNightRecord,
 )
-from pa_bailar.normalize import GUESSED_PLACE_DOUBT
+from pa_bailar.normalize import GUESSED_PLACE_DOUBT, GUESSED_STYLES_DOUBT
 from pa_bailar.pipeline import Sweep, story_night, twins, unproductive_accounts
 from pa_bailar.pipeline.sweep import missed_as_past, overdue_by_account
 from pa_bailar.story_readers import INSTAGRAM_EPOCH_MS, AccountStories, ReaderError, ReaderSpentError, StoryItem
@@ -397,6 +397,50 @@ def test_a_deduced_place_never_completes_one_that_was_read():
     known = stored("e", "bar", [media("p1")], venue=None, address="Calle 1 # 2-3")
     merged = merge_into(known, extracted(**LA_DIEZ, doubts=[GUESSED_PLACE_DOUBT]), media("story-1", "STORY"))
     assert place_of(merged) == (None, "Calle 1 # 2-3", None) and GUESSED_PLACE_DOUBT not in merged.doubts
+
+
+def danced_before(*styles: list[str], archived: int = 0, account: str = "bar") -> None:
+    """Past nights of the account, one per list of styles; the first `archived` of them no longer on the site."""
+    nights = [
+        stored(f"noche-{number}", account, [media(f"p{number}")], title=f"Noche {number}", styles=named)
+        for number, named in enumerate(styles, 1)
+    ]
+    storage.archive_events(nights[:archived])
+    storage.save_events(nights[archived:])
+
+
+@pytest.mark.parametrize(
+    ("before", "archived", "details", "styles"),
+    [
+        ([["salsa"], ["salsa caleña"], ["salsa en línea"]], 0, {}, ["salsa"]),  # different, but all salsa
+        ([["salsa caleña"]] * 3, 0, {}, ["salsa caleña"]),  # the exact one when they share it
+        ([["salsa"], ["salsa"], ["salsa caleña"]], 2, {}, ["salsa"]),  # its nights of months ago count
+        ([["salsa"], ["salsa caleña"], ["bachata"]], 0, {}, []),  # a varied one
+        ([["salsa"], ["salsa caleña"]], 1, {}, []),  # too few to tell
+        ([["salsa"], ["salsa caleña"], ["salsa"]], 0, {"styles": ["bachata"]}, ["bachata"]),  # never over a reading
+        ([["salsa"], ["salsa caleña"], ["salsa"]], 0, {"contact": "@chaney_plaza"}, []),  # at another's tonight
+    ],
+)
+def test_a_story_without_a_style_gets_its_accounts_family(before, archived, details, styles):
+    """@ladiezluxury_outlet's "Gran rumba de aguinaldos" (23 Dec 2026): the salsa filter missed a salsa bar's night."""
+    danced_before(*before, archived=archived)
+    event = tonights(**{"styles": []} | details)
+    assert event.styles == styles
+    assert (GUESSED_STYLES_DOUBT in event.doubts) == bool(styles and "styles" not in details)
+
+
+def test_an_event_already_on_the_site_gets_its_accounts_style_on_the_next_run():
+    danced_before(["salsa"], ["salsa"], ["salsa caleña"], archived=2)
+    known = {"date": PARTY_DAY, "styles": []}
+    here = stored("aguinaldos", "bar", [media("story-1", "STORY")], title="Aguinaldos", **known)
+    elsewhere = stored("golazo", "bar", [media("story-2", "STORY")], title="Golazo", contact="@chaney_plaza", **known)
+    storage.save_events([*events(), here, elsewhere])
+    follow("bar bar")
+    sweep(FakeGemini())
+    saved = {event.id: event for event in events()}
+    assert saved["aguinaldos"].styles == ["salsa"] and saved["golazo"].styles == []
+    sweep(FakeGemini())
+    assert {event.id: event for event in events()} == saved  # once
 
 
 def test_not_a_night_or_no_key_does_nothing(monkeypatch):
