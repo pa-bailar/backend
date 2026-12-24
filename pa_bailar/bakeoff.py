@@ -337,6 +337,27 @@ class Score:
         return sum(same for same, _ in self.fields.values()), sum(compared for _, compared in self.fields.values())
 
 
+def _paired(references: list[dict[str, Any]], answered: list[dict[str, Any]]) -> dict[int, dict[str, Any]]:
+    """Each of Flash's events (by its place) with the model's event that is it: on its date, the most title words in
+    common first, and none twice (one answer counted for every event of its day until 24 Dec 2026)."""
+    candidates = sorted(
+        (
+            (len(_words(answer.get("title")) & _words(reference.get("title"))), place, index)
+            for place, reference in enumerate(references)
+            for index, answer in enumerate(answered)
+            if answer.get("date") == reference["date"]
+        ),
+        key=lambda item: (-item[0], item[1], item[2]),
+    )
+    pairs: dict[int, dict[str, Any]] = {}
+    used: set[int] = set()
+    for _, place, index in candidates:
+        if place not in pairs and index not in used:
+            pairs[place] = answered[index]
+            used.add(index)
+    return pairs
+
+
 def score(picks: list[Item], cache: dict[str, Any]) -> Score:
     """A model's cached answers against Flash's events, over every picked post."""
     result = Score()
@@ -346,22 +367,21 @@ def score(picks: list[Item], cache: dict[str, Any]) -> Score:
             result.errors += 1
             continue
         result.seconds.append(entry["seconds"])
-        answered = [event for event in entry["answer"]["events"] if not event.get("is_recurring")]
-        for reference in item["events"]:
-            same_day = [event for event in answered if event.get("date") == reference["date"]]
-            if not same_day:
+        left = [event for event in entry["answer"]["events"] if not event.get("is_recurring")]
+        pairs = _paired(item["events"], left)
+        for index, reference in enumerate(item["events"]):
+            if (best := pairs.get(index)) is None:
                 result.missed += 1
                 result.notes.append(f"missed {reference['id']}")
                 continue
             result.found += 1
-            best = max(same_day, key=lambda event: len(_words(event.get("title")) & _words(reference.get("title"))))
             for name, same in compare(reference, best).items():
                 counts = result.fields.setdefault(name, [0, 0])
                 counts[0] += same
                 counts[1] += 1
                 if not same and name in ("start_time", "prices", "sessions", "end_date"):
                     result.notes.append(f"{reference['id']} {name}: Flash {reference.get(name)} vs {best.get(name)}")
-        result.extra += max(0, len(answered) - len(item["events"]))
+        result.extra += len(left) - len(pairs)
     return result
 
 
