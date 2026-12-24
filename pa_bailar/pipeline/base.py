@@ -519,6 +519,7 @@ class SweepBase:
         gone = self._gives_way(set(twins.unsure.values()))
         stories = {item.post_id for event in gone for item in event.media} & self.processed.keys()
         records_before = {story: self.processed[story].model_copy(deep=True) for story in stories}
+        hidden_before = dict(self.hidden)  # a post can bring one back (_add_event)
         try:
             self.events = detach_post(self.events, post["id"])
             self._give_way(gone, post)
@@ -554,6 +555,7 @@ class SweepBase:
         except BaseException:
             self.events = events_before
             self.processed |= records_before
+            self.hidden = hidden_before
             raise
         self._note_changes(
             account,

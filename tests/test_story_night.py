@@ -16,7 +16,7 @@ from PIL import Image, ImageDraw
 from pa_bailar import changes, config, health, status, storage, stories
 from pa_bailar.commands import stories as command
 from pa_bailar.external import ExternalReport
-from pa_bailar.gemini import ExtractionError, GeminiKeyError, OutOfTimeError, QuotaExhaustedError
+from pa_bailar.gemini import ExtractionError, GeminiKeyError, OutOfTimeError, QuotaExhaustedError, RejectedRequestError
 from pa_bailar.health import review_reasons
 from pa_bailar.merging import known_by_title, merge_into
 from pa_bailar.models import (
@@ -113,6 +113,8 @@ class FakeGemini:
         self.busy_once: set[str] = set()  # "glance", "read", "same": fails the first time only
         self.busy_looks = 0  # so many looks fail
         self.wait: float | None = 0.0
+        self.busy_alone = 0  # so many looks at one story by itself fail
+        self.refuses: str | None = None  # the picture (its key in PICTURES) Gemini refuses to look at
 
     def _maybe_busy(self, step: str) -> None:
         if step in self.busy_once:
@@ -130,6 +132,13 @@ class FakeGemini:
         if self.fail_glance:
             raise self.fail_glance
         self._maybe_busy("glance")
+        if self.busy_alone and len(shown) == 1:
+            self.busy_alone -= 1
+            raise ExtractionError("503")
+        if self.refuses and any(
+            stories.image_hash(image) == stories.image_hash(PICTURES[self.refuses]) for _, image in shown
+        ):
+            raise RejectedRequestError("blocked the answer (SAFETY)")
         if self.busy_looks:
             self.busy_looks -= 1
             raise ExtractionError("503")
@@ -585,6 +594,41 @@ def test_many_stories_are_looked_at_in_batches():
     gemini = FakeGemini()
     sweep(gemini).read_stories([FakeReader(found={"bar": [story(n, hours_ago=n) for n in range(1, 12)]})])
     assert [count for _, count, _ in gemini.glanced] == [8, 3]
+
+
+def test_a_story_gemini_refuses_doesnt_hide_the_accounts_others():
+    """Gemini refuses a whole request for one picture (its safety filter): the account's other stories are looked at
+    one by one, and the refused one isn't asked about again."""
+    follow("bar bar")
+    refused = shows(1, seed=1)
+    gemini = FakeGemini({shows(2, seed=2): [party()]})
+    gemini.refuses = refused
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1), story(2)]})])
+    assert [event.title for event in events()] == [party().title] and record.unread == 0
+    assert [count for _, count, _ in gemini.glanced] == [2, 1, 1]
+
+
+def test_a_busy_moment_after_a_refusal_is_still_tried_again():
+    follow("bar bar")
+    refused = shows(1, seed=1)
+    gemini = FakeGemini({shows(2, seed=2): [party()]})
+    gemini.refuses, gemini.busy_alone = refused, 1  # the first story asked by itself: a 503
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1, hours_ago=2), story(2, hours_ago=4)]})])
+    assert [event.title for event in events()] == [party().title] and record.unread == 0
+
+
+def test_a_gemini_that_refuses_everything_leaves_the_accounts_unread_and_the_quota_alone():
+    accounts = [f"cuenta{number}" for number in range(8)]
+    follow(*accounts)
+    found = {name: [story(2 * n, name), story(2 * n + 1, name)] for n, name in enumerate(accounts)}
+    for number in range(16):
+        shows(number, seed=number + 1)
+    gemini = FakeGemini()
+    gemini.fail_glance = RejectedRequestError("400")
+    record = sweep(gemini).read_stories([FakeReader(found=found)])
+    assert record.unread == 8
+    alone = [count for _, count, _ in gemini.glanced if count == 1]
+    assert len(alone) == 2 * config.STORY_SPLITS_PER_NIGHT
 
 
 # ---------- never twice ----------
@@ -1072,6 +1116,23 @@ def test_an_event_that_gave_way_is_whole_again_when_the_post_fails(monkeypatch):
     [event] = run.events
     record = run.processed[event.media[0].post_id]
     assert (record.outcome, record.event_ids) == ("event", [event.id]) and run.stats.changes == {}
+
+
+def test_an_event_hidden_by_hand_stays_hidden_when_the_post_that_brings_it_back_fails(monkeypatch):
+    """The event is put back as it was (off the site): so is its place among the hidden ones."""
+    follow("bar bar")
+    publish_story(party(start_time="21:00"))
+    hide_its_story()
+    hidden = storage.load_hidden_events()
+    run = sweep(FakeGemini())
+
+    def fail(*args, **kwargs):
+        raise RuntimeError("boom")
+
+    monkeypatch.setattr(run, "_record_processed", fail)
+    with pytest.raises(RuntimeError):
+        store_post(run, "bar", party(start_time="21:00"))
+    assert run.events == [] and run.hidden == hidden
 
 
 def test_a_first_reader_that_hangs_leaves_time_for_the_backup(monkeypatch):
