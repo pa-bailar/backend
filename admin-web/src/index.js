@@ -238,11 +238,16 @@ async function createRequest(request, session, env) {
     `### Acción\n\n${ACTIONS[action]}`,
     `### Enlace\n\n${POST_ACTIONS.has(action) ? cleanLink : "_No response_"}`,
     `### Cuenta\n\n${cleanAccount ? `@${cleanAccount}` : "_No response_"}`,
-    "_Desde la página de administración._",
-  ].join("\n\n");
+  ];
+  return openRequest(`${ACTIONS[action]}${subject ? `: ${subject}` : ""}`, body, session, env);
+}
+
+/** The request as an issue in the admin inbox: `body`, its fields, and the line that says where it came from. */
+async function openRequest(title, body, session, env) {
+  const text = [...body, "_Desde la página de administración._"].join("\n\n");
   const response = await github(`/repos/${env.REPO}/issues`, session.access_token, undefined, {
     method: "POST",
-    body: JSON.stringify({ title: `${ACTIONS[action]}${subject ? `: ${subject}` : ""}`, body, labels: ["admin"] }),
+    body: JSON.stringify({ title, body: text, labels: ["admin"] }),
   });
   if (!response.ok) return githubError(response, " al crear el pedido");
   const issue = await response.json();
@@ -255,14 +260,8 @@ async function createHideEventRequest(fields, session, env) {
   if (event.length > EVENT_ID_MAX || !EVENT_ID.test(event)) {
     return Response.json({ error: "Ese evento no es válido." }, { status: 400 });
   }
-  const body = [`### Acción\n\n${ACTIONS["hide-event"]}`, `### Evento\n\n${event}`, "_Desde la página de administración._"];
-  const response = await github(`/repos/${env.REPO}/issues`, session.access_token, undefined, {
-    method: "POST",
-    body: JSON.stringify({ title: `${ACTIONS["hide-event"]}: ${event}`, body: body.join("\n\n"), labels: ["admin"] }),
-  });
-  if (!response.ok) return githubError(response, " al crear el pedido");
-  const issue = await response.json();
-  return Response.json({ number: issue.number, url: issue.html_url });
+  const body = [`### Acción\n\n${ACTIONS["hide-event"]}`, `### Evento\n\n${event}`];
+  return openRequest(`${ACTIONS["hide-event"]}: ${event}`, body, session, env);
 }
 
 /** "Agregar historia" (the uploaded screenshots' ids, @cuenta and notes) or "Ocultar historia" (its id). */
@@ -290,14 +289,7 @@ async function createStoryRequest(action, fields, account, session, env) {
     title = `${ACTIONS[action]}: ${story}`;
     body = [`### Acción\n\n${ACTIONS[action]}`, `### Historia\n\n${story}`];
   }
-  const text = [...body, "_Desde la página de administración._"].join("\n\n");
-  const response = await github(`/repos/${env.REPO}/issues`, session.access_token, undefined, {
-    method: "POST",
-    body: JSON.stringify({ title, body: text, labels: ["admin"] }),
-  });
-  if (!response.ok) return githubError(response, " al crear el pedido");
-  const issue = await response.json();
-  return Response.json({ number: issue.number, url: issue.html_url });
+  return openRequest(title, body, session, env);
 }
 
 // ---------- story screenshots: uploads (KV) ----------
