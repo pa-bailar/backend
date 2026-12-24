@@ -139,7 +139,8 @@ squash-merged pull requests that pass `ci`, force pushes and deletion blocked, n
 Settings → Secrets and variables → Actions:
 - Secrets: `GEMINI_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID`, `APP_PRIVATE_KEY` (the pa-bailar-bot
   App's private key), and optionally `HEALTHCHECK_URL`, `GROQ_API_KEY` and `OPENROUTER_API_KEY` (the last
-  resort when Gemini runs out: without them it's never used).
+  resort when Gemini runs out: without them it's never used), `RAPIDAPI_KEY` and `APIFY_TOKEN` (the readers of
+  the accounts' stories: without both, stories aren't read).
 - Variables: `APP_ID` (the pa-bailar-bot App's id), and optionally `GEMINI_LITE_ONLY` (`1`: Flash-Lite also
   extracts, as final results, for when Flash isn't available to the key) and `GEMINI_BATCH_POSTS` (`2` or `3`: an
   account's posts read that many per extraction request, to stretch Flash's quota; unset or `1`: one each, the
@@ -191,6 +192,7 @@ compared with the previous runs, kept in `run_history.json` on the `sweep-state`
   - a scheduled time (3:00, 6:30, 21:00) with no sweep two days in a row: its trigger stopped;
   - an earlier sweep's data that never reached the site (the site's data older than a sweep that changed events,
     by more than an hour): its data PR didn't merge;
+  - most accounts' stories unread on 3 story nights in a row: a reader changed, or its key or free plan ended;
   - a backlog of pending posts that doesn't go down over 4 runs;
   - a week of posts without a single event.
 - **Notices** are worth knowing but need nothing yet:
