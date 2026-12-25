@@ -82,6 +82,8 @@ cremadeajiaco
 parchexbogota  solo:salsa,bachata,merengue,kizomba,tango
 # Festival Internacional Casinea: Cuban dances and salsa, 10th edition 13-16 Nov 2026, organized by iledanza.
 casineafest
+# Trasnochando Milonga: Thursday tango milongas in Bogotá with guest teachers (hashtag trial, 24 Dec 2026).
+trasnochandomilonga
 # Discovery, 4 Oct 2026:
 # Wiwi: organizes bailatones (dance marathons) in Bogotá.
 soywiwioficial
@@ -141,6 +143,8 @@ la33orquesta
 fernandoespanadj
 # La Nena Magdalena: Bogotá salsa and tropical DJ and selector; announces her parties.
 lanenamagdalena
+# Alex Rebambaramba: musician; announces his salsa shows in Bogotá (hashtag trial, 24 Dec 2026).
+alexrebambaramba
 
 # Added with the admin tools (admin add-account, sweep --post)
 jaleocompetencia_
@@ -182,6 +186,7 @@ restaurantecasadecitas  bar  # Peruvian restaurant with live music and rumba
 ladiezluxury_outlet     bar  # Night venue focused on salsa music and dancing
 quemaquequema           bar  # Restaurant-bar with live music and salsa
 salsaalperreo           bar  # Salsa al Perreo Bar (the owner, 5 Dec 2026)
+ramonabogota            bar  # Salsa bar (Calle 45 # 15-18) (hashtag trial, 24 Dec 2026)
 
 # General bars, clubs and cultural spaces that also hold salsa or bachata nights: only those count. `solo:`: a
 # post whose caption names neither style is left out before any Gemini request.
