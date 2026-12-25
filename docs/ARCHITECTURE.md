@@ -828,6 +828,8 @@ flowchart TB
   isn't read further; not by its title when it lists several nights (a week's agenda), since the first one known says
   nothing of the others. An account followed for some styles only (`solo:`) needs one of them named in the story: a
   reggaeton night's flyer was read as salsa because the account's rules ask for it.
+  When Gemini refuses a request (its safety filter: one picture is enough), its stories are asked about one by one, for
+  a few requests a night (`STORY_SPLITS_PER_NIGHT`); an account refused whole counts as unread.
 - **The reading** is a post's (section 6.3): the same prompt, models, safeguards, merging and records, without a caption.
   Never the last resort, since no later run reads a story again (its record is never provisional). Its media item is a
   `STORY` whose `post_id` is Instagram's id in hex (`stories.instagram_story_id`), so "Ocultar historia" takes it too.

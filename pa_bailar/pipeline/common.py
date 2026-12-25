@@ -238,9 +238,6 @@ def story_doubts(event: ExtractedEvent, bar: bool) -> list[str]:
     return reasons
 
 
-PLACE_FIELDS = ("venue", "address", "area")
-
-
 def _agreed(values: Sequence[str], share: float) -> str | None:
     """The value at least this share of them are, whatever its accents and punctuation ("Calle 22 #01-26", "Calle 22 #
     01 - 26"), as it's written most often; None when they differ."""

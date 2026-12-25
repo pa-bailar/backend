@@ -228,6 +228,7 @@ STORY_ACTIVE_DAYS = 28  # an account is one of the first while a story of its an
 # says the same of an account without stories, a private one and one that doesn't exist).
 STORY_EMPTY_NIGHT_ACCOUNTS = 15
 STORY_IMAGES_PER_TRIAGE = 8  # an account's stories in one Flash-Lite request, to say which announce an event
+STORY_SPLITS_PER_NIGHT = 5  # of those Gemini refuses, asked again story by story: at most 40 requests more
 STORY_IMAGE_SIZE = (1080, 1920)
 # Two flyers whose hashes differ in at most this many bits (of 64) look the same. Never proof alone: a weekly flyer with
 # only its date changed differs in 0 (measured, 22 Dec 2026), so it counts only between events of the same day.

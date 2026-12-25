@@ -68,9 +68,20 @@ def test_scoring_counts_found_missed_extra_and_errors():
     answer = {"events": [flash_event("x", "a"), flash_event("y", "a", date="2026-12-01")]}
     cache = {"a": {"answer": answer, "seconds": 10}, "b": {"error": "busy"}}
     result = bakeoff.score(picks, cache)
-    assert (result.found, result.missed, result.extra, result.errors) == (1, 1, 0, 1)
+    # An event on a day Flash has none is extra, as on the test set, though the counts match.
+    assert (result.found, result.missed, result.extra, result.errors) == (1, 1, 1, 1)
     assert result.fields["date"] == [1, 1] and result.average_seconds == 10
     assert "found 1, missed 1" in bakeoff.score_text("groq:qwen/qwen3.8-27b", result)
+
+
+def test_one_answer_is_one_of_flashs_events_not_all_of_its_day():
+    """Three workshops on one Saturday read as one: one found and two missed, not three found (until 24 Dec 2026)."""
+    titles = ["Taller de heels", "Taller de salsa", "Taller de bachata"]
+    picks = [{"post_id": "a", "events": [{**flash_event(f"e{n}", "a"), "title": t} for n, t in enumerate(titles)]}]
+    answer = {"events": [{**flash_event("x", "a"), "title": "Taller de bachata"}]}
+    result = bakeoff.score(picks, {"a": {"answer": answer, "seconds": 1}})
+    assert (result.found, result.missed, result.extra) == (1, 2, 0)
+    assert result.fields["title"] == [1, 1]  # its own event's title, not the first of the day's
 
 
 # ---------- the test set (gold/) ----------
