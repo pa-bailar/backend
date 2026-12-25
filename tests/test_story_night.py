@@ -11,9 +11,11 @@ from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
+import requests
 from PIL import Image, ImageDraw
+from requests.structures import CaseInsensitiveDict
 
-from pa_bailar import changes, config, health, status, storage, stories
+from pa_bailar import changes, config, health, status, storage, stories, story_readers
 from pa_bailar.commands import stories as command
 from pa_bailar.external import ExternalReport
 from pa_bailar.gemini import ExtractionError, GeminiKeyError, OutOfTimeError, QuotaExhaustedError
@@ -34,7 +36,14 @@ from pa_bailar.models import (
 from pa_bailar.normalize import GUESSED_PLACE_DOUBT, GUESSED_STYLES_DOUBT
 from pa_bailar.pipeline import Sweep, story_night, twins, unproductive_accounts
 from pa_bailar.pipeline.sweep import missed_as_past, overdue_by_account
-from pa_bailar.story_readers import INSTAGRAM_EPOCH_MS, AccountStories, ReaderError, ReaderSpentError, StoryItem
+from pa_bailar.story_readers import (
+    INSTAGRAM_EPOCH_MS,
+    AccountStories,
+    RapidApiReader,
+    ReaderError,
+    ReaderSpentError,
+    StoryItem,
+)
 from tests.factories import extracted, media, stored
 
 BOGOTA = config.BOGOTA_TZ
@@ -517,6 +526,30 @@ def test_a_run_that_breaks_off_still_counts_as_a_failed_night():
     nights = storage.load_stories_state().nights
     assert [night.unread for night in nights] == [2, 2, 2]
     assert health.stories_findings(nights)[0].level == "warning"
+
+
+def test_a_burst_refused_at_the_start_doesnt_lose_the_night(monkeypatch):
+    """24 Dec 2026: RapidAPI refused some of the first four requests without saying what was left, and nobody else was
+    asked: 102 of 133 accounts unread, with 848 requests left. The real reader, its answers as they were."""
+    accounts = [f"cuenta{number}" for number in range(12)]
+    follow(*accounts)
+    asked: list[str] = []
+
+    def answer(status: int, body: dict, headers: dict[str, str]) -> SimpleNamespace:
+        return SimpleNamespace(status_code=status, headers=CaseInsensitiveDict(headers), json=lambda: body)
+
+    def get(url, params, **kwargs):
+        asked.append(params["url"])
+        if len(asked) in (2, 3, 4):
+            return answer(429, {"message": "Too many requests"}, {})
+        count = {"X-RateLimit-Requests-Remaining": "848", "X-RateLimit-Requests-Reset": "2499580"}
+        return answer(400, {"message": "The instagram page is private"}, count)
+
+    monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(story_readers.time, "sleep", lambda seconds: None)
+    record = sweep(FakeGemini()).read_stories([RapidApiReader("k")])
+    assert record.unread == 0 and record.read == {"rapidapi": 12} and record.problems == []
+    assert len(asked) == 12 + 3
 
 
 def test_a_spent_reader_isnt_asked_again(monkeypatch):

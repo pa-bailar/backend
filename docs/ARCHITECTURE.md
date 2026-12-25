@@ -857,8 +857,10 @@ flowchart TB
 - **A reader that hangs or fails** doesn't take the night: after 8 failures in a row, or 10 minutes, the rest of the
   accounts go to the backup (`STORY_READER_FAILURES`, `STORY_FIRST_READER_MINUTES`), and no Apify run starts that
   couldn't end in the night's time.
-- **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone. A
-  "too many requests" with some of the month left is asked again, not taken as the month's end.
+- **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone.
+- **RapidAPI's "too many requests"** is the month's end only when it says so (no requests left, or it names the quota).
+  Any other is asked again, for a little over a minute (`RAPIDAPI_RETRY_SECONDS`): on 24 Dec 2026 one that didn't say
+  what was left was taken as the end, and 102 of 133 accounts went unread.
 
 ---
 

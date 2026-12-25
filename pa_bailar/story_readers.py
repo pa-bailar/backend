@@ -123,17 +123,17 @@ class RapidApiReader:
 
     def _read(self, account: str) -> AccountStories:
         answer = self._ask(account)
-        if answer.status_code == 429 and self._has_some_left(answer):  # too many at once, not the month's end
-            time.sleep(config.RAPIDAPI_RETRY_SECONDS)
+        for wait in config.RAPIDAPI_RETRY_SECONDS:
+            if answer.status_code != 429 or self._month_is_over(answer):
+                break
+            time.sleep(wait)
             answer = self._ask(account)
         try:
             body = answer.json()
         except ValueError as error:
             raise ReaderError(type(error).__name__) from error
-        message = str(body.get("message") or body.get("error") or "") if isinstance(body, dict) else ""
-        if answer.status_code == 429 and self._has_some_left(answer):
-            raise ReaderError(f"429 {message}"[:120])
-        if answer.status_code in (401, 403, 429):
+        message = self._message(body)
+        if answer.status_code in (401, 403) or (answer.status_code == 429 and self._month_is_over(answer)):
             raise ReaderSpentError(f"{answer.status_code} {message}"[:120])
         if answer.status_code == 400 and _NO_STORIES in message:
             return AccountStories(account, [], sure=False)
@@ -156,9 +156,21 @@ class RapidApiReader:
         return answer
 
     @staticmethod
-    def _has_some_left(answer: requests.Response) -> bool:
+    def _message(body: Any) -> str:
+        return str(body.get("message") or body.get("error") or "") if isinstance(body, dict) else ""
+
+    @classmethod
+    def _month_is_over(cls, answer: requests.Response) -> bool:
+        """Whether a 429 is the month's end, and not too many requests at once: only when it says so, by its count or
+        naming the quota. One that said neither was taken as the end on 24 Dec 2026, with 848 left: 102 of the
+        night's 133 accounts went unread."""
         remaining = answer.headers.get("x-ratelimit-requests-remaining", "")
-        return remaining.isdigit() and int(remaining) > 0
+        if remaining.isdigit():
+            return int(remaining) == 0
+        try:
+            return "quota" in cls._message(answer.json()).lower()
+        except ValueError:
+            return False
 
     def _item(self, account: str, row: dict[str, Any]) -> StoryItem | None:
         image, media = row.get("thumb"), row.get("media")
