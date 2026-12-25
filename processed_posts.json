@@ -205,23 +205,6 @@
     "triage_checked": true,
     "upgrade_misses": 0
   },
-  "18132969967770613": {
-    "account": "mundanobaroficial",
-    "permalink": "https://www.instagram.com/p/Dfiuz6jtgjh/",
-    "processed_at": "2026-11-10T06:31:16-05:00",
-    "is_event_post": false,
-    "reason": "no menciona salsa ni bachata (la cuenta es solo para esos estilos)",
-    "model": "-",
-    "provisional": false,
-    "caption_hash": "43230114ae76aa05",
-    "outcome": "not_event",
-    "event_ids": [],
-    "detail": null,
-    "image_hashes": [],
-    "by_hand": false,
-    "triage_checked": false,
-    "upgrade_misses": 0
-  },
   "18086882636514728": {
     "account": "davidylauradancers",
     "permalink": "https://www.instagram.com/p/DffB1ZPDMft/",
