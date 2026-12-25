@@ -201,7 +201,9 @@ RAPIDAPI_STORIES_HOST = "instagram-downloader-scraper-reels-igtv-posts-stories.p
 RAPIDAPI_MONTHLY_REQUESTS = 1_000  # the free plan's hard limit; one request an account. Its answers say what's left
 RAPIDAPI_AT_ONCE = 4  # requests in parallel: each takes 4 to 13 s (22 Dec 2026)
 RAPIDAPI_TIMEOUT_SECONDS = 60
-RAPIDAPI_RETRY_SECONDS = 5  # before asking again after "too many requests" with some of the month left
+# Before each new try after a "too many requests" that isn't the month's end: over a minute in all, the longest window
+# of its limits short of the month. Refused requests don't count for the month (24 Dec 2026).
+RAPIDAPI_RETRY_SECONDS = (5, 20, 45)
 APIFY_STORIES_ACTOR = "lance_api~instagram-stories-highlights-scraper-api"
 APIFY_MONTHLY_USD = 5.0  # the free plan's monthly credit: it stops there, no card on the account
 APIFY_USD_PER_ACCOUNT = 0.007  # an account looked at, with stories or not; no charge per run (22 Dec 2026)

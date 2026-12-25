@@ -98,19 +98,39 @@ def test_rapidapis_failures(monkeypatch, answer, error):
     assert type(RapidApiReader("k").read(["a"])["a"]) is error
 
 
-def test_too_many_at_once_isnt_the_end_of_the_month(monkeypatch):
-    """A 429 with requests left is asked again; still refused, it's that account's failure, not the reader's end: taken
-    as the end, the whole night went to the backup, which has room for about 30 accounts."""
-    waited = []
+@pytest.mark.parametrize(
+    "busy",
+    [
+        Answer({"message": "Too many requests"}, 429, left(900)),
+        Answer({"message": "Too many requests"}, 429),  # 24 Dec 2026: without the count of what's left
+        Answer(ValueError("not JSON"), 429),
+    ],
+)
+def test_too_many_at_once_isnt_the_end_of_the_month(monkeypatch, busy):
+    """A 429 that doesn't say the month is over is asked again; still refused, it's that account's failure, not the
+    reader's end: taken as the end, the whole night went to the backup, which has room for about 30 accounts."""
+    waited: list[float] = []
     monkeypatch.setattr(story_readers.time, "sleep", waited.append)
-    busy = Answer({"message": "Too many requests"}, 429, left(900))
-    answers = [busy, Answer({"data": []}, headers=left(899)), busy, busy]
+    waits = list(config.RAPIDAPI_RETRY_SECONDS)
+    answers = [busy, Answer({"data": []}, headers=left(899)), *[busy] * (len(waits) + 1)]
     monkeypatch.setattr(requests, "get", lambda *a, **k: answers.pop(0))
     found = RapidApiReader("k").read(["a", "b"])
     assert isinstance(found["a"], AccountStories) and type(found["b"]) is ReaderError
-    assert waited == [config.RAPIDAPI_RETRY_SECONDS] * 2
-    answers = [Answer({"message": "MONTHLY quota"}, 429, left(0))]
-    assert type(RapidApiReader("k").read(["a"])["a"]) is ReaderSpentError and len(waited) == 2
+    assert waited == [waits[0], *waits] and not answers
+
+
+@pytest.mark.parametrize(
+    "over",
+    [
+        Answer({"message": "Too many requests"}, 429, left(0)),
+        Answer({"message": "You have exceeded the MONTHLY quota for Requests on your current plan"}, 429),
+    ],
+)
+def test_the_end_of_the_month_isnt_waited_for(monkeypatch, over):
+    waited: list[float] = []
+    monkeypatch.setattr(story_readers.time, "sleep", waited.append)
+    monkeypatch.setattr(requests, "get", lambda *a, **k: over)
+    assert type(RapidApiReader("k").read(["a"])["a"]) is ReaderSpentError and waited == []
 
 
 @pytest.mark.parametrize(
