@@ -1652,6 +1652,9 @@ flowchart TD
 - **Salsa bars and restaurants** are swept with `bar` after the name in `accounts.txt` (general bars and clubs
   with `bar solo:salsa,bachata`), so only their special nights count (section 6.1). The ones not swept stay at
   the end of the file as commented-out notes, with what discovery found about each.
+- **Hashtags aren't read** (the owner, 25 December 2026). A trial of about 8 days (13–24 December) read 74 posts and
+  found 2 dance events in Bogotá missing from the site, both at a venue already swept; most of the rest were in
+  other cities. Three accounts it turned up were added instead.
 
 ### 12.2 `refresh-token`: a Meta token that doesn't expire
 
@@ -1789,7 +1792,7 @@ model of a role having its limits).
 
 ## 14. Quotas and capacity
 
-With **about 130 followed accounts** (133 on 24 December 2026, `accounts.txt`) and three runs a day (3:00, 6:30 and 21:00 since
+With **about 130 followed accounts** (136 on 25 December 2026, `accounts.txt`) and three runs a day (3:00, 6:30 and 21:00 since
 9 Oct 2026; each account read about once a day, quiet, occasional, unproductive and dormant ones less often:
 section 5, "Whose turn it is"):
 
