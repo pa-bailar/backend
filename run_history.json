@@ -1,122 +1,5 @@
 [
   {
-    "finished_at": "2026-10-23T21:21:43-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/40052297352",
-    "started_at": "2026-10-23T21:00:53-05:00",
-    "site_data_at": "2026-10-23T06:48:40-05:00",
-    "data_changed": true,
-    "accounts": 32,
-    "failed_accounts": [],
-    "read_accounts": [
-      "academiaalmadetangoe",
-      "alejochacon.co",
-      "arrollando.dc",
-      "bachatamania_bogota",
-      "bachatasocialcongresss",
-      "bailarito",
-      "bureodancestudio",
-      "cordillerafestival",
-      "danceinmotionclub",
-      "distritosocialbog",
-      "el_panteon_de_la_salsa",
-      "espacio.64",
-      "fogal_arte",
-      "guadalupebar751",
-      "habana93",
-      "iledanza",
-      "imperiolatino",
-      "jen.ssy",
-      "lacoartadacentrocultural",
-      "ladiezluxury_outlet",
-      "latrinidaddelasalsa",
-      "mambo_y_control",
-      "mover__se",
-      "originalstepdance",
-      "puntalpie",
-      "quemaquequema",
-      "salsalatina.alsacia",
-      "sandunguera.salsabar",
-      "showstarscol",
-      "tibaduiza__",
-      "valkandela",
-      "zafiro_project_team"
-    ],
-    "skipped_accounts": [
-      "clandisfrute",
-      "meetinghousebogota",
-      "ebi_dancecompany",
-      "reyesdelasalsa.col",
-      "germanbaila",
-      "proyectourbandance",
-      "danzaenlaciudad",
-      "latinproductioncolombia",
-      "lanenamagdalena",
-      "salsaculto",
-      "bogotadanceclub",
-      "sondehabana",
-      "casineafest"
-    ],
-    "posts_analyzed": 6,
-    "events_new": 1,
-    "events_merged": 2,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 3,
-    "rate_limited": true,
-    "out_of_time": false,
-    "gemini_requests": {
-      "gemini-3.5-flash-lite": 6,
-      "gemini-3.8-flash": 6,
-      "gemini-3.6-flash": 6,
-      "gemini-3-flash-preview": 8
-    },
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": 96,
-    "instagram_usage_detail": {
-      "call_count": 12,
-      "total_cputime": 0,
-      "total_time": 96
-    },
-    "instagram_reads": {
-      "accounts": 32,
-      "mean_seconds": 3.72,
-      "median_seconds": 3.68,
-      "max_seconds": 7.26,
-      "mean_cost": 3.1,
-      "max_cost": 6,
-      "max_cost_account": "latrinidaddelasalsa",
-      "headers": {
-        "X-App-Usage": 32
-      },
-      "expected_cost": 4
-    },
-    "instagram_stop": "forecast",
-    "upgrade_changes": {
-      "compared": 1,
-      "dropped": 0,
-      "event_type": 1
-    },
-    "upgraded": 1,
-    "upgrade_reads": 0,
-    "upgrade_misses": 0,
-    "triage_checked": 1,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {
-      "provisional": 1,
-      "corrected": 1,
-      "merged": 1
-    }
-  },
-  {
     "finished_at": "2026-10-24T03:27:07-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/40076320918",
     "started_at": "2026-10-24T03:01:31-05:00",
@@ -17333,40 +17216,7 @@
       "fetch:foururbandanc",
       "fetch:bailabo_studio"
     ],
-    "changes": [
-      {
-        "kind": "merged",
-        "id": "radio-bembe-en-vivo-19-dic",
-        "title": "Radio Bembé en Vivo",
-        "account": "casaquiebracanto",
-        "date": "2026-12-19",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "tardeo-de-bulevar-19-dic",
-        "title": "Tardeo de Bulevar",
-        "account": "bulevarsalsabar",
-        "date": "2026-12-19",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "merged",
-        "id": "los-melodicos-19-dic",
-        "title": "Los Melódicos",
-        "account": "galeriacafelibro",
-        "date": "2026-12-19",
-        "detail": "otra publicación"
-      },
-      {
-        "kind": "archived",
-        "id": "ritmos-cruzados-20-oct",
-        "title": "Ritmos Cruzados",
-        "account": "esferalatinaoficial",
-        "date": "2026-10-20",
-        "detail": "terminó hace más de 60 días"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "merged": 3,
@@ -19348,6 +19198,145 @@
     "changes_left_out": 0,
     "change_counts": {
       "corrected": 1,
+      "reread": 2
+    }
+  },
+  {
+    "finished_at": "2026-12-24T21:08:39-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/51705863206",
+    "started_at": "2026-12-24T21:01:14-05:00",
+    "site_data_at": "2026-12-24T06:35:52-05:00",
+    "data_changed": true,
+    "accounts": 45,
+    "failed_accounts": [],
+    "read_accounts": [
+      "academiaalmadetangoe",
+      "academiadebailepasolatino",
+      "academyfeel",
+      "alpasojam",
+      "andonybaron",
+      "angie__cuesta",
+      "babou_candelaria",
+      "bachatamania_bogota",
+      "bachatasocialcongresss",
+      "bogotadanceclub",
+      "boogaloop.candelaria",
+      "bureodancestudio",
+      "casineafest",
+      "chanchanlatino",
+      "danceholicproject",
+      "davidylauradancers",
+      "dlivingstudio",
+      "efadanza",
+      "el_bochinche_cafe_",
+      "elparche.se",
+      "fogal_arte",
+      "frank.de.latorre",
+      "germanbaila",
+      "iledanza",
+      "la33orquesta",
+      "ladiezluxury_outlet",
+      "mariavasquezdancer",
+      "mover__se",
+      "originalstepdance",
+      "parchexbogota",
+      "puntalpie",
+      "quemaquequema",
+      "restaurantecasadecitas",
+      "reyesdelasalsa.col",
+      "ritmomoderno",
+      "salsalatina_castilla",
+      "salsayritmolatino",
+      "sandunguera.salsabar",
+      "showstarscol",
+      "sondehabana",
+      "soywiwioficial",
+      "studio110dance",
+      "teffa_mg",
+      "zafradance",
+      "zaimora24"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 14,
+    "events_new": 0,
+    "events_merged": 1,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 11,
+      "gemini-3.8-flash": 3,
+      "gemini-3.6-flash": 8
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 41,
+    "instagram_usage_detail": {
+      "call_count": 18,
+      "total_cputime": 0,
+      "total_time": 41
+    },
+    "instagram_reads": {
+      "accounts": 45,
+      "mean_seconds": 1.23,
+      "median_seconds": 1.21,
+      "max_seconds": 1.91,
+      "mean_cost": 0.93,
+      "max_cost": 3,
+      "max_cost_account": "bachatasocialcongresss",
+      "headers": {
+        "X-App-Usage": 45
+      },
+      "expected_cost": 2
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 3,
+    "upgrade_reads": 0,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc"
+    ],
+    "changes": [
+      {
+        "kind": "merged",
+        "id": "cena-de-navidad-en-casa-de-citas-24-dic",
+        "title": "Cena de Navidad en Casa de Citas",
+        "account": "restaurantecasadecitas",
+        "date": "2026-12-24",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "reread",
+        "id": "ven-no-tardes-tanto-fiesta-decembrina-23-dic",
+        "title": "Ven, no tardes tanto",
+        "account": "el_bochinche_cafe_",
+        "date": "2026-12-23",
+        "detail": "Flash confirmó la lectura"
+      },
+      {
+        "kind": "reread",
+        "id": "bachata-social-congress-2027-24-jun",
+        "title": "Bachata Social Congress 2027",
+        "account": "bachatasocialcongresss",
+        "date": "2027-06-24",
+        "detail": "Flash confirmó la lectura"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "merged": 1,
       "reread": 2
     }
   }

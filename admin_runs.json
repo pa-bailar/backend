@@ -409,5 +409,34 @@
       "new": 5,
       "merged": 8
     }
+  },
+  {
+    "finished_at": "2026-12-24T21:22:27-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/51705863206",
+    "action": "stories",
+    "target": null,
+    "error": null,
+    "changes": [
+      {
+        "kind": "merged",
+        "id": "taller-de-heels-carolina-bonilla-12-ene",
+        "title": "Taller de Heels - Carolina Bonilla",
+        "account": "bureodancestudio",
+        "date": "2027-01-12",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "fiesta-de-navidad-con-punto-bare-24-dic",
+        "title": "Fiesta de Navidad con Punto Baré",
+        "account": "galeriacafelibro",
+        "date": "2026-12-24",
+        "detail": "una historia"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "merged": 2
+    }
   }
 ]
