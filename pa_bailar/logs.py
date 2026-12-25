@@ -2,7 +2,7 @@
 
 import logging
 
-_NOISY = ("httpx", "google_genai", "urllib3")  # libraries that log every HTTP request at INFO
+_NOISY = ("httpx", "httpx2", "google_genai", "urllib3")  # libraries that log every HTTP request at INFO
 
 
 def setup_logging() -> None:

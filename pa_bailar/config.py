@@ -336,6 +336,9 @@ UNREADABLE_RUNS = 3
 DISCOVERY_LEAVES_FOR_SWEEPS = 250
 PACING_MARGIN_SECONDS = 0.5  # added to 60 / requests_per_minute between calls to the same model
 GEMINI_TIMEOUT_SECONDS = 120  # one request; a stuck call fails instead of hanging the run
+# Said on every client: google-genai 3 moved its default to v1, which lacks some preview models (the backups and
+# the older Flash read there), and a 404 takes a model out for the day.
+GEMINI_API_VERSION = "v1beta"
 QUOTA_TIMEZONE = "America/Los_Angeles"  # Gemini daily quotas reset at midnight Pacific time
 # A sweep whose upgrades find Flash only paused as busy waits for the pause to end, once (Sweep._wait_for_flash), if
 # this much of its time budget (MAX_RUN_MINUTES) is still left after the wait: for the upgrades themselves.

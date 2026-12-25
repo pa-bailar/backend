@@ -978,8 +978,11 @@ flowchart TD
   (counting it as daily once lost a model for a whole quota day), and if no model answers, the post is an
   error retried next run.
 - **Pace:** calls to the same model are spaced to its per-minute limit.
+- **The API version is ours to say** (`GEMINI_API_VERSION`, `v1beta`): google-genai 3 moved its default to `v1`,
+  which lacks some preview models. The same release changed its HTTP library, and so the errors below, with every
+  test on a fake client still passing: one test now runs the real SDK against a server on the machine.
 - **Timeout:** each request gives up after 120 seconds, so a stuck call can't hang the run. The SDK raises
-  timeouts and dropped connections as httpx's own errors (`httpx.TransportError`, neither an `APIError` nor an
+  timeouts and dropped connections as httpx2's own errors (`httpx2.TransportError`, neither an `APIError` nor an
   `OSError`): the pool retries them like a busy server, and if no model answers, the post waits like any
   failure (`pipeline.RETRYABLE_ERRORS`; an add-post request answers "Inténtalo de nuevo en un rato").
 - **A model busy on every attempt is paused** for 15 minutes (`BUSY_PAUSE_SECONDS`): skipped like a busy one, its

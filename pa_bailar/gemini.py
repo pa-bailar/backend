@@ -11,7 +11,7 @@ twice: the sweep gives the post up after a few runs of this, pipeline/sweep.py).
 `GeminiKeyError` is apart: the API key itself doesn't work (invalid, expired, revoked), so nothing can be
 read until it's replaced. It isn't an `ExtractionError`, so no post is marked as rejected because of it.
 
-A timeout or a dropped connection (httpx's `TransportError`, raised as is by the SDK) is retried like a busy
+A timeout or a dropped connection (httpx2's `TransportError`, raised as is by the SDK) is retried like a busy
 server (5xx). A model still busy on its last attempt is paused (`BUSY_PAUSE_SECONDS`): skipped like a busy one, its
 budget kept, so an overloaded Flash doesn't take the day's few requests in retries post after post.
 
@@ -32,7 +32,7 @@ from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 from zoneinfo import ZoneInfo
 
-import httpx
+import httpx2
 from google import genai
 from google.genai import errors, types
 from pydantic import BaseModel
@@ -162,7 +162,10 @@ class ModelPool:
         backup models like any other (the bake-off, which measures them as they are)."""
         self._backups = backups
         self._client = client or genai.Client(
-            api_key=api_key, http_options=types.HttpOptions(timeout=config.GEMINI_TIMEOUT_SECONDS * 1000)
+            api_key=api_key,
+            http_options=types.HttpOptions(
+                api_version=config.GEMINI_API_VERSION, timeout=config.GEMINI_TIMEOUT_SECONDS * 1000
+            ),
         )
         self._day = quota_day()
         usage = storage.load_gemini_usage().on(self._day)
@@ -283,7 +286,7 @@ class ModelPool:
                 self._paused_until[model] = time.monotonic() + RATE_LIMIT_WAIT_SECONDS
                 return None
             reason = f"refused the request ({error.code})"
-        except (errors.ServerError, httpx.TransportError) as error:
+        except (errors.ServerError, httpx2.TransportError) as error:
             reason = f"busy ({error.code if isinstance(error, errors.ServerError) else type(error).__name__})"
         else:
             if answer is not None:
@@ -388,9 +391,9 @@ class ModelPool:
                     log.info("    %s returned no valid JSON again, trying the next model", model)
                     break
                 log.info("    %s returned no valid JSON, retrying", model)
-            except (errors.ServerError, httpx.TransportError) as error:
+            except (errors.ServerError, httpx2.TransportError) as error:
                 # Busy (5xx), or the network: a timeout or a dropped connection, which the SDK raises as
-                # httpx's own errors (neither an APIError nor an OSError).
+                # httpx2's own errors (neither an APIError nor an OSError).
                 code = error.code if isinstance(error, errors.ServerError) else type(error).__name__
                 log.info("    %s busy (%s), retrying", model, code)
                 failed = busy = True

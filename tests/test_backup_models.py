@@ -1,7 +1,7 @@
 """Backup models (config.BACKUP_MODEL_TIMEOUTS): used when they answer at once, never in a sweep's way when they
 don't (the owner, 26 Nov 2026). Fake clients: no network, no quota."""
 
-import httpx
+import httpx2
 import pytest
 from google.genai import errors
 
@@ -40,7 +40,7 @@ def test_a_backup_that_answers_is_used(pool):
 
 @pytest.mark.parametrize(
     "failure",
-    [BUSY, httpx.ReadTimeout("timed out"), client_error(400, "unsupported field"), "not json"],
+    [BUSY, httpx2.ReadTimeout("timed out"), client_error(400, "unsupported field"), "not json"],
     ids=["busy", "timeout", "refused", "unreadable"],
 )
 def test_a_failing_backup_costs_one_request_then_is_left_alone_for_the_run(pool, sleeps, failure):
@@ -110,7 +110,7 @@ def test_lite_out_and_gemma_overloaded_still_reaches_the_external_providers(slee
     monkeypatch.setattr(config, "PROVISIONAL_MODELS", (LITE, "gemma-4-26b-a4b-it", "gemma-4-31b-it"))
     api = FakeAPI({GROQ: [ANALYSIS]})
     out = extractor(
-        flash_out() | {LITE: [QUOTA], "gemma-4-26b-a4b-it": [BUSY], "gemma-4-31b-it": [httpx.ReadTimeout("slow")]}, api
+        flash_out() | {LITE: [QUOTA], "gemma-4-26b-a4b-it": [BUSY], "gemma-4-31b-it": [httpx2.ReadTimeout("slow")]}, api
     )
     _, model, provisional = out.extract("academia", POST, PUBLISHED, [make_image()], [])
     assert (model, provisional) == (f"groq:{GROQ}", True)

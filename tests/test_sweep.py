@@ -4,7 +4,7 @@ import json
 import time
 from datetime import UTC, datetime, timedelta
 
-import httpx
+import httpx2
 import pytest
 
 from pa_bailar import config, status, storage
@@ -1232,7 +1232,7 @@ def test_a_network_timeout_leaves_the_post_pending(monkeypatch):
     extractor = FakeExtractor({"p1": event_post("p1")})
 
     def timeout(*args, **kwargs):
-        raise httpx.ReadTimeout("The read operation timed out")
+        raise httpx2.ReadTimeout("The read operation timed out")
 
     monkeypatch.setattr(extractor, "triage", timeout)  # the filter unavailable: the extraction decides
     monkeypatch.setattr(extractor, "extract", timeout)
