@@ -9,7 +9,7 @@ from dataclasses import asdict, dataclass, field
 from datetime import date, datetime
 from typing import Any, Protocol
 
-import httpx
+import httpx2
 from google.genai import errors as genai_errors
 
 from .. import clips, config, storage
@@ -34,8 +34,8 @@ from ..normalize import GUESSED_PLACE_DOUBT
 from ..text import clock, fold
 
 # Errors that leave a post pending (retried next run) instead of stopping the sweep.
-# OSError covers network and image errors; httpx.TransportError, Gemini's timeouts and dropped connections.
-RETRYABLE_ERRORS = (ExtractionError, genai_errors.APIError, OSError, httpx.TransportError)
+# OSError covers network and image errors; httpx2.TransportError, Gemini's timeouts and dropped connections.
+RETRYABLE_ERRORS = (ExtractionError, genai_errors.APIError, OSError, httpx2.TransportError)
 
 # Why an event read after its last day isn't published (ProcessedPost.detail, among others: "fuera de Bogotá, ya
 # pasó"): what admin why explains, and what makes an account short-notice when a turn's read finds it

@@ -201,7 +201,9 @@ RAPIDAPI_STORIES_HOST = "instagram-downloader-scraper-reels-igtv-posts-stories.p
 RAPIDAPI_MONTHLY_REQUESTS = 1_000  # the free plan's hard limit; one request an account. Its answers say what's left
 RAPIDAPI_AT_ONCE = 4  # requests in parallel: each takes 4 to 13 s (22 Dec 2026)
 RAPIDAPI_TIMEOUT_SECONDS = 60
-RAPIDAPI_RETRY_SECONDS = 5  # before asking again after "too many requests" with some of the month left
+# Before each new try after a "too many requests" that isn't the month's end: over a minute in all, the longest window
+# of its limits short of the month. Refused requests don't count for the month (24 Dec 2026).
+RAPIDAPI_RETRY_SECONDS = (5, 20, 45)
 APIFY_STORIES_ACTOR = "lance_api~instagram-stories-highlights-scraper-api"
 APIFY_MONTHLY_USD = 5.0  # the free plan's monthly credit: it stops there, no card on the account
 APIFY_USD_PER_ACCOUNT = 0.007  # an account looked at, with stories or not; no charge per run (22 Dec 2026)
@@ -337,6 +339,9 @@ UNREADABLE_RUNS = 3
 DISCOVERY_LEAVES_FOR_SWEEPS = 250
 PACING_MARGIN_SECONDS = 0.5  # added to 60 / requests_per_minute between calls to the same model
 GEMINI_TIMEOUT_SECONDS = 120  # one request; a stuck call fails instead of hanging the run
+# Said on every client: google-genai 3 moved its default to v1, which lacks some preview models (the backups and
+# the older Flash read there), and a 404 takes a model out for the day.
+GEMINI_API_VERSION = "v1beta"
 QUOTA_TIMEZONE = "America/Los_Angeles"  # Gemini daily quotas reset at midnight Pacific time
 # A sweep whose upgrades find Flash only paused as busy waits for the pause to end, once (Sweep._wait_for_flash), if
 # this much of its time budget (MAX_RUN_MINUTES) is still left after the wait: for the upgrades themselves.

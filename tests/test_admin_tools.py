@@ -2,7 +2,7 @@
 
 from datetime import date, datetime, timedelta
 
-import httpx
+import httpx2
 import pytest
 
 from pa_bailar import config, inbox, links, public_post, storage, why
@@ -308,7 +308,7 @@ def test_add_post_answers_a_gemini_timeout_with_try_again_later(monkeypatch):
     added = sweep({"academia": [post("p1")]}, {"p1": event_post("p1")})
 
     def timeout(*args, **kwargs):
-        raise httpx.ReadTimeout("The read operation timed out")
+        raise httpx2.ReadTimeout("The read operation timed out")
 
     monkeypatch.setattr(added.extractor, "extract", timeout)
     with pytest.raises(AddPostError, match="Algo falló al leerla .* Inténtalo de nuevo en un rato"):

@@ -3,7 +3,7 @@
 import json
 from datetime import datetime
 
-import httpx
+import httpx2
 import pytest
 
 from pa_bailar import config, discovery
@@ -164,7 +164,7 @@ def test_personal_accounts_are_rechecked_when_their_verdict_is_stale():
     "error",
     [
         GeminiKeyError("API key not valid"),
-        httpx.ConnectError("no route to host"),
+        httpx2.ConnectError("no route to host"),
         ExtractionError("no model could answer"),
     ],
 )
