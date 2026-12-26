@@ -1,7 +1,120 @@
 {
-  "generated_at": "2026-12-25T06:31:18-05:00",
+  "generated_at": "2026-12-25T21:38:33-05:00",
   "sweeps": {
     "recent": [
+      {
+        "finished_at": "2026-12-25T21:23:25-05:00",
+        "run_url": "https://github.com/pa-bailar/backend/actions/runs/51880929811",
+        "started_at": "2026-12-25T21:01:03-05:00",
+        "site_data_at": "2026-12-25T03:19:48-05:00",
+        "data_changed": true,
+        "accounts": 44,
+        "failed_accounts": [],
+        "read_accounts": [
+          "academyfeel",
+          "alexrebambaramba",
+          "and1erita",
+          "andonybaron",
+          "angie__cuesta",
+          "babou_candelaria",
+          "bachatasocialcongresss",
+          "bogotadanceclub",
+          "bogotadanceclub.academy",
+          "bureodancestudio",
+          "casineafest",
+          "danzaenlaciudad",
+          "dlivingstudio",
+          "dreamcupco",
+          "el_bochinche_cafe_",
+          "festivalsalsaalparque",
+          "fogal_arte",
+          "frank.de.latorre",
+          "fredyospina",
+          "germanbaila",
+          "iledanza",
+          "la33orquesta",
+          "ladiezluxury_outlet",
+          "ludancestudios",
+          "mariavasquezdancer",
+          "meetinghousebogota",
+          "mover__se",
+          "parchexbogota",
+          "proyectourbandance",
+          "quemaquequema",
+          "ramonabogota",
+          "restaurantecasadecitas",
+          "reyesdelasalsa.col",
+          "ritmomoderno",
+          "salsayritmolatino",
+          "sarasandoval.oficial",
+          "showstarscol",
+          "sondehabana",
+          "sonrumbero",
+          "soywiwioficial",
+          "studio110dance",
+          "studiolatindance",
+          "teffa_mg",
+          "trasnochandomilonga"
+        ],
+        "skipped_accounts": [],
+        "posts_analyzed": 29,
+        "events_new": 2,
+        "events_merged": 0,
+        "pending": 0,
+        "post_errors": 0,
+        "provisional": 5,
+        "rate_limited": false,
+        "out_of_time": false,
+        "gemini_requests": {
+          "gemini-3.5-flash-lite": 28,
+          "gemini-3.8-flash": 6,
+          "gemini-3.6-flash": 3,
+          "gemini-3-flash-preview": 5
+        },
+        "models_unavailable": [],
+        "external_outcomes": {},
+        "external_quarantined": [],
+        "external_problems": {},
+        "instagram_usage": 52,
+        "instagram_usage_detail": {
+          "call_count": 17,
+          "total_cputime": 0,
+          "total_time": 52
+        },
+        "instagram_reads": {
+          "accounts": 44,
+          "mean_seconds": 1.52,
+          "median_seconds": 1.21,
+          "max_seconds": 4.91,
+          "mean_cost": 1.21,
+          "max_cost": 4,
+          "max_cost_account": "soywiwioficial",
+          "headers": {
+            "X-App-Usage": 44
+          },
+          "expected_cost": 3
+        },
+        "instagram_stop": null,
+        "upgrade_changes": {},
+        "upgraded": 1,
+        "upgrade_reads": 0,
+        "upgrade_misses": 0,
+        "triage_checked": 0,
+        "triage_misses": 0,
+        "batch_requests": 0,
+        "batched_posts": 0,
+        "batch_rereads": 0,
+        "warnings": [
+          "fetch:bailabo_studio",
+          "fetch:el_panteon_de_la_salsa",
+          "fetch:foururbandanc"
+        ],
+        "changes_left_out": 0,
+        "change_counts": {
+          "provisional": 2,
+          "reread": 2
+        }
+      },
       {
         "finished_at": "2026-12-25T06:31:17-05:00",
         "run_url": "https://github.com/pa-bailar/backend/actions/runs/51778077467",
@@ -345,180 +458,46 @@
           "corrected": 1,
           "reread": 2
         }
-      },
-      {
-        "finished_at": "2026-12-24T03:19:17-05:00",
-        "run_url": "https://github.com/pa-bailar/backend/actions/runs/51541060328",
-        "started_at": "2026-12-24T03:01:04-05:00",
-        "site_data_at": "2026-12-23T21:20:04-05:00",
-        "data_changed": true,
-        "accounts": 50,
-        "failed_accounts": [
-          "el_panteon_de_la_salsa",
-          "foururbandanc"
-        ],
-        "read_accounts": [
-          "acaparchamos",
-          "alejochacon.co",
-          "arrollando.dc",
-          "aseismanos",
-          "bailarito",
-          "bilongocolombia",
-          "bulevarsalsabar",
-          "bulevarsalsarooftop",
-          "callejonsalsa",
-          "casaquiebracanto",
-          "casavander_",
-          "clandisfrute",
-          "cordillerafestival",
-          "cremadeajiaco",
-          "danitello22",
-          "dannysalsita.lafabrica",
-          "distritosocialbog",
-          "ebi_dancecompany",
-          "el_panteon_de_la_salsa",
-          "elgocepagano",
-          "elratonsalsaclub",
-          "esferalatinaoficial",
-          "fernandoespanadj",
-          "foururbandanc",
-          "fredyysaraoficial",
-          "galeriacafelibro",
-          "guadalupebar751",
-          "herencialatinad.c",
-          "ilhehabana",
-          "imperiolatino",
-          "jaleocompetencia_",
-          "jen.ssy",
-          "juancho__salsita",
-          "lacoartadacentrocultural",
-          "lanenamagdalena",
-          "latrinidaddelasalsa",
-          "madyumdance",
-          "mambo_y_control",
-          "oronegroclub",
-          "salsaalperreo",
-          "salsabravadancehallpicante",
-          "salsacamaraoficial",
-          "salsaculto",
-          "salsalatina.alsacia",
-          "salsalatina.villaluz",
-          "salsaysonoficial",
-          "tributo.salsayjazz",
-          "tubailecom",
-          "valkandela",
-          "zafiro_project_team"
-        ],
-        "skipped_accounts": [
-          "latinproductioncolombia",
-          "discojaguar.bta",
-          "rpdancestudio",
-          "sonorasocialclub_",
-          "ikubambayadanza",
-          "mundanobaroficial",
-          "mambolei_",
-          "academia_cowork"
-        ],
-        "posts_analyzed": 15,
-        "events_new": 1,
-        "events_merged": 7,
-        "pending": 0,
-        "post_errors": 0,
-        "provisional": 2,
-        "rate_limited": false,
-        "out_of_time": false,
-        "gemini_requests": {
-          "gemini-3.5-flash-lite": 16,
-          "gemini-3.8-flash": 6,
-          "gemini-3.6-flash": 6,
-          "gemini-3-flash-preview": 3
-        },
-        "models_unavailable": [],
-        "external_outcomes": {},
-        "external_quarantined": [],
-        "external_problems": {},
-        "instagram_usage": 50,
-        "instagram_usage_detail": {
-          "call_count": 20,
-          "total_cputime": 0,
-          "total_time": 50
-        },
-        "instagram_reads": {
-          "accounts": 50,
-          "mean_seconds": 1.49,
-          "median_seconds": 1.4,
-          "max_seconds": 4.13,
-          "mean_cost": 1.02,
-          "max_cost": 3,
-          "max_cost_account": "tributo.salsayjazz",
-          "headers": {
-            "X-App-Usage": 50
-          },
-          "expected_cost": 3
-        },
-        "instagram_stop": null,
-        "upgrade_changes": {},
-        "upgraded": 0,
-        "upgrade_reads": 0,
-        "upgrade_misses": 0,
-        "triage_checked": 0,
-        "triage_misses": 0,
-        "batch_requests": 0,
-        "batched_posts": 0,
-        "batch_rereads": 0,
-        "warnings": [
-          "fetch:el_panteon_de_la_salsa",
-          "fetch:foururbandanc",
-          "fetch:bailabo_studio"
-        ],
-        "changes_left_out": 0,
-        "change_counts": {
-          "provisional": 1,
-          "merged": 7,
-          "archived": 23
-        }
       }
     ],
     "next": [
-      "2026-12-25T21:00-05:00",
-      "2026-12-26T03:00-05:00"
+      "2026-12-26T03:00-05:00",
+      "2026-12-26T06:30-05:00"
     ]
   },
   "site_data": {
     "published_at": "2026-12-25T03:19:48-05:00",
-    "checked_at": "2026-12-25T06:31:16-05:00",
+    "checked_at": "2026-12-25T21:01:03-05:00",
     "missing": [],
     "prs_url": "https://github.com/pa-bailar/pa-bailar.github.io/pulls?q=is%3Apr+is%3Aopen+label%3Adata"
   },
   "stories": {
     "last": {
-      "at": "2026-12-24T21:08:39-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51705863206",
-      "due": 133,
+      "at": "2026-12-25T21:23:26-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51880929811",
+      "due": 124,
       "read": {
-        "rapidapi": 1,
-        "apify": 30
+        "rapidapi": 101,
+        "apify": 23
       },
-      "unread": 102,
-      "stories": 136,
-      "announcing": 24,
-      "known": 9,
+      "unread": 1,
+      "stories": 120,
+      "announcing": 21,
+      "known": 6,
       "events_new": 0,
-      "events_merged": 3,
-      "left_out": 12,
+      "events_merged": 4,
+      "left_out": 11,
       "out_of_time": false,
-      "problems": [
-        "rapidapi: 429 Too many requests"
-      ]
+      "problems": []
     },
-    "active": 19,
+    "active": 23,
     "readers": {
       "rapidapi": {
-        "left": 848.0,
+        "left": 717.0,
         "resets_at": "2027-01-22T21:25:00-05:00"
       },
       "apify": {
-        "left": 3.2423,
+        "left": 3.0811,
         "resets_at": "2027-01-21T23:59:59.999Z"
       }
     }
@@ -530,25 +509,25 @@
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 6,
+        "used": 15,
         "budget": 18
       },
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 6,
+        "used": 18,
         "budget": 18
       },
       {
         "model": "gemini-3-flash-preview",
         "role": "provisional",
-        "used": 0,
+        "used": 8,
         "budget": 18
       },
       {
         "model": "gemini-3.5-flash-lite",
         "role": "triage, provisional",
-        "used": 7,
+        "used": 78,
         "budget": 498
       },
       {
@@ -578,7 +557,7 @@
     ]
   },
   "external": {
-    "resets_at": "2026-12-25T19:00-05:00",
+    "resets_at": "2026-12-26T19:00-05:00",
     "providers": [
       {
         "name": "groq",
@@ -611,33 +590,33 @@
     "error": null
   },
   "instagram_quota": {
-    "usage": 35,
+    "usage": 52,
     "detail": {
-      "call_count": 12,
+      "call_count": 17,
       "total_cputime": 0,
-      "total_time": 35
+      "total_time": 52
     },
     "stopped": false,
     "stop": null,
-    "finished_at": "2026-12-25T03:19:48-05:00",
+    "finished_at": "2026-12-25T21:23:25-05:00",
     "stop_at": 98,
     "reads": {
-      "accounts": 31,
-      "mean_seconds": 1.63,
-      "median_seconds": 1.62,
-      "max_seconds": 3.27,
-      "mean_cost": 1.17,
-      "max_cost": 3,
-      "max_cost_account": "acaparchamos",
+      "accounts": 44,
+      "mean_seconds": 1.52,
+      "median_seconds": 1.21,
+      "max_seconds": 4.91,
+      "mean_cost": 1.21,
+      "max_cost": 4,
+      "max_cost_account": "soywiwioficial",
       "headers": {
-        "X-App-Usage": 31
+        "X-App-Usage": 44
       },
       "expected_cost": 3
     }
   },
   "lighter_reads": {
-    "compared": 197,
-    "dropped": 7,
+    "compared": 195,
+    "dropped": 5,
     "venue": 41,
     "start_time": 3,
     "title": 13,
@@ -645,7 +624,7 @@
     "event_type": 15
   },
   "accounts": {
-    "followed": 133,
+    "followed": 136,
     "first_sweep_pending": [],
     "waiting": [],
     "short_notice": [
@@ -658,11 +637,11 @@
     ]
   },
   "posts": {
-    "recorded": 1578,
-    "provisional": 73
+    "recorded": 1604,
+    "provisional": 77
   },
   "events": {
-    "upcoming": 46,
+    "upcoming": 48,
     "low_confidence": 0
   },
   "new_series": [
@@ -689,6 +668,98 @@
     }
   ],
   "history": [
+    {
+      "kind": "stories",
+      "slot": null,
+      "finished_at": "2026-12-25T21:38:33-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51880929811",
+      "target": null,
+      "error": null,
+      "changes": [
+        {
+          "kind": "merged",
+          "id": "taller-de-heels-carolina-bonilla-12-ene",
+          "title": "Taller de Heels - Carolina Bonilla",
+          "account": "bureodancestudio",
+          "date": "2027-01-12",
+          "detail": "una historia",
+          "url": "https://pa-bailar.github.io/evento/taller-de-heels-carolina-bonilla-12-ene/"
+        },
+        {
+          "kind": "merged",
+          "id": "semana-de-entrenamiento-4-ene",
+          "title": "Semana de Entrenamiento",
+          "account": "distritosocialbog",
+          "date": "2027-01-04",
+          "detail": "una historia de @bachatamania_bogota",
+          "url": "https://pa-bailar.github.io/evento/semana-de-entrenamiento-4-ene/"
+        },
+        {
+          "kind": "merged",
+          "id": "real-charanga-26-dic",
+          "title": "Real Charanga",
+          "account": "salsacamaraoficial",
+          "date": "2026-12-26",
+          "detail": "una historia",
+          "url": "https://pa-bailar.github.io/evento/real-charanga-26-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "merged": 3
+      }
+    },
+    {
+      "kind": "sweep",
+      "slot": "21:00",
+      "finished_at": "2026-12-25T21:23:25-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51880929811",
+      "target": null,
+      "error": null,
+      "changes": [
+        {
+          "kind": "provisional",
+          "id": "semana-especial-11-ene",
+          "title": "Semana Especial",
+          "account": "sonrumbero",
+          "date": "2027-01-11",
+          "detail": "leído por un modelo más liviano: Flash lo relee después",
+          "url": "https://pa-bailar.github.io/evento/semana-especial-11-ene/"
+        },
+        {
+          "kind": "provisional",
+          "id": "alex-rebambaramba-y-su-orquesta-en-concierto-15-ene",
+          "title": "Alex Rebambaramba y su Orquesta en Concierto",
+          "account": "alexrebambaramba",
+          "date": "2027-01-15",
+          "detail": "leído por un modelo más liviano: Flash lo relee después",
+          "url": "https://pa-bailar.github.io/evento/alex-rebambaramba-y-su-orquesta-en-concierto-15-ene/"
+        },
+        {
+          "kind": "reread",
+          "id": "tardeo-latino-simulacro-de-ano-nuevo-26-dic",
+          "title": "Tardeo Latino: Simulacro de Año Nuevo",
+          "account": "bogotadanceclub",
+          "date": "2026-12-26",
+          "detail": "Flash confirmó la lectura",
+          "url": "https://pa-bailar.github.io/evento/tardeo-latino-simulacro-de-ano-nuevo-26-dic/"
+        },
+        {
+          "kind": "reread",
+          "id": "domingo-super-bailable-la-vispera-de-ano-nuevo-27-dic",
+          "title": "Domingo Super Bailable: La Víspera de Año Nuevo",
+          "account": "bogotadanceclub",
+          "date": "2026-12-27",
+          "detail": "Flash confirmó la lectura",
+          "url": "https://pa-bailar.github.io/evento/domingo-super-bailable-la-vispera-de-ano-nuevo-27-dic/"
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "provisional": 2,
+        "reread": 2
+      }
+    },
     {
       "kind": "sweep",
       "slot": "06:30",
@@ -1351,180 +1422,6 @@
       "left_out": 0,
       "counts": {
         "merged": 3
-      }
-    },
-    {
-      "kind": "sweep",
-      "slot": "06:30",
-      "finished_at": "2026-12-23T06:51:11-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51321283789",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "corrected",
-          "id": "viernes-de-bulevar-feria-de-cali-25-dic-2",
-          "title": "Viernes de Bulevar - Feria de Cali",
-          "account": "bulevarsalsabar",
-          "date": "2026-12-25",
-          "detail": "Flash cambió los ritmos",
-          "url": "https://pa-bailar.github.io/evento/viernes-de-bulevar-feria-de-cali-25-dic-2/"
-        },
-        {
-          "kind": "corrected",
-          "id": "feria-de-cali-en-bulevar-26-dic-2",
-          "title": "Feria de Cali en Bulevar",
-          "account": "bulevarsalsabar",
-          "date": "2026-12-26",
-          "detail": "Flash cambió los ritmos",
-          "url": "https://pa-bailar.github.io/evento/feria-de-cali-en-bulevar-26-dic-2/"
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "corrected": 2
-      }
-    },
-    {
-      "kind": "sweep",
-      "slot": "03:00",
-      "finished_at": "2026-12-23T03:25:20-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/51281625404",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "provisional",
-          "id": "rumba-prenavidena-22-dic",
-          "title": "¡Rumba Prenavideña!",
-          "account": "galeriacafelibro",
-          "date": "2026-12-22",
-          "detail": "leído por un modelo más liviano: Flash lo relee después",
-          "url": "https://pa-bailar.github.io/evento/rumba-prenavidena-22-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "san-silvestre-fm-31-dic",
-          "title": "San Silvestre FM",
-          "account": "elratonsalsaclub",
-          "date": "2026-12-31",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/san-silvestre-fm-31-dic/"
-        },
-        {
-          "kind": "merged",
-          "id": "viernes-de-bulevar-feria-de-cali-25-dic-2",
-          "title": "Viernes de Bulevar - Feria de Cali",
-          "account": "bulevarsalsabar",
-          "date": "2026-12-25",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/viernes-de-bulevar-feria-de-cali-25-dic-2/"
-        },
-        {
-          "kind": "merged",
-          "id": "feria-de-cali-en-bulevar-26-dic-2",
-          "title": "Feria de Cali en Bulevar",
-          "account": "bulevarsalsabar",
-          "date": "2026-12-26",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/feria-de-cali-en-bulevar-26-dic-2/"
-        },
-        {
-          "kind": "merged",
-          "id": "el-ultimo-golazo-del-ano-25-dic",
-          "title": "El Último Golazo del Año",
-          "account": "salsaalperreo",
-          "date": "2026-12-25",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/el-ultimo-golazo-del-ano-25-dic/"
-        },
-        {
-          "kind": "archived",
-          "id": "perder-la-cabeza-clinica-de-experimentacion-20-oct",
-          "title": "Perder la cabeza - Clínica de Experimentación Coreográfica",
-          "account": "danzaenlaciudad",
-          "date": "2026-10-20",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "salsoteca-dc-candombe-23-oct",
-          "title": "Candombé",
-          "account": "elgocepagano",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "salsa-en-vivo-en-quema-23-oct",
-          "title": "Salsa en vivo en Quema",
-          "account": "quemaquequema",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "salsa-pa-l-que-sabe-gran-concierto-23-oct",
-          "title": "Salsa Pa'l Que Sabe - Gran Concierto",
-          "account": "tributo.salsayjazz",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "salsa-vs-dancehall-23-oct",
-          "title": "Salsa vs Dancehall",
-          "account": "parchexbogota",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "golazo-panteonista-con-negro-salsero-23-oct",
-          "title": "Golazo Panteonista con Negro Salsero",
-          "account": "el_panteon_de_la_salsa",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "dynamic-class-heels-dark-circus-23-oct",
-          "title": "Dynamic Class Heels Dark Circus",
-          "account": "esferalatinaoficial",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "secreto-en-el-bochi-cumple-de-motta-23-oct",
-          "title": "Secreto en el Bochi - Cumple de Motta",
-          "account": "el_bochinche_cafe_",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        },
-        {
-          "kind": "archived",
-          "id": "noche-de-tributo-fruko-y-sus-tesos-ismael-rivera-23-oct",
-          "title": "Noche de Tributo: Fruko y Sus Tesos & Ismael Rivera",
-          "account": "casavander_",
-          "date": "2026-10-23",
-          "detail": "terminó hace más de 60 días",
-          "url": null
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "provisional": 1,
-        "merged": 4,
-        "archived": 9
       }
     }
   ],
