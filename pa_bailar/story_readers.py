@@ -16,8 +16,9 @@ import binascii
 import logging
 import subprocess
 import tempfile
+import threading
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, datetime, timedelta
 from pathlib import Path
@@ -126,6 +127,7 @@ class RapidApiReader:
         for wait in config.RAPIDAPI_RETRY_SECONDS:
             if answer.status_code != 429 or self._month_is_over(answer):
                 break
+            log.info("   @%s: %s refuses for now (429), again in %d s", account, self.name, wait)
             time.sleep(wait)
             answer = self._ask(account)
         try:
@@ -310,27 +312,87 @@ def readers_from_env() -> list[Reader]:
 _FRAME_AT = ("1", "0")  # seconds: a very short video has nothing at 1 s
 
 
-def story_image(item: StoryItem) -> bytes:
+# What another try, or another server, may fix; not a link that expired (403) or a file that's gone (404).
+_NO_ANSWER = (requests.ConnectionError, requests.Timeout, requests.exceptions.ChunkedEncodingError)
+
+
+class Retries:
+    """The seconds a night has left for trying downloads again (config.STORY_DOWNLOAD_RETRY_BUDGET_SECONDS), shared by
+    the ones going on at once."""
+
+    def __init__(self, seconds: float = config.STORY_DOWNLOAD_RETRY_BUDGET_SECONDS):
+        self._left = seconds
+        self._lock = threading.Lock()
+
+    def allowed(self) -> bool:
+        return self._left > 0
+
+    def spend(self, seconds: float) -> None:
+        with self._lock:
+            self._left -= seconds
+
+
+def _general_server(url: str) -> str:
+    """The same file at Instagram's general server. Only the address changes: the link's signature covers the rest."""
+    parts = urlparse(url)
+    if not (parts.hostname or "").endswith((".fbcdn.net", ".cdninstagram.com")):
+        return url
+    return parts._replace(netloc=config.INSTAGRAM_FILES_HOST).geturl()
+
+
+def _fetched[T](url: str, get: Callable[[str], T], retries: Retries) -> T:
+    """What `get` downloads from `url`, tried again at Instagram's general server when nobody answers there. It costs
+    time only (config, STORY_DOWNLOAD_*). Raises the last try's OSError."""
+    try:
+        return get(url)
+    except OSError as error:
+        failure = error
+    for wait in config.STORY_DOWNLOAD_WAITS:
+        if not (_worth_another_try(failure) and retries.allowed()):
+            break
+        log.info("   %s: %s, trying Instagram's general server", urlparse(url).hostname, type(failure).__name__)
+        started = time.monotonic()
+        try:
+            time.sleep(wait)
+            return get(_general_server(url))
+        except OSError as error:
+            failure = error
+        finally:
+            retries.spend(time.monotonic() - started)
+    raise failure
+
+
+def _worth_another_try(error: OSError) -> bool:
+    if isinstance(error, requests.HTTPError):
+        return error.response is not None and error.response.status_code >= 500
+    return isinstance(error, _NO_ANSWER)
+
+
+def story_image(item: StoryItem, retries: Retries) -> bytes:
     """The story as one image: its picture, or a frame of its video from a second in (most of a bar's stories are its
     flyer with music, a video whose cover is smaller), the cover when there's no ffmpeg or no video file. Raises
     OSError (requests' errors are)."""
-    if item.video_url and (frame := _video_frame(item.video_url)):
+    if item.video_url and (frame := _video_frame(item.video_url, retries)):
         return frame
     if not item.image_url:
         raise OSError("a story without an image")
-    answer = requests.get(item.image_url, timeout=config.HTTP_TIMEOUT_SECONDS)
-    answer.raise_for_status()
-    return answer.content
+
+    def picture(url: str) -> bytes:
+        answer = requests.get(url, timeout=config.STORY_DOWNLOAD_TIMEOUT_SECONDS)
+        answer.raise_for_status()
+        return answer.content
+
+    return _fetched(item.image_url, picture, retries)
 
 
-def _video_frame(url: str) -> bytes | None:
+def _video_frame(url: str, retries: Retries) -> bytes | None:
     program = clips.ffmpeg()
     if program is None:
         return None
     try:
         with tempfile.TemporaryDirectory() as folder:
             video, frame = Path(folder) / "story.mp4", Path(folder) / "frame.jpg"
-            clips.download(url, video)
+            _fetched(url, lambda link: clips.download(link, video, config.STORY_DOWNLOAD_TIMEOUT_SECONDS), retries)
             for second in _FRAME_AT:
                 command = [program, "-y", "-loglevel", "error", "-ss", second, "-i", str(video)]
                 command += ["-frames:v", "1", "-q:v", "2", str(frame)]

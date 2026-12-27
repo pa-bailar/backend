@@ -57,9 +57,9 @@ def make_clip(url: str, name: str) -> str | None:
     return clip_path(name)
 
 
-def download(url: str, path: Path) -> None:
+def download(url: str, path: Path, timeout: float | tuple[float, float] = config.HTTP_TIMEOUT_SECONDS) -> None:
     limit = config.CLIP_MAX_DOWNLOAD_MB * 1024 * 1024
-    with requests.get(url, stream=True, timeout=config.HTTP_TIMEOUT_SECONDS) as response:
+    with requests.get(url, stream=True, timeout=timeout) as response:
         response.raise_for_status()
         size = 0
         with path.open("wb") as file:

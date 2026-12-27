@@ -10,7 +10,14 @@ import requests
 from PIL import Image
 
 from pa_bailar import config, story_readers
-from pa_bailar.story_readers import AccountStories, ApifyReader, RapidApiReader, ReaderError, ReaderSpentError
+from pa_bailar.story_readers import (
+    AccountStories,
+    ApifyReader,
+    RapidApiReader,
+    ReaderError,
+    ReaderSpentError,
+    Retries,
+)
 
 STORY = "4057428272806659305"  # @bulevarsalsarooftop's, posted 22 Dec 2026 at 01:32:43 UTC
 
@@ -27,7 +34,7 @@ class Answer:
 
     def raise_for_status(self):
         if self.status_code >= 400:
-            raise requests.HTTPError(str(self.status_code))
+            raise requests.HTTPError(str(self.status_code), response=self)
 
 
 def link(identifier: str) -> str:
@@ -106,7 +113,7 @@ def test_rapidapis_failures(monkeypatch, answer, error):
         Answer(ValueError("not JSON"), 429),
     ],
 )
-def test_too_many_at_once_isnt_the_end_of_the_month(monkeypatch, busy):
+def test_too_many_at_once_isnt_the_end_of_the_month(monkeypatch, caplog, busy):
     """A 429 that doesn't say the month is over is asked again; still refused, it's that account's failure, not the
     reader's end: taken as the end, the whole night went to the backup, which has room for about 30 accounts."""
     waited: list[float] = []
@@ -114,9 +121,11 @@ def test_too_many_at_once_isnt_the_end_of_the_month(monkeypatch, busy):
     waits = list(config.RAPIDAPI_RETRY_SECONDS)
     answers = [busy, Answer({"data": []}, headers=left(899)), *[busy] * (len(waits) + 1)]
     monkeypatch.setattr(requests, "get", lambda *a, **k: answers.pop(0))
+    caplog.set_level("INFO")
     found = RapidApiReader("k").read(["a", "b"])
     assert isinstance(found["a"], AccountStories) and type(found["b"]) is ReaderError
     assert waited == [waits[0], *waits] and not answers
+    assert caplog.text.count("refuses for now (429)") == len(waited)  # each in the log, to know if it happens
 
 
 @pytest.mark.parametrize(
@@ -261,13 +270,92 @@ def item(video: str | None = None, image: str | None = "https://i/x.jpg") -> sto
 def test_a_video_story_falls_back_to_its_cover(monkeypatch):
     monkeypatch.setattr(requests, "get", lambda *a, **k: Answer(None, content=picture("red")))
     monkeypatch.setattr(story_readers.clips, "ffmpeg", lambda: None)
-    assert story_readers.story_image(item("https://v/x.mp4")) == picture("red")
+    assert story_readers.story_image(item("https://v/x.mp4"), Retries()) == picture("red")
 
-    def broken(url, path):
+    def broken(url, path, timeout):
         raise OSError("gone")
 
     monkeypatch.setattr(story_readers.clips, "ffmpeg", lambda: "ffmpeg")
     monkeypatch.setattr(story_readers.clips, "download", broken)
-    assert story_readers.story_image(item("https://v/x.mp4")) == picture("red")
+    assert story_readers.story_image(item("https://v/x.mp4"), Retries()) == picture("red")
     with pytest.raises(OSError):
-        story_readers.story_image(item(image=None))
+        story_readers.story_image(item(image=None), Retries())
+
+
+LOCAL = "https://instagram.fnap5-1.fna.fbcdn.net/v/t51/x.jpg?_nc_ht=instagram.fnap5-1.fna.fbcdn.net&oh=00_Af&oe=6A"
+GENERAL = LOCAL.replace("instagram.fnap5-1.fna.fbcdn.net", config.INSTAGRAM_FILES_HOST, 1)  # the address only
+
+
+def served(monkeypatch, *answers):
+    """Each download's answer in turn, the last one from there on; the addresses asked and the waits."""
+    asked, waits = [], []
+
+    def get(url, **_):
+        found = answers[min(len(asked), len(answers) - 1)]
+        asked.append(url)
+        if isinstance(found, Exception):
+            raise found
+        return found
+
+    monkeypatch.setattr(requests, "get", get)
+    monkeypatch.setattr(story_readers.time, "sleep", waits.append)
+    return asked, waits
+
+
+@pytest.mark.parametrize(
+    "failure", [requests.ConnectionError("refused"), requests.ReadTimeout("slow"), Answer(None, 503)]
+)
+def test_a_server_that_doesnt_answer_is_swapped_for_instagrams_general_one(monkeypatch, failure):
+    """25 Dec 2026: a server inside an internet provider refused the same picture for 2.5 minutes."""
+    asked, waits = served(monkeypatch, failure, Answer(None, content=picture("red")))
+    assert story_readers.story_image(item(image=LOCAL), Retries()) == picture("red")
+    assert asked == [LOCAL, GENERAL] and waits == [0]
+
+
+def test_a_download_is_tried_a_few_times_and_no_more(monkeypatch):
+    asked, waits = served(monkeypatch, requests.ConnectionError("refused"))
+    with pytest.raises(OSError):
+        story_readers.story_image(item(image=LOCAL), Retries())
+    assert asked == [LOCAL, GENERAL, GENERAL] and waits == list(config.STORY_DOWNLOAD_WAITS)
+
+
+@pytest.mark.parametrize("status", [403, 404, 410, 429])
+def test_a_file_that_wont_come_back_isnt_asked_again(monkeypatch, status):
+    asked, _ = served(monkeypatch, Answer(None, status))
+    with pytest.raises(OSError):
+        story_readers.story_image(item(image=LOCAL), Retries())
+    assert asked == [LOCAL]
+
+
+def test_the_nights_time_for_new_tries_runs_out(monkeypatch):
+    """With Instagram's servers down, every story would take its waits: the night has 20 minutes for 135 accounts."""
+    asked, _ = served(monkeypatch, requests.ConnectionError("refused"))
+    clock = iter(range(0, 100_000, 25))  # each try takes 25 s
+    monkeypatch.setattr(story_readers.time, "monotonic", lambda: next(clock))
+    retries = Retries()
+    for _ in range(20):
+        with pytest.raises(OSError):
+            story_readers.story_image(item(image=LOCAL), retries)
+    again = asked.count(GENERAL)
+    assert again == -(-config.STORY_DOWNLOAD_RETRY_BUDGET_SECONDS // 25) and asked.count(LOCAL) == 20
+
+
+def test_a_link_from_elsewhere_keeps_its_address(monkeypatch):
+    asked, _ = served(monkeypatch, requests.ConnectionError("refused"))
+    with pytest.raises(OSError):
+        story_readers.story_image(item(image="https://fbcdn.net.example/x.jpg"), Retries())
+    assert set(asked) == {"https://fbcdn.net.example/x.jpg"}
+
+
+def test_a_videos_file_is_swapped_too(monkeypatch):
+    asked = []
+
+    def download(url, path, timeout):
+        asked.append(url)
+        raise requests.ConnectionError("refused")
+
+    monkeypatch.setattr(story_readers.clips, "ffmpeg", lambda: "ffmpeg")
+    monkeypatch.setattr(story_readers.clips, "download", download)
+    served(monkeypatch, Answer(None, content=picture("red")))
+    assert story_readers.story_image(item(LOCAL), Retries()) == picture("red")  # its cover, in the end
+    assert asked == [LOCAL, GENERAL, GENERAL]

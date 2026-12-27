@@ -42,6 +42,7 @@ from pa_bailar.story_readers import (
     RapidApiReader,
     ReaderError,
     ReaderSpentError,
+    Retries,
     StoryItem,
 )
 from tests.factories import extracted, media, stored
@@ -208,7 +209,7 @@ def night(monkeypatch):
     PICTURES.clear()
     monkeypatch.setattr(config, "now_bogota", lambda: THURSDAY)
 
-    def picture(item: StoryItem) -> bytes:
+    def picture(item: StoryItem, retries: Retries) -> bytes:
         image = PICTURES.get(item.image_url or "")
         if image is None:
             raise OSError("404")
@@ -1004,7 +1005,7 @@ def test_a_picture_that_didnt_load_is_tried_again_the_same_night(monkeypatch):
     key = shows(1, seed=1)
     tries = []
 
-    def picture(item):
+    def picture(item, retries):
         tries.append(item.id)
         if len(tries) == 1:
             raise OSError("timeout")
@@ -1013,6 +1014,50 @@ def test_a_picture_that_didnt_load_is_tried_again_the_same_night(monkeypatch):
     monkeypatch.setattr(story_night, "story_image", picture)
     record = sweep(FakeGemini({key: [party()]})).read_stories([FakeReader(found={"bar": [story(1)]})])
     assert len(events()) == 1 and record.unread == 0
+
+
+def test_another_try_for_a_picture_spends_no_reader_nor_gemini_request(monkeypatch):
+    """25 Dec 2026: with one picture that never loaded, each new try showed Gemini the account's other stories again."""
+    follow("bar bar")
+    gemini = FakeGemini({shows(1, seed=1): [party()], shows(2, seed=5): None})
+    reader = FakeReader(found={"bar": [story(1), story(2), story(3)]})  # the third has no picture
+    record = sweep(gemini).read_stories([reader])
+    assert record.unread == 1 and len(events()) == 1
+    assert reader.asked == ["bar"]
+    assert [shown for _, shown, _ in gemini.glanced] == [2] and len(gemini.read) == 1
+
+
+def test_a_picture_that_loads_later_is_the_only_one_shown_to_gemini(monkeypatch):
+    follow("bar bar")
+    gemini = FakeGemini({shows(1, seed=1): None, shows(2, seed=5): [party()]})
+    late, tries = "https://images/2.jpg", []
+
+    def picture(item, retries):
+        tries.append(item.image_url)
+        if item.image_url == late and tries.count(late) == 1:
+            raise OSError("timeout")
+        return PICTURES[item.image_url]
+
+    monkeypatch.setattr(story_night, "story_image", picture)
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1), story(2)]})])
+    assert record.unread == 0 and len(events()) == 1
+    assert [shown for _, shown, _ in gemini.glanced] == [1, 1] and tries.count("https://images/1.jpg") == 1
+
+
+def test_a_story_that_broke_something_is_still_tried_again(monkeypatch):
+    follow("bar bar")
+    gemini = FakeGemini({shows(1, seed=1): [party()]})
+    broken = [RuntimeError("odd")]
+    known = Sweep._known
+
+    def odd_once(self, *args):
+        if broken:
+            raise broken.pop()
+        return known(self, *args)
+
+    monkeypatch.setattr(Sweep, "_known", odd_once)
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1)]})])
+    assert record.unread == 0 and len(events()) == 1
 
 
 def test_the_second_try_waits_for_a_busy_model_and_only_when_theres_time(monkeypatch):
