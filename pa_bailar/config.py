@@ -231,9 +231,9 @@ STORY_IMAGES_PER_TRIAGE = 8  # an account's stories in one Flash-Lite request, t
 STORY_SPLITS_PER_NIGHT = 5  # of those Gemini refuses, asked again story by story: at most 40 requests more
 STORY_IMAGE_SIZE = (1080, 1920)
 # A story's picture or video comes from Instagram's servers, not from a reader: another try takes time, never a reader's
-# request nor one of Gemini's. The readers' links often point at a server inside some internet provider (in Naples or
-# Bogotá, whatever the reader's own address), which may not answer GitHub: on 25 Dec 2026 one refused the same picture
-# for 2.5 minutes. Instagram's general server gives the same file with the same signed link (checked, 27 Dec 2026).
+# request nor one of Gemini's. The readers' links often point at a server inside some internet provider (Naples, Bogotá,
+# Kyiv), which may not answer GitHub: on 25 Dec 2026 one refused the same picture for 2.5 minutes.
+# Instagram's general server gives the same file with the same signed link (checked, 27 Dec 2026).
 INSTAGRAM_FILES_HOST = "scontent.cdninstagram.com"
 STORY_DOWNLOAD_TIMEOUT_SECONDS = (10, 15)  # to connect, and without receiving anything
 STORY_DOWNLOAD_WAITS = (0, 5)  # seconds before each new try, at the general server
