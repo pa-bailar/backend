@@ -834,6 +834,12 @@ flowchart TB
   Never the last resort, since no later run reads a story again (its record is never provisional). Its media item is a
   `STORY` whose `post_id` is Instagram's id in hex (`stories.instagram_story_id`), so "Ocultar historia" takes it too.
   A video's picture is a frame a second in, or its cover.
+- **The pictures and videos** come from Instagram's servers with the links the readers give, so downloading them spends
+  no reader's request. Many links point at a server inside an internet provider, which may not answer GitHub (25 Dec
+  2026: the same picture refused for 2.5 minutes, several videos read from their cover). One that doesn't answer is asked for
+  at Instagram's general server, where the same signed link works (`_general_server`, checked on 27 Dec 2026), a couple
+  of times, within a time limit for the whole night (`STORY_DOWNLOAD_RETRY_BUDGET_SECONDS`). A link that expired or a
+  file that's gone isn't asked for again.
 - **Only clear events** (`common.story_doubts`), stricter than a post's: nobody checks them. Left out, with why in the
   record: low confidence ("lectura dudosa"), no venue nor address except at a bar ("sin lugar"), a hint of another city
   ("ciudad sin confirmar"), besides what a post is left out for.
@@ -851,7 +857,8 @@ flowchart TB
   hidden event is compared with it as with the site's (section 9.2). "Ocultar historia" counts too
   (`HiddenEvent.with_story`), against other stories only: a post that announces the event publishes it.
 - **When something fails** (a busy Gemini, a picture that didn't load), the account is tried again at the end of the
-  night, round after round while the run's time allows it, waiting for a busy Flash-Lite (`Sweep._try_again`): a story
+  night, round after round while the run's time allows it, waiting for a busy Flash-Lite (`Sweep._try_again`), with
+  only its stories still without an answer, so another try never asks Gemini twice about the same one: a story
   lasts 24 hours, so by the next night it's usually gone. A busy Flash-Lite is skipped for 90 seconds that night
   (`STORY_LITE_PAUSE_SECONDS`), not the sweep's 15 minutes: with those, a replay during Google's overload (23 Dec 2026)
   lost 12 of 62 accounts, the Bulevar bars among them. An account still unread then (or with no reader, Gemini quota

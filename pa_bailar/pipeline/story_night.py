@@ -15,7 +15,8 @@ One night:
      (stories.instagram_story_id), so "Ocultar historia" takes it off like one added by hand.
 
   5. An account something failed for (a busy Gemini, a picture that didn't load) is tried again at the end, while
-     there's time: a story lasts 24 hours, so the next night is usually too late for it.
+     there's time: a story lasts 24 hours, so the next night is usually too late for it. Only its stories still
+     without an answer: the others aren't shown to Gemini again.
 
 An account whose stories couldn't all be read keeps its turn for the next night. Nothing here can fail the sweep: it
 runs after it, as its own step."""
@@ -34,7 +35,7 @@ from ..gemini import GeminiKeyError, QuotaExhaustedError, RejectedRequestError
 from ..instagram import Post, api_timestamp
 from ..merging import known_by_title
 from ..models import ReaderLeft, StoredEvent, StoriesState, StoryAccount, StoryGlance, StoryNightRecord
-from ..story_readers import AccountStories, Reader, ReaderError, ReaderSpentError, StoryItem, story_image
+from ..story_readers import AccountStories, Reader, ReaderError, ReaderSpentError, Retries, StoryItem, story_image
 from ..story_turns import accounts_tonight, due_accounts, is_active, story_night
 from .base import SweepBase
 from .common import RETRYABLE_ERRORS
@@ -61,6 +62,8 @@ class _Night:
     started: float = field(default_factory=time.monotonic)
     splits: int = 0  # refused requests asked again story by story (StoryNight._glances)
     counted: set[tuple[str, str]] = field(default_factory=set)  # (what, story) in the record: another try counts once
+    settled: set[str] = field(default_factory=set)  # stories with an answer tonight: another try leaves them out
+    retries: Retries = field(default_factory=Retries)  # of the pictures' downloads
 
     def minutes(self) -> float:
         return (time.monotonic() - self.started) / 60
@@ -259,7 +262,11 @@ class StoryNight(SweepBase):
         being read, it's tried again at the end (`again`: _try_again), unless Gemini has no quota or time left; what
         still isn't read then keeps its turn."""
         account = found.account
-        fresh = [item for item in found.stories if stories.instagram_story_id(item.id) not in self.processed]
+        fresh = [
+            item
+            for item in found.stories
+            if item.id not in night.settled and stories.instagram_story_id(item.id) not in self.processed
+        ]
         if not again:
             night.record.stories += len(fresh)
         done = True
@@ -294,7 +301,7 @@ class StoryNight(SweepBase):
 
     def _announced(self, night: _Night, account: str, items: list[StoryItem]) -> bool:
         """Look at the stories together, then read those that announce an event. False when one couldn't be read."""
-        shown = self._pictures(items)
+        shown = self._pictures(items, night.retries)
         complete = len(shown) == len(items)
         for start in range(0, len(shown), config.STORY_IMAGES_PER_TRIAGE):
             batch = shown[start : start + config.STORY_IMAGES_PER_TRIAGE]
@@ -302,23 +309,32 @@ class StoryNight(SweepBase):
             complete = looked and complete
             for place, (item, image) in enumerate(batch):
                 glance = glances.get(place)
-                if glance is None or not glance.announces_event:
-                    continue
-                night.count("announcing", item.id)
-                self._now_active(night, account)
-                if not self._in_focus(account, glance):
-                    night.count("left_out", item.id)
-                    continue
-                if glance.date and (event := self._known(account, glance, glance.date, image)):
-                    log.info("   %s: already on the site (%s)", item.id, event.id)
-                    night.count("known", item.id)
-                    continue
-                if glance.date and (event := self._hidden_flyer(account, glance.date, image)):
-                    log.info("   %s: hidden by hand, left off the site (%s)", item.id, event.id)
-                    night.count("left_out", item.id)
-                    continue
-                complete = self._read_story(night, item, image) and complete
+                if self._followed_up(night, item, image, glance) if glance else looked:
+                    night.settled.add(item.id)
+                else:
+                    complete = False
         return complete
+
+    def _followed_up(self, night: _Night, item: StoryItem, image: bytes, glance: StoryGlance) -> bool:
+        """What a look at a story leads to: its event read, unless it announces none or there's nothing to add. False:
+        its reading failed, so it's worth another try."""
+        if not glance.announces_event:
+            return True
+        account = item.account
+        night.count("announcing", item.id)
+        self._now_active(night, account)
+        if not self._in_focus(account, glance):
+            night.count("left_out", item.id)
+            return True
+        if glance.date and (event := self._known(account, glance, glance.date, image)):
+            log.info("   %s: already on the site (%s)", item.id, event.id)
+            night.count("known", item.id)
+            return True
+        if glance.date and (event := self._hidden_flyer(account, glance.date, image)):
+            log.info("   %s: hidden by hand, left off the site (%s)", item.id, event.id)
+            night.count("left_out", item.id)
+            return True
+        return self._read_story(night, item, image)
 
     def _glances(
         self, night: _Night, account: str, batch: list[tuple[StoryItem, bytes]]
@@ -398,12 +414,12 @@ class StoryNight(SweepBase):
         night.state.accounts.setdefault(account, StoryAccount()).last_event = night.day.isoformat()
 
     @staticmethod
-    def _pictures(items: list[StoryItem]) -> list[tuple[StoryItem, bytes]]:
+    def _pictures(items: list[StoryItem], retries: Retries) -> list[tuple[StoryItem, bytes]]:
         """The stories with their images (one without is left out), the oldest first."""
 
         def picture(item: StoryItem) -> bytes | None:
             try:
-                return as_jpeg(story_image(item))
+                return as_jpeg(story_image(item, retries))
             except OSError as error:  # requests' and PIL's errors too
                 log.info("   %s: no image (%s)", item.id, type(error).__name__)
                 return None
