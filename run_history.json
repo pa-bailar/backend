@@ -1,140 +1,5 @@
 [
   {
-    "finished_at": "2026-10-26T03:54:39-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/40289292871",
-    "started_at": "2026-10-26T03:35:38-05:00",
-    "site_data_at": "2026-10-25T21:03:22-05:00",
-    "data_changed": true,
-    "accounts": 49,
-    "failed_accounts": [
-      "zaimora24"
-    ],
-    "read_accounts": [
-      "academiadebailepasolatino",
-      "academyfeel",
-      "and1erita",
-      "aseismanos",
-      "bembeacademiadebaile",
-      "bilongocolombia",
-      "bogotadanceclub",
-      "bulevarsalsabar",
-      "callejonsalsa",
-      "casaquiebracanto",
-      "casavander_",
-      "casineafest",
-      "chanchanlatino",
-      "clandisfrute",
-      "danceholicproject",
-      "danzaenlaciudad",
-      "dlivingstudio",
-      "ebi_dancecompany",
-      "el_bochinche_cafe_",
-      "elgocepagano",
-      "elratonsalsaclub",
-      "esferalatinaoficial",
-      "fernandoespanadj",
-      "frank.de.latorre",
-      "galeriacafelibro",
-      "germanbaila",
-      "ilhehabana",
-      "jackandjilloficial",
-      "jaleocompetencia_",
-      "la33orquesta",
-      "lanenamagdalena",
-      "latinproductioncolombia",
-      "madyumdance",
-      "mariavasquezdancer",
-      "meetinghousebogota",
-      "pachanga_y_pochola",
-      "parchexbogota",
-      "proyectourbandance",
-      "reyesdelasalsa.col",
-      "salsacamaraoficial",
-      "salsaculto",
-      "salsaysonoficial",
-      "sarasandoval.oficial",
-      "sondehabana",
-      "soywiwioficial",
-      "studio110dance",
-      "tributo.salsayjazz",
-      "zafradance",
-      "zaimora24"
-    ],
-    "skipped_accounts": [
-      "restaurantecasadecitas",
-      "bogotadanceclub.academy",
-      "foururbandanc",
-      "oronegroclub",
-      "mambolei_",
-      "salsayritmolatino",
-      "discojaguar.bta",
-      "rpdancestudio",
-      "bulevarsalsarooftop",
-      "sonorasocialclub_",
-      "acaparchamos",
-      "salsalatina.villaluz",
-      "ikubambayadanza",
-      "mundanobaroficial"
-    ],
-    "posts_analyzed": 14,
-    "events_new": 4,
-    "events_merged": 1,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 8,
-    "rate_limited": false,
-    "out_of_time": false,
-    "gemini_requests": {
-      "gemini-3.5-flash-lite": 13,
-      "gemini-3.8-flash": 6,
-      "gemini-3.6-flash": 6,
-      "gemini-3-flash-preview": 9
-    },
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": 56,
-    "instagram_usage_detail": {
-      "call_count": 19,
-      "total_cputime": 0,
-      "total_time": 56
-    },
-    "instagram_reads": {
-      "accounts": 49,
-      "mean_seconds": 1.49,
-      "median_seconds": 1.45,
-      "max_seconds": 2.74,
-      "mean_cost": 1.17,
-      "max_cost": 2,
-      "max_cost_account": "chanchanlatino",
-      "headers": {
-        "X-App-Usage": 49
-      },
-      "expected_cost": 2
-    },
-    "instagram_stop": null,
-    "upgrade_changes": {},
-    "upgraded": 2,
-    "upgrade_reads": 0,
-    "upgrade_misses": 0,
-    "triage_checked": 1,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [
-      "fetch:zaimora24"
-    ],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {
-      "provisional": 4,
-      "merged": 1,
-      "reread": 1
-    }
-  },
-  {
     "finished_at": "2026-10-26T06:37:19-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/40315520638",
     "started_at": "2026-10-26T06:30:53-05:00",
@@ -17247,56 +17112,7 @@
       "fetch:el_panteon_de_la_salsa",
       "fetch:foururbandanc"
     ],
-    "changes": [
-      {
-        "kind": "corrected",
-        "id": "ven-no-tardes-tanto-fiesta-decembrina-23-dic",
-        "title": "Ven, no tardes tanto",
-        "account": "el_bochinche_cafe_",
-        "date": "2026-12-23",
-        "detail": "Flash cambió el título y los ritmos"
-      },
-      {
-        "kind": "reread",
-        "id": "la-ultima-y-nos-vamos-30-dic",
-        "title": "La última y nos vamos",
-        "account": "el_bochinche_cafe_",
-        "date": "2026-12-30",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "noche-de-salsa-fiesta-de-ano-nuevo-31-dic",
-        "title": "Noche de Salsa (Fiesta de Año Nuevo)",
-        "account": "el_bochinche_cafe_",
-        "date": "2026-12-31",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "fiesta-de-regreso-salsa-cumbia-dancehall-7-ene",
-        "title": "Fiesta de Regreso (Salsa, Cumbia, Dancehall)",
-        "account": "el_bochinche_cafe_",
-        "date": "2027-01-07",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "grandes-noches-navidad-salsera-23-dic",
-        "title": "Grandes Noches - Navidad Salsera",
-        "account": "salsacamaraoficial",
-        "date": "2026-12-23",
-        "detail": "Flash confirmó la lectura"
-      },
-      {
-        "kind": "reread",
-        "id": "real-charanga-26-dic",
-        "title": "Real Charanga",
-        "account": "salsacamaraoficial",
-        "date": "2026-12-26",
-        "detail": "Flash confirmó la lectura"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "corrected": 1,
@@ -19292,6 +19108,150 @@
     "change_counts": {
       "new": 1,
       "merged": 2
+    }
+  },
+  {
+    "finished_at": "2026-12-27T03:08:58-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/52078398016",
+    "started_at": "2026-12-27T03:00:54-05:00",
+    "site_data_at": "2026-12-26T21:08:21-05:00",
+    "data_changed": true,
+    "accounts": 33,
+    "failed_accounts": [],
+    "read_accounts": [
+      "acaparchamos",
+      "alexrebambaramba",
+      "aseismanos",
+      "bembeacademiadebaile",
+      "bilongocolombia",
+      "bulevarsalsabar",
+      "casaquiebracanto",
+      "casavander_",
+      "clandisfrute",
+      "danceinmotionclub",
+      "danitello22",
+      "dannysalsita.lafabrica",
+      "distritosocialbog",
+      "ebi_dancecompany",
+      "elgocepagano",
+      "elratonsalsaclub",
+      "esferalatinaoficial",
+      "espacio.64",
+      "galeriacafelibro",
+      "herencialatinad.c",
+      "lamecanica_original",
+      "lanenamagdalena",
+      "madyumdance",
+      "mambo_y_control",
+      "pachanga_y_pochola",
+      "ramonabogota",
+      "ritmosacademiadebaile",
+      "salsacamaraoficial",
+      "salsaculto",
+      "salsaysonoficial",
+      "soondanz_company",
+      "tibaduiza__",
+      "trasnochandomilonga"
+    ],
+    "skipped_accounts": [],
+    "posts_analyzed": 10,
+    "events_new": 1,
+    "events_merged": 2,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 11,
+      "gemini-3.8-flash": 6,
+      "gemini-3.6-flash": 4
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 27,
+    "instagram_usage_detail": {
+      "call_count": 13,
+      "total_cputime": 0,
+      "total_time": 27
+    },
+    "instagram_reads": {
+      "accounts": 33,
+      "mean_seconds": 1.1,
+      "median_seconds": 1.07,
+      "max_seconds": 1.76,
+      "mean_cost": 0.84,
+      "max_cost": 2,
+      "max_cost_account": "espacio.64",
+      "headers": {
+        "X-App-Usage": 33
+      },
+      "expected_cost": 1
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 2,
+    "upgrade_reads": 0,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:bailabo_studio",
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc"
+    ],
+    "changes": [
+      {
+        "kind": "new",
+        "id": "feria-de-cali-en-ramona-26-dic",
+        "title": "Feria de Cali en Ramona",
+        "account": "ramonabogota",
+        "date": "2026-12-26",
+        "detail": null
+      },
+      {
+        "kind": "merged",
+        "id": "san-silvestre-fm-31-dic",
+        "title": "San Silvestre FM",
+        "account": "elratonsalsaclub",
+        "date": "2026-12-31",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "merged",
+        "id": "rumba-salsera-con-nick-salas-orquesta-26-dic",
+        "title": "Rumba Salsera con Nick Salas Orquesta",
+        "account": "galeriacafelibro",
+        "date": "2026-12-26",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "archived",
+        "id": "semana-ryan-dancehall-con-erika-diaz-27-oct",
+        "title": "Semana Ryan: Dancehall con Erika Díaz",
+        "account": "bureodancestudio",
+        "date": "2026-10-27",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "semana-ryan-sexy-style-con-cata-velasco-27-oct",
+        "title": "Semana Ryan: Sexy Style con Cata Velasco",
+        "account": "bureodancestudio",
+        "date": "2026-10-27",
+        "detail": "terminó hace más de 60 días"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 1,
+      "merged": 2,
+      "archived": 2
     }
   }
 ]
