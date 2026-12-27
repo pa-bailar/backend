@@ -475,5 +475,67 @@
     "change_counts": {
       "merged": 3
     }
+  },
+  {
+    "finished_at": "2026-12-26T21:20:07-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/52041407475",
+    "action": "stories",
+    "target": null,
+    "error": null,
+    "changes": [
+      {
+        "kind": "new",
+        "id": "rumba-salsera-con-nick-salas-orquesta-26-dic",
+        "title": "Rumba Salsera con Nick Salas Orquesta",
+        "account": "galeriacafelibro",
+        "date": "2026-12-26",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "despedida-de-ano-30-dic",
+        "title": "Despedida de año",
+        "account": "sandunguera.salsabar",
+        "date": "2026-12-30",
+        "detail": null
+      },
+      {
+        "kind": "merged",
+        "id": "semana-de-entrenamiento-4-ene",
+        "title": "Semana de Entrenamiento",
+        "account": "distritosocialbog",
+        "date": "2027-01-04",
+        "detail": "una historia de @bachatamania_bogota"
+      },
+      {
+        "kind": "merged",
+        "id": "taller-de-heels-carolina-bonilla-12-ene",
+        "title": "Taller de Heels - Carolina Bonilla",
+        "account": "bureodancestudio",
+        "date": "2027-01-12",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "noche-de-salsa-26-dic",
+        "title": "Noche de Salsa",
+        "account": "valkandela",
+        "date": "2026-12-26",
+        "detail": "una historia de @el_bochinche_cafe_"
+      },
+      {
+        "kind": "merged",
+        "id": "la-ultima-y-nos-vamos-30-dic",
+        "title": "La última y nos vamos",
+        "account": "el_bochinche_cafe_",
+        "date": "2026-12-30",
+        "detail": "una historia"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 2,
+      "merged": 4
+    }
   }
 ]
