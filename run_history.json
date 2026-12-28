@@ -1,130 +1,5 @@
 [
   {
-    "finished_at": "2026-10-27T03:19:56-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/40470557617",
-    "started_at": "2026-10-27T03:02:34-05:00",
-    "site_data_at": "2026-10-26T21:44:50-05:00",
-    "data_changed": true,
-    "accounts": 49,
-    "failed_accounts": [
-      "zaimora24"
-    ],
-    "read_accounts": [
-      "academiadebailepasolatino",
-      "academyfeel",
-      "and1erita",
-      "andonybaron",
-      "aseismanos",
-      "bembeacademiadebaile",
-      "bilongocolombia",
-      "bogotadanceclub",
-      "boogaloop.candelaria",
-      "callejonsalsa",
-      "casaquiebracanto",
-      "casavander_",
-      "casineafest",
-      "chanchanlatino",
-      "clandisfrute",
-      "cremadeajiaco",
-      "danceholicproject",
-      "danitello22",
-      "danzaenlaciudad",
-      "dlivingstudio",
-      "dreamcupco",
-      "ebi_dancecompany",
-      "elgocepagano",
-      "esferalatinaoficial",
-      "fernandoespanadj",
-      "frank.de.latorre",
-      "galeriacafelibro",
-      "germanbaila",
-      "ilhehabana",
-      "jackandjilloficial",
-      "juancho__salsita",
-      "la33orquesta",
-      "lamecanica_original",
-      "lanenamagdalena",
-      "madyumdance",
-      "meetinghousebogota",
-      "oswaldgil2",
-      "parchexbogota",
-      "proyectourbandance",
-      "reyesdelasalsa.col",
-      "salsacamaraoficial",
-      "salsaculto",
-      "salsaysonoficial",
-      "sondehabana",
-      "soywiwioficial",
-      "studio110dance",
-      "teffa_mg",
-      "tributo.salsayjazz",
-      "zaimora24"
-    ],
-    "skipped_accounts": [
-      "pachanga_y_pochola",
-      "bulevarsalsabar",
-      "elratonsalsaclub",
-      "el_bochinche_cafe_"
-    ],
-    "posts_analyzed": 23,
-    "events_new": 10,
-    "events_merged": 7,
-    "pending": 0,
-    "post_errors": 0,
-    "provisional": 9,
-    "rate_limited": false,
-    "out_of_time": false,
-    "gemini_requests": {
-      "gemini-3.5-flash-lite": 20,
-      "gemini-3.8-flash": 6,
-      "gemini-3.6-flash": 6,
-      "gemini-3-flash-preview": 10
-    },
-    "models_unavailable": [],
-    "external_outcomes": {},
-    "external_quarantined": [],
-    "external_problems": {},
-    "instagram_usage": 66,
-    "instagram_usage_detail": {
-      "call_count": 20,
-      "total_cputime": 0,
-      "total_time": 66
-    },
-    "instagram_reads": {
-      "accounts": 50,
-      "mean_seconds": 1.7,
-      "median_seconds": 1.72,
-      "max_seconds": 3.14,
-      "mean_cost": 1.35,
-      "max_cost": 3,
-      "max_cost_account": "clandisfrute",
-      "headers": {
-        "X-App-Usage": 50
-      },
-      "expected_cost": 2
-    },
-    "instagram_stop": null,
-    "upgrade_changes": {},
-    "upgraded": 0,
-    "upgrade_reads": 1,
-    "upgrade_misses": 0,
-    "triage_checked": 1,
-    "triage_misses": 0,
-    "batch_requests": 0,
-    "batched_posts": 0,
-    "batch_rereads": 0,
-    "warnings": [
-      "fetch:zaimora24"
-    ],
-    "changes": null,
-    "changes_left_out": 0,
-    "change_counts": {
-      "new": 1,
-      "provisional": 9,
-      "merged": 6
-    }
-  },
-  {
     "finished_at": "2026-10-27T06:48:47-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/40496600014",
     "started_at": "2026-10-27T06:30:51-05:00",
@@ -17218,24 +17093,7 @@
       "fetch:el_panteon_de_la_salsa",
       "fetch:foururbandanc"
     ],
-    "changes": [
-      {
-        "kind": "corrected",
-        "id": "viernes-de-bulevar-feria-de-cali-25-dic-2",
-        "title": "Viernes de Bulevar - Feria de Cali",
-        "account": "bulevarsalsabar",
-        "date": "2026-12-25",
-        "detail": "Flash cambió los ritmos"
-      },
-      {
-        "kind": "corrected",
-        "id": "feria-de-cali-en-bulevar-26-dic-2",
-        "title": "Feria de Cali en Bulevar",
-        "account": "bulevarsalsabar",
-        "date": "2026-12-26",
-        "detail": "Flash cambió los ritmos"
-      }
-    ],
+    "changes": null,
     "changes_left_out": 0,
     "change_counts": {
       "corrected": 2
@@ -19090,6 +18948,198 @@
     "changes_left_out": 0,
     "change_counts": {
       "merged": 2
+    }
+  },
+  {
+    "finished_at": "2026-12-28T03:25:08-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/52252566622",
+    "started_at": "2026-12-28T03:18:34-05:00",
+    "site_data_at": "2026-12-27T21:07:54-05:00",
+    "data_changed": true,
+    "accounts": 51,
+    "failed_accounts": [
+      "el_panteon_de_la_salsa",
+      "foururbandanc"
+    ],
+    "read_accounts": [
+      "alejochacon.co",
+      "alexrebambaramba",
+      "arrollando.dc",
+      "aseismanos",
+      "bailarito",
+      "bilongocolombia",
+      "bulevarsalsabar",
+      "bulevarsalsarooftop",
+      "callejonsalsa",
+      "casaquiebracanto",
+      "casavander_",
+      "cordillerafestival",
+      "cremadeajiaco",
+      "danitello22",
+      "dannysalsita.lafabrica",
+      "discojaguar.bta",
+      "distritosocialbog",
+      "ebi_dancecompany",
+      "el_panteon_de_la_salsa",
+      "elgocepagano",
+      "elratonsalsaclub",
+      "esferalatinaoficial",
+      "fernandoespanadj",
+      "foururbandanc",
+      "fredyysaraoficial",
+      "galeriacafelibro",
+      "guadalupebar751",
+      "herencialatinad.c",
+      "ilhehabana",
+      "imperiolatino",
+      "jaleocompetencia_",
+      "jen.ssy",
+      "juancho__salsita",
+      "lacoartadacentrocultural",
+      "lanenamagdalena",
+      "latinproductioncolombia",
+      "latrinidaddelasalsa",
+      "madyumdance",
+      "oronegroclub",
+      "ramonabogota",
+      "salsaalperreo",
+      "salsabravadancehallpicante",
+      "salsacamaraoficial",
+      "salsalatina.alsacia",
+      "salsalatina.villaluz",
+      "salsaysonoficial",
+      "trasnochandomilonga",
+      "tributo.salsayjazz",
+      "tubailecom",
+      "valkandela",
+      "zafiro_project_team"
+    ],
+    "skipped_accounts": [
+      "mambo_y_control",
+      "salsaculto"
+    ],
+    "posts_analyzed": 8,
+    "events_new": 1,
+    "events_merged": 1,
+    "pending": 0,
+    "post_errors": 0,
+    "provisional": 0,
+    "rate_limited": false,
+    "out_of_time": false,
+    "gemini_requests": {
+      "gemini-3.5-flash-lite": 7,
+      "gemini-3.8-flash": 3,
+      "gemini-3.6-flash": 4
+    },
+    "models_unavailable": [],
+    "external_outcomes": {},
+    "external_quarantined": [],
+    "external_problems": {},
+    "instagram_usage": 83,
+    "instagram_usage_detail": {
+      "call_count": 20,
+      "total_cputime": 0,
+      "total_time": 83
+    },
+    "instagram_reads": {
+      "accounts": 51,
+      "mean_seconds": 2.16,
+      "median_seconds": 2.2,
+      "max_seconds": 3.86,
+      "mean_cost": 1.66,
+      "max_cost": 4,
+      "max_cost_account": "bailarito",
+      "headers": {
+        "X-App-Usage": 51
+      },
+      "expected_cost": 4
+    },
+    "instagram_stop": null,
+    "upgrade_changes": {},
+    "upgraded": 0,
+    "upgrade_reads": 0,
+    "upgrade_misses": 0,
+    "triage_checked": 0,
+    "triage_misses": 0,
+    "batch_requests": 0,
+    "batched_posts": 0,
+    "batch_rereads": 0,
+    "warnings": [
+      "fetch:el_panteon_de_la_salsa",
+      "fetch:foururbandanc",
+      "fetch:bailabo_studio"
+    ],
+    "changes": [
+      {
+        "kind": "new",
+        "id": "clase-de-baile-gratis-con-hernan-rincon-30-dic",
+        "title": "Clase de baile gratis con Hernán Rincón",
+        "account": "ramonabogota",
+        "date": "2026-12-30",
+        "detail": null
+      },
+      {
+        "kind": "merged",
+        "id": "feria-de-cali-en-ramona-26-dic",
+        "title": "Feria de Cali en Ramona",
+        "account": "ramonabogota",
+        "date": "2026-12-26",
+        "detail": "otra publicación"
+      },
+      {
+        "kind": "archived",
+        "id": "bachata-lady-style-21-oct",
+        "title": "Bachata Lady Style",
+        "account": "originalstepdance",
+        "date": "2026-10-21",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "clases-de-salsa-y-solista-en-vivo-28-oct",
+        "title": "Clases de salsa y solista en vivo",
+        "account": "quemaquequema",
+        "date": "2026-10-28",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "miercoles-de-hector-lavoe-y-marc-anthony-28-oct",
+        "title": "Miércoles de Hector Lavoe y Marc Anthony",
+        "account": "bilongocolombia",
+        "date": "2026-10-28",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "semana-ryan-coreografia-con-dani-almanza-28-oct",
+        "title": "Semana Ryan: Coreografía con Dani Almanza",
+        "account": "bureodancestudio",
+        "date": "2026-10-28",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "noche-de-salsa-y-bachata-28-oct",
+        "title": "Noche de Salsa y Bachata",
+        "account": "aseismanos",
+        "date": "2026-10-28",
+        "detail": "terminó hace más de 60 días"
+      },
+      {
+        "kind": "archived",
+        "id": "semana-ryan-reggaeton-con-jujo-28-oct",
+        "title": "Semana Ryan: Reggaeton con Jujo",
+        "account": "bureodancestudio",
+        "date": "2026-10-28",
+        "detail": "terminó hace más de 60 días"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 1,
+      "merged": 1,
+      "archived": 6
     }
   }
 ]
