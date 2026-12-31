@@ -394,7 +394,7 @@ class ExternalTier:
         self._spend(provider, estimate)
         try:
             reply = self._http.post(provider.url, json=self._body(unit, parts, schema), headers=self._headers(provider))
-        except httpx.TransportError as error:  # a timeout or a dropped connection
+        except (httpx.TransportError, httpx.DecodingError) as error:  # a timeout, a dropped connection, a damaged reply
             raise NoAnswerError("busy", f"no answer ({type(error).__name__})") from error
         if reply.status_code != 200:
             raise NoAnswerError(_classify(reply, provider), f"{reply.status_code}: {reply.text[:200]}")

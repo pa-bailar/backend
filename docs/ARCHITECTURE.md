@@ -936,7 +936,7 @@ flowchart TD
     CALL -->|"invalid JSON"| RETRY2{"First invalid answer<br/>from this model?"}
     RETRY2 -->|yes| B
     RETRY2 -->|no| M
-    CALL -->|"5xx busy, a timeout or<br/>a dropped connection"| BACK["Back off 5 s × attempt"] --> RETRY{"Attempt < 3?"}
+    CALL -->|"5xx busy, a timeout, a dropped<br/>connection or a damaged reply"| BACK["Back off 5 s × attempt"] --> RETRY{"Attempt < 3?"}
     CALL -->|"429 per-minute"| WAIT["Wait 60 s"] --> RETRY
     CALL -->|"429 per-minute again"| BUSY["Next model (counts as a failure;<br/>today's budget untouched)"] --> M
     CALL -->|"429 per-day<br/>(its message or quota id says so)"| EXH["Mark model used up for today"] --> M
@@ -991,11 +991,14 @@ flowchart TD
 - **Pace:** calls to the same model are spaced to its per-minute limit.
 - **The API version is ours to say** (`GEMINI_API_VERSION`, `v1beta`): google-genai 3 moved its default to `v1`,
   which lacks some preview models. The same release changed its HTTP library, and so the errors below, with every
-  test on a fake client still passing: one test now runs the real SDK against a server on the machine.
+  test on a fake client still passing: a few tests now run the real SDK against a server on the machine.
 - **Timeout:** each request gives up after 120 seconds, so a stuck call can't hang the run. The SDK raises
   timeouts and dropped connections as httpx2's own errors (`httpx2.TransportError`, neither an `APIError` nor an
   `OSError`): the pool retries them like a busy server, and if no model answers, the post waits like any
   failure (`pipeline.RETRYABLE_ERRORS`; an add-post request answers "Inténtalo de nuevo en un rato").
+- **A reply that arrives damaged** (its gzip cut short, or not JSON at all) counts as no reply, like a dropped
+  connection (`gemini.NO_REPLY_ERRORS`, 31 Dec 2026): it isn't the post's fault, so it never counts towards giving the
+  post up, as a model's own invalid JSON does. The last resort's readers do the same.
 - **A model busy on every attempt is paused** for 15 minutes (`BUSY_PAUSE_SECONDS`): skipped like a busy one, its
   budget kept, and no provisional post is upgraded while Flash is paused (`EventExtractor.can_upgrade`). On 6 Oct
   2026 Flash answered 503 all morning, and 3 attempts per model per post spent its whole day (36 requests, all

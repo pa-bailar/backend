@@ -11,9 +11,9 @@ twice: the sweep gives the post up after a few runs of this, pipeline/sweep.py).
 `GeminiKeyError` is apart: the API key itself doesn't work (invalid, expired, revoked), so nothing can be
 read until it's replaced. It isn't an `ExtractionError`, so no post is marked as rejected because of it.
 
-A timeout or a dropped connection (httpx2's `TransportError`, raised as is by the SDK) is retried like a busy
-server (5xx). A model still busy on its last attempt is paused (`BUSY_PAUSE_SECONDS`): skipped like a busy one, its
-budget kept, so an overloaded Flash doesn't take the day's few requests in retries post after post.
+A timeout, a dropped connection or a reply that arrives damaged (`NO_REPLY_ERRORS`, raised as they are by the SDK) is
+retried like a busy server (5xx). A model still busy on its last attempt is paused (`BUSY_PAUSE_SECONDS`): skipped like
+a busy one, its budget kept, so an overloaded Flash doesn't take the day's few requests in retries post after post.
 
 A model Gemini says isn't available to this key (404 or 403, e.g. if Google took it out of the free tier) is
 skipped for the rest of the day like a spent one, and listed in `unavailable` for the health checks.
@@ -24,6 +24,7 @@ is skipped for the rest of the run, and its failure doesn't count in the error r
 models around it decide that, as if it weren't in the list.
 """
 
+import json
 import logging
 import math
 import time
@@ -49,6 +50,10 @@ SERVER_ERROR_BACKOFF_SECONDS = 5  # multiplied by the attempt number
 # per model per post spent its whole daily budget (36 requests, each counted: Google may count them) on nothing.
 BUSY_PAUSE_SECONDS = 15 * 60
 RATE_LIMIT_WAIT_SECONDS = 60  # per-minute quotas reset within a minute
+# No reply to read, by no fault of the post: the network failed (a timeout, a dropped connection), or a reply came with
+# its gzip cut short or not as JSON at all. The SDK raises them as they are, neither an APIError nor an OSError. A model
+# whose own text isn't valid JSON is something else: the SDK raises nothing (UnreadableAnswerError).
+NO_REPLY_ERRORS = (httpx2.TransportError, httpx2.DecodingError, json.JSONDecodeError)
 
 
 class ExtractionError(RuntimeError):
@@ -286,7 +291,7 @@ class ModelPool:
                 self._paused_until[model] = time.monotonic() + RATE_LIMIT_WAIT_SECONDS
                 return None
             reason = f"refused the request ({error.code})"
-        except (errors.ServerError, httpx2.TransportError) as error:
+        except (errors.ServerError, *NO_REPLY_ERRORS) as error:
             reason = f"busy ({error.code if isinstance(error, errors.ServerError) else type(error).__name__})"
         else:
             if answer is not None:
@@ -391,9 +396,8 @@ class ModelPool:
                     log.info("    %s returned no valid JSON again, trying the next model", model)
                     break
                 log.info("    %s returned no valid JSON, retrying", model)
-            except (errors.ServerError, httpx2.TransportError) as error:
-                # Busy (5xx), or the network: a timeout or a dropped connection, which the SDK raises as
-                # httpx2's own errors (neither an APIError nor an OSError).
+            except (errors.ServerError, *NO_REPLY_ERRORS) as error:
+                # Busy (5xx), or no reply to read.
                 code = error.code if isinstance(error, errors.ServerError) else type(error).__name__
                 log.info("    %s busy (%s), retrying", model, code)
                 failed = busy = True
