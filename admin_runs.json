@@ -537,5 +537,91 @@
       "new": 2,
       "merged": 4
     }
+  },
+  {
+    "finished_at": "2026-12-30T21:23:30-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/52882856541",
+    "action": "stories",
+    "target": null,
+    "error": null,
+    "changes": [
+      {
+        "kind": "new",
+        "id": "solista-en-vivo-30-dic",
+        "title": "Solista en vivo",
+        "account": "quemaquequema",
+        "date": "2026-12-30",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "las-dos-ultimas-del-ano-29-dic",
+        "title": "Las Dos Últimas del Año",
+        "account": "salsaysonoficial",
+        "date": "2026-12-29",
+        "detail": null
+      },
+      {
+        "kind": "new",
+        "id": "miercoles-de-golazo-la-ultima-del-ano-30-dic",
+        "title": "Miércoles de Golazo: La última del año",
+        "account": "ladiezluxury_outlet",
+        "date": "2026-12-30",
+        "detail": null
+      },
+      {
+        "kind": "merged",
+        "id": "taller-de-heels-carolina-bonilla-12-ene",
+        "title": "Taller de Heels - Carolina Bonilla",
+        "account": "bureodancestudio",
+        "date": "2027-01-12",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "competencia-fecha-1-master-league-t1-27-feb",
+        "title": "Competencia · Fecha 1 Master League T1",
+        "account": "distritosocialbog",
+        "date": "2027-02-27",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "fiesta-de-fin-de-ano-con-punto-bare-31-dic",
+        "title": "Fiesta de Fin de Año con Punto Baré",
+        "account": "galeriacafelibro",
+        "date": "2026-12-31",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "despedida-de-ano-30-dic",
+        "title": "Despedida de año",
+        "account": "sandunguera.salsabar",
+        "date": "2026-12-30",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "grandes-noches-navidad-salsera-30-dic",
+        "title": "Grandes Noches - Navidad Salsera",
+        "account": "salsacamaraoficial",
+        "date": "2026-12-30",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "la-ultima-del-ano-simulacro-de-fin-de-ano-30-dic",
+        "title": "La Última del Año - Simulacro de Fin de Año",
+        "account": "salsaalperreo",
+        "date": "2026-12-30",
+        "detail": "una historia"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 3,
+      "merged": 6
+    }
   }
 ]
