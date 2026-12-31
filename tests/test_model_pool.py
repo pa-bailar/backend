@@ -1,5 +1,7 @@
 """ModelPool: per-model daily budgets, quota errors and fallbacks, without calling Gemini."""
 
+import gzip
+import json
 import threading
 from collections.abc import Iterator
 from datetime import UTC, datetime
@@ -443,3 +445,70 @@ def test_a_real_timeout_of_the_sdk_goes_on_to_the_next_model(silent_gemini, monk
         f"/{config.GEMINI_API_VERSION}/models/{model}:generateContent"
         for model in ("gemini-3.8-flash", "gemini-4-hydrogen")
     ]
+
+
+# A reply that arrives whole as far as the connection knows, and still can't be read: its gzip cut short, or not JSON
+# (a proxy's page). No error of the network's (httpx2.TransportError), so nothing caught it and the whole run stopped.
+ANSWERED = json.dumps({"candidates": [{"content": {"role": "model", "parts": [{"text": ANSWER.model_dump_json()}]}}]})
+CUT_IN_THE_DATA = (gzip.compress(ANSWERED.encode())[:-12], "gzip")
+CUT_AT_THE_END = (gzip.compress(ANSWERED.encode())[:-8], "gzip")
+NOT_JSON = (b"<html>Bad gateway</html>", None)
+
+
+@pytest.fixture
+def replying_gemini(monkeypatch, tmp_path) -> Iterator[list[tuple[bytes, str | None]]]:
+    """A Gemini on this machine that sends these replies in turn (body, its encoding), each with status 200."""
+    replies: list[tuple[bytes, str | None]] = []
+
+    class Replying(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            self.rfile.read(int(self.headers["Content-Length"]))
+            body, encoding = replies.pop(0)
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            if encoding:
+                self.send_header("Content-Encoding", encoding)
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, *args: object) -> None:
+            pass
+
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Replying)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    monkeypatch.setenv("GOOGLE_GEMINI_BASE_URL", f"http://127.0.0.1:{server.server_port}")
+    monkeypatch.setattr(config, "GEMINI_USAGE_FILE", tmp_path / "usage.json")
+    monkeypatch.setattr(config, "PACING_MARGIN_SECONDS", 0)
+    monkeypatch.setattr(gemini.time, "sleep", lambda seconds: None)
+    yield replies
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.parametrize("reply", [CUT_IN_THE_DATA, CUT_AT_THE_END, NOT_JSON])
+def test_a_reply_that_cannot_be_read_is_asked_again(replying_gemini, reply):
+    replying_gemini += [reply, (ANSWERED.encode(), None)]
+    assert gemini.ModelPool("unused-key").generate(("gemini-3.8-flash",), ["hola"], Triage)[0] == ANSWER
+    assert replying_gemini == []
+
+
+@pytest.mark.parametrize("reply", [CUT_IN_THE_DATA, CUT_AT_THE_END, NOT_JSON])
+def test_replies_that_never_arrive_whole_leave_the_post_for_a_later_run(replying_gemini, reply):
+    """Not the post's fault: never an UnreadableAnswerError, which gives a post up after a few runs. A backup gets its
+    one try, as with any failure."""
+    replying_gemini += [reply] * (gemini.ATTEMPTS_PER_MODEL + 1)
+    pool = gemini.ModelPool("unused-key")
+    with pytest.raises(gemini.ExtractionError) as raised:
+        pool.generate(("gemini-3.8-flash", "gemini-4-hydrogen"), ["hola"], Triage)
+    assert type(raised.value) is gemini.ExtractionError
+    assert replying_gemini == [] and pool.paused("gemini-3.8-flash") and pool.paused("gemini-4-hydrogen")
+
+
+def test_a_model_that_writes_no_valid_json_is_still_an_unreadable_answer(replying_gemini):
+    """The reply is whole and only the model's text is wrong: asked twice, and the post counts it."""
+    nonsense = {"candidates": [{"content": {"role": "model", "parts": [{"text": "no es JSON"}]}}]}
+    replying_gemini += [(json.dumps(nonsense).encode(), None)] * gemini.INVALID_ANSWER_ATTEMPTS
+    with pytest.raises(gemini.UnreadableAnswerError):
+        gemini.ModelPool("unused-key").generate(("gemini-3.8-flash",), ["hola"], Triage)
+    assert replying_gemini == []

@@ -138,6 +138,19 @@ def test_a_busy_model_goes_on_to_the_next_without_waiting_and_then_gives_up(slee
     assert api.models == [GROQ, QWEN, GEMMA] and sleeps == []
 
 
+def test_a_reply_that_arrives_damaged_goes_on_to_the_next_model(sleeps):
+    """Its gzip doesn't decompress: httpx's DecodingError isn't a TransportError, and it stopped the whole run."""
+
+    class Damaged(httpx.SyncByteStream):
+        def __iter__(self):
+            yield b"not gzip"
+
+    damaged = httpx.Response(200, headers={"Content-Encoding": "gzip"}, stream=Damaged())
+    api = FakeAPI({GROQ: [damaged], QWEN: [ANALYSIS]})
+    assert tier(api).generate(contents(), PostAnalysis)[1] == f"openrouter:{QWEN}"
+    assert api.models == [GROQ, QWEN]
+
+
 def test_an_answer_that_isnt_the_schemas_json_is_the_next_models_turn(sleeps):
     api = FakeAPI({GROQ: ["Claro, aquí tienes el evento"], QWEN: [{"is_event_post": "maybe"}], GEMMA: [ANALYSIS]})
     _, model = tier(api).generate(contents(), PostAnalysis)
