@@ -2,10 +2,10 @@
 # indirect dependency pinned and hashed (see the README, "Dependencies"); Dependabot updates both.
 google-genai==3.12.0
 httpx==0.29.0  # Groq and OpenRouter (external.py)
-httpx2==2.18.2  # google-genai's transport: its timeouts and connection errors reach us as they are (gemini.py)
-curl_cffi==0.17.1  # the public embed of a post (public_post.py): a browser-like request
+httpx2==2.18.4  # google-genai's transport: its timeouts and connection errors reach us as they are (gemini.py)
+curl_cffi==0.18.0  # the public embed of a post (public_post.py): a browser-like request
 pillow==13.0.0
 pydantic==2.14.4
-python-dotenv==1.2.4
+python-dotenv==1.2.5
 requests==2.34.2
 tzdata==2026.6
