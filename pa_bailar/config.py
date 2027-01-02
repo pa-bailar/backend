@@ -256,7 +256,7 @@ STORIES_CLOSING_MINUTES = 30
 # night was over before the backup was asked for one (the audit of 23 Dec 2026). After this many failures in a row
 # (four at once) it's down tonight; a slow one stops in time for the backup (StoryNight._first_until).
 STORY_READER_FAILURES = 8
-STORY_RETRY_MARGIN_SECONDS = 60  # left of that, at least, for another try to be worth waiting for a busy model
+STORY_RETRY_MARGIN_SECONDS = 60  # of the night, left at least for another try to be worth waiting for a busy model
 # A Flash-Lite busy on every attempt is skipped this long that night, not gemini.BUSY_PAUSE_SECONDS: with 15 minutes, a
 # replay under Google's overload (23 Dec 2026) lost 12 of 62 accounts, the time being up before the pause. Its 500
 # requests a day allow it (Flash's 20 don't).

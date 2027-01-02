@@ -116,6 +116,7 @@ def test_the_stories_have_their_own_job_after_the_sweep_has_published():
     fetched and never looked at). In the same run, that cron-job.org starts: no other trigger to fail."""
     text = job("stories")
     assert "    needs: sweep\n" in text
+    assert re.findall(r"^      (\w+): write", text, re.MULTILINE) == ["contents"]  # the state's branch, nothing else
     assert "!cancelled() && needs.sweep.outputs.stories == 'true'" in text  # even when the sweep failed partway
     order = [step_name(one) for one in steps_of(text)]
     for earlier, later in zip(

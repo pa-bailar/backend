@@ -48,6 +48,7 @@ INACTIVE_DAYS = 45  # an account without posts for this long may be abandoned
 MISSED_DAYS = 2
 STORY_NIGHTS_FAILED = 3  # story nights in a row with most accounts unread: a reader (outside Meta) stopped working
 SHOWN_RUNS = 5  # sweeps linked in the unpublished-data warning; the rest only counted
+SHOWN_ACCOUNTS = 5  # named in the lost-stories one; the rest only counted
 # Doubts about the date (folded text): the costliest mistake. Its words, a month or a year guessed ("mes deducido"),
 # and a weekday that doesn't fit ("dice sábado, pero el 12 es domingo": stories.py).
 DATE_DOUBT = re.compile(r"\b(fechas?|dias?|mes|ano|" + "|".join(fold(day) for day in WEEKDAYS) + r")\b")
@@ -478,13 +479,13 @@ def stories_findings(nights: list[StoryNightRecord]) -> list[Finding]:
         )
     if night.lost:
         names = [f"@{account}" for account in night.lost]
-        more = f" and {len(names) - SHOWN_RUNS} more" if len(names) > SHOWN_RUNS else ""
+        more = f" and {len(names) - SHOWN_ACCOUNTS} more" if len(names) > SHOWN_ACCOUNTS else ""
         findings.append(
             Finding(
                 "warning" if night.out_of_time else "notice",
                 "stories-lost",
                 f"{sum(night.lost.values())} stories fetched on {night.at[:10]} were never read, and a story lasts a "
-                f"day: {', '.join(names[:SHOWN_RUNS])}{more} ({why}). docs/ARCHITECTURE.md, section 6.4.",
+                f"day: {', '.join(names[:SHOWN_ACCOUNTS])}{more} ({why}). docs/ARCHITECTURE.md, section 6.4.",
             )
         )
     return findings

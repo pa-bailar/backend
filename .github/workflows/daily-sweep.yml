@@ -224,8 +224,8 @@ jobs:
       stories: ${{ steps.night.outputs.stories }}
       started: ${{ steps.started.outputs.at }}
     # The longest run: the wait for an earlier data PR (step 1b, OPEN_DATA_PR_WAIT_MINUTES), setup (~3 min), the
-    # sweep step (35: its own budget is 30), the PR and the state (~3), and the wait for
-    # its own PR (MERGE_TIMEOUT_MINUTES): about 81 minutes. A step timeout counts as a failure, so the steps that keep progress
+    # sweep step (35: its own budget is 30), the PR and the state (~3), and the wait for its own PR
+    # (MERGE_TIMEOUT_MINUTES): about 81 minutes. A step timeout counts as a failure, so the steps that keep progress
     # still run; a job timeout would cancel them (the state's save, the answer on the issue), so the job's limit
     # leaves room (tests/test_workflows.py). Actions minutes are free: the repository is public.
     timeout-minutes: 90
@@ -702,6 +702,8 @@ jobs:
     needs: sweep
     if: ${{ !cancelled() && needs.sweep.outputs.stories == 'true' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # push the sweep-state branch; the data PR is the bot's
     # The reading ends by the clock (story_turns.reading_ends: 80 minutes after the run started at the latest), however
     # long the steps before it took; then the last request, the PR and its merge (config.STORIES_CLOSING_MINUTES).
     timeout-minutes: 120

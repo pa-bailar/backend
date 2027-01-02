@@ -56,9 +56,9 @@ Instagram posts, Gemini extracts the events, and the site rebuilds. Owner: jzamo
   through a data PR that merges itself, then the state saved on the `sweep-state` branch → the site's `deploy.yml`
   copies the images in, builds and publishes.
   Events 60 days past are archived (`data/archive/<year>.json`), not deleted.
-- **Stories (since 22 Dec 2026):** Wednesday to Saturday, the evening run also reads the accounts' stories (step 7b,
-  `python -m pa_bailar stories`), through two unofficial readers on free plans, RapidAPI and Apify: the active accounts
-  every one of those nights, all of them on Thursday. A story is a post without a caption from there on, stricter on
+- **Stories (since 22 Dec 2026):** Wednesday to Saturday, once the evening sweep has published, a second job of
+  the same run (`stories`, since 1 Jan 2027; `python -m pa_bailar stories`) reads the accounts' stories, through two
+  unofficial readers on free plans, RapidAPI and Apify: the active accounts every one of those nights, all of them on Thursday. A story is a post without a caption from there on, stricter on
   what's published, and `pipeline/twins.py` keeps an event from showing twice when a post and a story announce it.
   Backend ARCHITECTURE §3.11, §6.4 and §9.2.
 - **The owner's hand:** PB Admin (a share target on the phone) or a GitHub issue → `admin.yml` → `pa_bailar admin`
@@ -163,8 +163,8 @@ The rules are in `WORKSPACE.md`; these are the lessons behind them.
 
 - **Merge only when every check reports pass** (not "mergeable": two PRs were merged early). Changes to the sweep path
   or workflows only outside the sweep windows (2:30–3:45, 6:00–7:15 and 20:30–21:45 Bogotá; a run can start a few
-  minutes late or run long, up to 25 minutes more from Wednesday to Saturday at 21:00, with the stories: check
-  `gh run list` first).
+  minutes late or run long, and from Wednesday to Saturday the 21:00 one goes on with the stories, until 22:50 at the
+  latest: check `gh run list` first).
 - **Verify before claiming:** an unconfirmed "free Flash ends 20 Oct" came from news about the Gemini app, not the
   API. Say what was checked and what wasn't.
 - **A sweep succeeded is not the data published** (17 Oct 2026): five data PRs failed `ci` on 10–12 Oct and sat
