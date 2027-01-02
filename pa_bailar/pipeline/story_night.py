@@ -29,6 +29,7 @@ import math
 import time
 from collections.abc import Iterator, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor, as_completed
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from typing import Literal, cast
@@ -78,10 +79,8 @@ class _Night:
     # request spent for nothing) and wait for the next night.
     stopped: bool = False
     found: dict[str, AccountStories] = field(default_factory=dict)  # what the readers gave
-    unseen: set[str] = field(default_factory=set)  # accounts with a story nobody looked at yet
     failed: list[AccountStories] = field(default_factory=list)  # to look at again at the end
     readings: list[_Reading] = field(default_factory=list)  # still to be read
-    started: float = field(default_factory=time.monotonic)
     splits: int = 0  # refused requests asked again story by story (StoryNight._glances)
     counted: set[tuple[str, str]] = field(default_factory=set)  # (what, story) in the record: another try counts once
     settled: set[str] = field(default_factory=set)  # stories with an answer tonight: another try leaves them out
@@ -90,10 +89,17 @@ class _Night:
     def seconds_left(self) -> float:
         return self.ends - time.monotonic()
 
-    def timed(self, stage: str, since: float) -> None:
-        """Add the minutes since `since` (time.monotonic()) to a stage of the record."""
-        minutes = self.record.minutes.get(stage, 0.0) + (time.monotonic() - since) / 60
-        self.record.minutes[stage] = round(minutes, 1)
+    @contextmanager
+    def timed(self, stage: str) -> Iterator[None]:
+        """Put the minutes a stage takes on record."""
+        started = time.monotonic()
+        yield
+        self.record.minutes[stage] = round((time.monotonic() - started) / 60, 1)
+
+    def problem(self, text: str) -> None:
+        """Put a problem on record, once."""
+        if text not in self.record.problems:
+            self.record.problems.append(text)
 
     def count(self, what: Literal["announcing", "known", "left_out"], story: str) -> None:
         if (what, story) not in self.counted:
@@ -126,15 +132,13 @@ class StoryNight(SweepBase):
         storage.save_stories_state(state)
         log.info("Stories: %d accounts tonight, %d of them active", len(due), len(night.active & set(due)))
         new, merged = self.stats.events_new, self.stats.events_merged
-        for found in self._fetched(night, list(readers)):
-            self._look_at(night, found)
-        night.timed("looks", night.started)
-        started = time.monotonic()
-        self._read_announcing(night)
-        night.timed("readings", started)
-        started = time.monotonic()
-        self._try_again(night)
-        night.timed("again", started)
+        with night.timed("looks"):
+            for found in self._fetched(night, list(readers)):
+                self._look_at(night, found)
+        with night.timed("readings"):
+            self._read_announcing(night)
+        with night.timed("again"):
+            self._try_again(night)
         self._close_night(night, readers)
         night.record.events_new = self.stats.events_new - new
         night.record.events_merged = self.stats.events_merged - merged
@@ -279,8 +283,7 @@ class StoryNight(SweepBase):
     def _problem(night: _Night, reader: Reader, error: ReaderError) -> None:
         text = f"{reader.name}: {error}"
         log.info("   %s", text)
-        if text not in night.record.problems:
-            night.record.problems.append(text)
+        night.problem(text)
 
     # ---------- one account's stories ----------
 
@@ -308,15 +311,13 @@ class StoryNight(SweepBase):
         quota or time left."""
         account = found.account
         night.found[account] = found
-        waiting = {reading.item.id for reading in night.readings}
-        fresh = [item for item in self._unanswered(night, found) if item.id not in waiting]
+        unseen = self._unseen(night, found)
         if not again:
-            night.record.stories += len(fresh)
-        seen = not fresh
-        if fresh and not night.stopped:
-            log.info("== @%s: %d stories", account, len(fresh))
+            night.record.stories += len(unseen)
+        if unseen and not night.stopped:
+            log.info("== @%s: %d stories", account, len(unseen))
             try:
-                seen = self._seen(night, account, fresh)
+                self._see(night, account, unseen)
             except GeminiKeyError:
                 night.stopped = True  # the readers' requests still in line stop too
                 raise
@@ -324,12 +325,8 @@ class StoryNight(SweepBase):
                 self._gemini_over(night, error)
             except Exception:
                 self._unexpected(night, account)
-            if not seen and not night.stopped:
+            if not night.stopped and self._unseen(night, found):
                 night.failed.append(found)
-        if seen:
-            night.unseen.discard(account)
-        else:
-            night.unseen.add(account)
         self._settle(night, account)
 
     def _read_announcing(self, night: _Night) -> None:
@@ -357,14 +354,12 @@ class StoryNight(SweepBase):
         """Out of today's requests, or of the run's time: nothing else is looked at, nor tried again."""
         log.info("   no Gemini quota or time left: %s", error)
         night.stopped = night.record.out_of_time = True
-        if (problem := f"gemini: {error}"[:160]) not in night.record.problems:
-            night.record.problems.append(problem)
+        night.problem(f"gemini: {error}"[:160])
 
     @staticmethod
     def _unexpected(night: _Night, account: str) -> None:
         log.exception("   unexpected error with @%s's stories, continuing", account)
-        if (problem := f"@{account}: unexpected error") not in night.record.problems:
-            night.record.problems.append(problem)
+        night.problem(f"@{account}: unexpected error")
 
     def _unanswered(self, night: _Night, found: AccountStories) -> list[StoryItem]:
         """An account's stories without an answer, tonight's or an earlier night's."""
@@ -374,9 +369,14 @@ class StoryNight(SweepBase):
             if item.id not in night.settled and stories.instagram_story_id(item.id) not in self.processed
         ]
 
+    def _unseen(self, night: _Night, found: AccountStories) -> list[StoryItem]:
+        """Those of them nobody looked at: the others without an answer wait to be read."""
+        waiting = {reading.item.id for reading in night.readings}
+        return [item for item in self._unanswered(night, found) if item.id not in waiting]
+
     def _settle(self, night: _Night, account: str) -> None:
         """An account whose stories all have their answer had its turn; any other keeps it."""
-        if account in night.unseen or any(reading.item.account == account for reading in night.readings):
+        if self._unanswered(night, night.found[account]):
             night.unread.add(account)
             return
         night.unread.discard(account)
@@ -385,21 +385,19 @@ class StoryNight(SweepBase):
         known.stories = len(night.found[account].stories)
         storage.save_stories_state(night.state)  # after each account: a run cut short keeps what it did
 
-    def _seen(self, night: _Night, account: str, items: list[StoryItem]) -> bool:
-        """Look at the stories together. False when one couldn't be looked at."""
+    def _see(self, night: _Night, account: str, items: list[StoryItem]) -> None:
+        """Look at the stories together: each then waits to be read, or has its answer. One without a picture, or that
+        Gemini couldn't look at, has neither (_unseen)."""
         shown = self._pictures(items, night.retries)
-        complete = len(shown) == len(items)
         for start in range(0, len(shown), config.STORY_IMAGES_PER_TRIAGE):
             batch = shown[start : start + config.STORY_IMAGES_PER_TRIAGE]
             glances, looked = self._glances(night, account, batch)
-            complete = looked and complete
             for place, (item, image) in enumerate(batch):
                 glance = glances.get(place)
                 if glance and self._worth_reading(night, item, glance):
                     night.readings.append(_Reading(item, image, glance))
                 elif glance or looked:
                     night.settled.add(item.id)
-        return complete
 
     def _worth_reading(self, night: _Night, item: StoryItem, glance: StoryGlance) -> bool:
         """Whether a look at a story leads to its full reading: it announces an event, of the account's styles."""

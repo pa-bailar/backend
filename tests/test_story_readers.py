@@ -32,7 +32,7 @@ class Answer:
         self.body, self.status_code, self.content = body, status, content
         self.headers = requests.structures.CaseInsensitiveDict(headers or {})
         pieces = io.BytesIO(content)
-        self.raw = SimpleNamespace(read1=lambda size, decode_content: pieces.read1(size), length_remaining=0)
+        self.raw = SimpleNamespace(read1=lambda size, decode_content: pieces.read1(size))
 
     def __enter__(self):
         return self

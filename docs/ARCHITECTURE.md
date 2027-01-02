@@ -386,9 +386,9 @@ added by hand:
   whether the next job has work (`python -m pa_bailar stories --tonight`).
 - **`stories`** (after `sweep`, on the nights of section 6.4, even when the sweep failed partway): reads the accounts'
   stories and publishes their events in a data PR of their own. In the same run, which cron-job.org started, so no other
-  trigger can fail; the run holds the `data` concurrency group until it ends. It repeats the sweep's steps 1 to 6 and 8b
-  to 13 as YAML aliases (one copy of each), with step 7b between them: a step both jobs use must read only steps both
-  have (`tests/test_workflows.py`). Until 1 Jan 2027 it was a step of the sweep's: the sweep's events waited for it, and
+  trigger can fail; the run holds the `data` concurrency group until it ends. It repeats the sweep's steps
+  below as YAML aliases (one copy of each: all but 6a, 7, 11b, 12 and 14 to 16), with step 7b in the sweep's place: a
+  step both jobs use must read only steps both have (`tests/test_workflows.py`). Until 1 Jan 2027 it was a step of the sweep's: the sweep's events waited for it, and
   on 31 Dec its 20 minutes ran out with 80 stories fetched and never looked at.
 - **`story-cleanup`** (after a successful `sweep` with `delete_story`): deletes those screenshots from the
   Worker's KV, with its own identity token.
@@ -881,8 +881,8 @@ flowchart TB
   lost 12 of 62 accounts, the Bulevar bars among them. An account still unread then (or with no reader, Gemini quota
   or time) keeps its turn. Once Gemini has no quota or time left, the readers aren't asked for the rest either.
 - **A reader that hangs or fails** doesn't take the night: after 8 failures in a row (`STORY_READER_FAILURES`), or
-  once the backup needs the time left to look at everyone (`_first_until`), the rest of the accounts go to the backup, and no Apify run starts that
-  couldn't end in the night's time. A file whose server sends a few bytes at a time is given up on too
+  once the backup needs the time left to look at everyone (`_first_until`), the rest of the accounts go to the backup,
+  and no Apify run starts that couldn't end in the night's time. A file whose server sends a few bytes at a time is given up on too
   (`STORY_DOWNLOAD_WHOLE_SECONDS`).
 - **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone.
 - **RapidAPI's "too many requests"** is the month's end only when it says so (no requests left, or it names the quota).

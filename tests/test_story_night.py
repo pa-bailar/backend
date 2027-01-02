@@ -1230,6 +1230,12 @@ def test_a_first_reader_that_hangs_leaves_time_for_the_backup(monkeypatch):
     gemini.deadline = clock[0] + 60 * 60
     sweep(gemini).read_stories([slow, second])
     assert len(slow.asked) == (60 * 60 - 3 * config.APIFY_TIMEOUT_SECONDS) / 60 and second.asked
+    # In a short night the backup's runs don't all fit: each has half, or the first would never be asked.
+    slow, gemini = Slow(sure=True), FakeGemini()
+    storage.save_stories_state(StoriesState())
+    gemini.deadline = clock[0] + 10 * 60
+    sweep(gemini).read_stories([slow, FakeReader("apify", sure=True, left=4.0, cost=0.007)])
+    assert len(slow.asked) == 5
 
 
 def test_scattered_failures_dont_stop_the_first_reader():
@@ -1364,3 +1370,35 @@ def test_the_health_check_says_when_fetched_stories_were_lost():
     [notice] = health.stories_findings([night])
     assert notice.level == "notice" and "@bar" in notice.text
     assert health.stories_findings([night, night_record(31)]) == []
+
+
+def test_the_stories_are_read_by_their_events_day_whatever_order_they_came_in(monkeypatch):
+    monkeypatch.setattr(config, "RAPIDAPI_AT_ONCE", 1)
+    days = {"a": "2027-01-15", "b": "2026-12-24", "c": "2027-02-20", "d": "2026-12-27"}
+    follow(*days)
+    numbers = {account: number for number, account in enumerate(days, 1)}
+    says = {shows(n, seed=n * 3): [party(f"Fiesta {a}", date=days[a], venue=a)] for a, n in numbers.items()}
+    gemini = FakeGemini(says)
+    found = {account: [story(number, account)] for account, number in numbers.items()}
+    sweep(gemini).read_stories([FakeReader(found=found)])
+    assert [account for account, _ in gemini.read] == ["b", "d", "a", "c"]
+
+
+def test_a_story_waiting_to_be_read_isnt_looked_at_again_with_its_accounts_others(monkeypatch):
+    """One story's reading fails and another's picture didn't load: the next try reads the first and looks at the
+    second. Looked at again, the first would be read twice."""
+    follow("bar bar")
+    gemini = FakeGemini({shows(1, seed=1): [party()], shows(2, seed=5): None})
+    gemini.busy_once = {"read"}
+    late, tries = "https://images/2.jpg", []
+
+    def picture(item, retries):
+        tries.append(item.image_url)
+        if item.image_url == late and tries.count(late) == 1:
+            raise OSError("timeout")
+        return PICTURES[item.image_url]
+
+    monkeypatch.setattr(story_night, "story_image", picture)
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1), story(2)]})])
+    assert [shown for _, shown, _ in gemini.glanced] == [1, 1] and len(gemini.read) == 2  # the failed one, and again
+    assert (record.unread, record.lost, record.events_new) == (0, {}, 1)
