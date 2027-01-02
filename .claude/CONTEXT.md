@@ -101,11 +101,12 @@ Instagram posts, Gemini extracts the events, and the site rebuilds. Owner: jzamo
   real limits and today's use per model are on AI Studio's rate-limit page (the owner can paste it; our own counter
   can differ: Google counts failed requests). The model ids: list them with the API (`client.models.list()`), not
   from memory. Reads by a lighter model are provisional and re-read with Flash later, the soonest events first; a
-  sweep leaves each later sweep of the quota day (3:00, 6:30, 21:00, from 2:00 Bogotá) a third of Flash. Flash
-  often answers 503 "overloaded" for hours (Google's capacity, not shown on its status page): the pool pauses a busy
-  model instead of retrying. **A 402 "prepayment
-  credits are depleted" means billing got turned on** for that key's project (since Mar 2026 a project with billing
-  isn't on the free tier): the owner disables it in AI Studio / Google Cloud billing (7 Oct 2026).
+  sweep leaves each later sweep of the quota day (3:00, 6:30, 21:00) a third of Flash. That day starts at midnight
+  Pacific time: 2:00 Bogotá, 3:00 in winter (November to March). Flash often answers 503
+  "overloaded" for hours (Google's capacity, not shown on its status page): the pool pauses a busy model instead of
+  retrying. **A 402 "prepayment credits are depleted" means billing got turned on** for that key's
+  project (since Mar 2026 a project with billing isn't on the free tier): the owner disables it in AI Studio / Google
+  Cloud billing (7 Oct 2026).
 - **Judge a change to the reading on the test set,** not on impressions: `gold/` (40 posts checked by hand) and
   `admin bakeoff --gold [--ocr]`. Two identical Flash-Lite runs differ by ~3 of 60 events, so a smaller gain is noise.
   `checks.py` (rules, no AI) and `ocr.py` flag readings for a second look (not called by the sweep yet).
