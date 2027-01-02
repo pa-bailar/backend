@@ -340,10 +340,6 @@ sequenceDiagram
         end
     end
     R->>R: retention, write meta.json, health checks, run history
-    opt the evening sweep, Wednesday to Saturday (section 6.4)
-        R->>SR: the accounts' current stories (RapidAPI, then Apify)
-        R->>G: which announce an event, then their extraction
-    end
     R->>M: push new and changed images to main (pa-bailar-bot)
     opt events changed
         R->>S: push data/sweep-... branch, open PR (label data), enable auto-merge (pa-bailar-bot)
@@ -358,11 +354,17 @@ sequenceDiagram
         R->>S: start deploy.yml with checked_at (pa-bailar-bot)
     end
     R->>HC: ping (or /fail) with the health report
+    opt after the evening sweep, Wednesday to Saturday: the stories job (section 6.4)
+        R->>SR: the accounts' current stories (RapidAPI, then Apify)
+        R->>G: which announce an event (every account), then the full readings
+        R->>S: its own data PR, and the wait for it
+    end
 ```
 
 ### 5.2 The workflow's steps
 
-`.github/workflows/daily-sweep.yml`, two jobs on `ubuntu-latest`, plus two for stories:
+`.github/workflows/daily-sweep.yml`, three jobs on `ubuntu-latest`, plus two for a story
+added by hand:
 - **`request`** checks an admin request (add a post or a story, hide a story or an event) before anything else
   runs. It runs only with `post_url`, `story`, `hide` or `issue` (its `if` is at job level, so a regular sweep
   starts no runner and bills no minute). Exactly one of `post_url`, `story` (1 to 4 upload ids) or `hide`
@@ -378,9 +380,16 @@ sequenceDiagram
   `id-token: write` on this job only, which runs no third-party package), and hands them to `sweep` as an
   artifact kept a day. If it can't, it answers on the issue (an open `admin` issue by `jzamora5` only).
 - **`sweep`** (after `request` and `story-images`, or without them: neither failed), the steps below. Job
-  limit: 115 minutes, for the longest run (a 20-minute wait for an earlier data PR, the 35-minute sweep, the 25-minute
-  stories, the 20-minute wait for its own PR; usual runs take a few minutes to 30, about 40 with a night's stories): a job timeout would cancel the
-  state's save. Its output `delete_story` lists the screenshots to delete when the story is published.
+  limit: 90 minutes, for the longest run (a 20-minute wait for an earlier data PR, the 35-minute sweep, the 20-minute
+  wait for its own PR; usual runs take a few minutes to 30): a job timeout would cancel the
+  state's save. Its output `delete_story` lists the screenshots to delete when the story is published; `stories` says
+  whether the next job has work (`python -m pa_bailar stories --tonight`).
+- **`stories`** (after `sweep`, on the nights of section 6.4, even when the sweep failed partway): reads the accounts'
+  stories and publishes their events in a data PR of their own. In the same run, which cron-job.org started, so no other
+  trigger can fail; the run holds the `data` concurrency group until it ends. It repeats the sweep's steps 1 to 6 and 8b
+  to 13 as YAML aliases (one copy of each), with step 7b between them: a step both jobs use must read only steps both
+  have (`tests/test_workflows.py`). Until 1 Jan 2027 it was a step of the sweep's: the sweep's events waited for it, and
+  on 31 Dec its 20 minutes ran out with 80 stories fetched and never looked at.
 - **`story-cleanup`** (after a successful `sweep` with `delete_story`): deletes those screenshots from the
   Worker's KV, with its own identity token.
 
@@ -399,12 +408,12 @@ sequenceDiagram
 | 6a | Get the story's screenshots | `story` | Downloads the `story-images` job's artifact into `stories/` | |
 | 6b | Make sure ffmpeg is installed | Always | For videos' preview clips (`clips.py`); usually already on the runner | |
 | 7 | **Run the sweep** | Always | With `post_url` (admin tools): `python -m pa_bailar sweep --post <link> [--account x] [--again]`, one post by hand (`--again` from the `again` input, "Volver a leer"). With `story`: `sweep --story <ids> --story-dir stories [--account=x] --notes=…` (the screenshots from `story-images`, step 6a). With `hide`: `sweep --hide-story <story id>`, or `sweep --hide-event <event id>`. Otherwise `python -m pa_bailar sweep --days N [--all]` (N from the `days` input, 7 by default, at most 30; `--all` from `all_accounts`). Step limit: 35 minutes; the code stops starting Gemini work at 30 | `GEMINI_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID`, and the optional `GROQ_API_KEY` and `OPENROUTER_API_KEY` (this step only) |
-| 7b | Read the accounts' stories | The sweep succeeded, and it isn't an owner's request; a failure doesn't fail the run | `python -m pa_bailar stories` (section 6.4): does nothing except after the evening sweep on `STORY_NIGHTS`, or without a reader's key. Before the steps that publish, so its events go out in the sweep's data PR. Step limit: 25 minutes; the code stops starting Gemini work at 20 | `RAPIDAPI_KEY`, `APIFY_TOKEN`, `GEMINI_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID` |
+| 7b | Read the accounts' stories | In the `stories` job; a failure doesn't fail the run | `python -m pa_bailar stories` (section 6.4): does nothing without a reader's key. It stops starting Gemini work by the clock (`story_turns.reading_ends`), not after a fixed time | `RAPIDAPI_KEY`, `APIFY_TOKEN`, `GEMINI_API_KEY`, `META_ACCESS_TOKEN`, `IG_USER_ID` |
 | 8 | Write the status for the admin page | Unless cancelled; its failure doesn't fail the run | `python -m pa_bailar admin status --json` → `state/status.json`, saved with the state (one Graph API call, no Gemini). The admin page reads it | `META_ACCESS_TOKEN`, `IG_USER_ID` (this step only) |
 | 9 | Get a token for the site repository | Unless cancelled | Mints a pa-bailar-bot installation token for the site and images repositories only | `APP_ID`, `APP_PRIVATE_KEY` |
 | 9b | Save the images to their repository | Unless cancelled | `media_store push`: new and changed images (and the archive's small flyers) copied into `media/`, the current ones no longer used removed (only if neither this run's events nor the published ones point to them, and they're gone from `site/data`: an archived event's image stays until its data PR has merged, so builds and checks in between still find it; the next run removes it); committed as the bot and pushed straight to `main`, no PR (pull request references would keep old images alive). If it fails, no data PR is opened, so the run's posts stay unread | App token |
-| 10 | Open a data PR | Unless cancelled, and the images were saved | Only if `data/events.json` or `data/archive` changed (clips change `events.json` too; `meta.json` alone doesn't count; the images went to their own repository at step 9b, and the site repository ignores them). Branch `data/sweep-<day>-<run id>-<attempt>` (Bogotá's day; the attempt so a re-run pushes a branch of its own), commit as the bot, PR labelled `data`, auto-merge (squash) enabled by `.github/scripts/merge-when-green.sh`, which tries again for about two minutes when GitHub fails (23 Nov 2026: one "Something went wrong" left PR #331 open, never to merge; a try whose answer was lost counts when the PR is set or merged). The step succeeds once the PR exists, since its events are in it; step 13 merges a PR that never could be set. It runs before the state is saved, so the state never marks posts as analyzed whose events didn't leave the runner | App token |
-| 10b | Keep the site data of a data PR that wasn't opened | The data PR step failed | Uploads `site/data` (events, flyers, clips) as the run's artifact `site-data-<run id>`, kept 14 days, to recover by hand (section 15) | |
+| 10 | Open a data PR | Unless cancelled, and the images were saved | Only if `data/events.json` or `data/archive` changed (clips change `events.json` too; `meta.json` alone doesn't count; the images went to their own repository at step 9b, and the site repository ignores them). Branch `data/<job>-<day>-<run id>-<attempt>` (the sweep's or the stories'; Bogotá's day; the attempt so a re-run pushes a branch of its own), commit as the bot, PR labelled `data`, auto-merge (squash) enabled by `.github/scripts/merge-when-green.sh`, which tries again for about two minutes when GitHub fails (23 Nov 2026: one "Something went wrong" left PR #331 open, never to merge; a try whose answer was lost counts when the PR is set or merged). The step succeeds once the PR exists, since its events are in it; step 13 merges a PR that never could be set. It runs before the state is saved, so the state never marks posts as analyzed whose events didn't leave the runner | App token |
+| 10b | Keep the site data of a data PR that wasn't opened | The data PR step failed | Uploads `site/data` (events, flyers, clips) as the run's artifact `site-data-<job>-<run id>`, kept 14 days, to recover by hand (section 15) | |
 | 11 | Save the sweep state | Unless cancelled | Copies `state/*.json` back and commits. Then `gh auth setup-git` and push to `sweep-state`. Runs even when the sweep failed partway: its progress is real. **If the data PR step didn't succeed**, `processed_posts.json`, `accounts.json` and `stories.json` keep their previous versions (a warning says so): this run's posts and stories stay unread and its accounts due, so the next run reads them again and its PR carries their events. Gemini's usage, the run history, the admin requests' runs and `status.json` are saved either way | `GITHUB_TOKEN` (this step only) |
 | 11b | Save an account added by hand | `post_url` or `story`, and `accounts.txt` changed | `.github/actions/save-accounts`: a branch `accounts/run-<id>-<attempt>` and a PR opened by the bot, auto-merge (squash) once `ci` passes (`merge-when-green.sh`, as step 10). It waits for an earlier accounts PR and is built on `main` as it is, this run's lines added to it (`on-main.sh`, a union merge): every addition goes at the same spot, so until 12 Nov 2026 a second PR opened meanwhile, or from a copy older than `main`, conflicted and never merged. `main` takes no direct pushes; until 24 Oct 2026 this step pushed to it and was refused, so accounts added with a post or a story since 6 Oct were lost | App token (this repository) |
 | 12 | Update the sweep health issue | Unless cancelled, and the sweep produced its health output | Opens, updates, comments on or closes the `Sweep health` issue (section 11.3) | `GITHUB_TOKEN` (issues) |
@@ -434,7 +443,7 @@ Other workflow settings:
 - **Admin requests take turns:** GitHub keeps only one waiting run per concurrency group (a newer one cancels
   it), so the `admin` workflow never queues a sweep. Each request waits until no sweep is running or waiting
   and no earlier `admin` run is still going, starts the sweep, and waits until GitHub lists it. Still busy
-  after 110 minutes (about the longest a sweep can run: its job stops at 115), it answers on the issue that it
+  after 110 minutes (a night's stories end in time for it: `config.REQUEST_WAIT_MINUTES`), it answers on the issue that it
   didn't start ("Pídelo otra vez en un rato"). For the same
   reason the `admin` workflow has no concurrency group of its own: a third comment on an issue would cancel
   the second one's waiting run, and its request would never be answered.
@@ -788,21 +797,22 @@ post with an event on the day of an event an earlier post of the batch announced
 
 ### 6.4 Stories: what's announced nowhere else
 
-`python -m pa_bailar stories` (`pipeline/story_night.py`, `Sweep.read_stories`), the workflow's step 7b. The owner's
+`python -m pa_bailar stories` (`pipeline/story_night.py`, `Sweep.read_stories`), the workflow's `stories` job. The owner's
 decisions of 22 Dec 2026: free plans only, no work by hand, every possible event, and never an event twice. The stories
 shared by hand to the admin page (section 12.3) stay as they were.
 
 ```mermaid
 flowchart TB
-    N{"Evening sweep on a story night?"} -->|no| Z["Nothing"]
+    N{"After the evening sweep,<br/>on a story night?"} -->|no| Z["Nothing"]
     N -->|yes| D["Whose turn it is, and how many<br/>each free plan allows tonight"]
     D --> R1["RapidAPI, 4 accounts at once"]
     R1 -->|"failed, no room, or 'nothing'<br/>where there usually is something"| R2["Apify"]
     R1 --> G["Flash-Lite looks at an account's stories<br/>together: which announce an event?"]
     R2 --> G
     G -->|"none"| Z2["Done until its next turn"]
-    G -->|"the same day, and title or flyer,<br/>as its event on the site"| Z2
-    G -->|"an event"| E["Extraction, as a post<br/>without a caption"]
+    G -->|"an event"| Q["Once every account was looked at:<br/>the soonest event first"]
+    Q -->|"the same day, and title or flyer,<br/>as its event on the site"| Z2
+    Q -->|"else"| E["Extraction, as a post<br/>without a caption"]
     E --> C{"Clear enough?<br/>date, place, Bogotá"}
     C -->|no| X["Recorded, not published"]
     C -->|yes| T{"Another event that day, same<br/>account or venue? (section 9.2)"}
@@ -822,6 +832,13 @@ flowchart TB
   backup keeps an equal share for each coming night. `tests/test_story_turns.py` replays four months.
 - **RapidAPI's "nothing"** is checked with Apify for the accounts whose stories announce events or that had some last
   time. When a whole night (15 accounts or more) has none, the reader is taken as broken and all go to Apify.
+- **Every account looked at before any full reading** (1 Jan 2027): a look takes seconds, a full reading up to minutes when
+  Flash is overloaded. On 31 Dec 26 readings took three quarters of the night, and 38 accounts with 80 stories, already
+  fetched, were never looked at. The readings then go by the event's day, the soonest first, so if the time does run out
+  it's next month's workshop that's lost, not tonight's party.
+- **When it ends** (`story_turns.reading_ends`): by who waits for the run, not a number of its own: an owner's request
+  made as the run started waits 110 minutes at most (`REQUEST_WAIT_MINUTES`, the `admin` workflow's), and the next sweep
+  comes at its time; less what comes after the reading (`STORIES_CLOSING_MINUTES`: the data PR and its merge).
 - **The look** (`EventExtractor.glance_stories`, `STORY_GLANCE_PROMPT`): Flash-Lite, up to 8 stories a request, with the
   account's own rules (a bar's regular nights aren't events: section 6.1). Most stories are videos and greetings. One
   that repeats an event of the account on the site, by its day and its title (`merging.known_by_title`) or its flyer,
@@ -863,9 +880,10 @@ flowchart TB
   (`STORY_LITE_PAUSE_SECONDS`), not the sweep's 15 minutes: with those, a replay during Google's overload (23 Dec 2026)
   lost 12 of 62 accounts, the Bulevar bars among them. An account still unread then (or with no reader, Gemini quota
   or time) keeps its turn. Once Gemini has no quota or time left, the readers aren't asked for the rest either.
-- **A reader that hangs or fails** doesn't take the night: after 8 failures in a row, or 10 minutes, the rest of the
-  accounts go to the backup (`STORY_READER_FAILURES`, `STORY_FIRST_READER_MINUTES`), and no Apify run starts that
-  couldn't end in the night's time.
+- **A reader that hangs or fails** doesn't take the night: after 8 failures in a row (`STORY_READER_FAILURES`), or
+  once the backup needs the time left to look at everyone (`_first_until`), the rest of the accounts go to the backup, and no Apify run starts that
+  couldn't end in the night's time. A file whose server sends a few bytes at a time is given up on too
+  (`STORY_DOWNLOAD_WHOLE_SECONDS`).
 - **A reader's answer in another shape** (it's outside Meta and can change any day) is that account's failure alone.
 - **RapidAPI's "too many requests"** is the month's end only when it says so (no requests left, or it names the quota).
   Any other is asked again, for a little over a minute (`RAPIDAPI_RETRY_SECONDS`): on 24 Dec 2026 one that didn't say
@@ -1430,7 +1448,7 @@ memory between runs; the site never sees it.
 |---|---|---|
 | `processed_posts.json` | Every analyzed post: account, link, when, event or not, reason, model, `provisional`, caption hash, and its `outcome` (`event`, `merged`, `discarded` with a `detail` such as `recurrente`, `sin fecha`, `fuera de Bogotá`, `ya pasó` or `cancelado`, `not_event`, `rejected`, `hidden` for a story, or a post whose events were all hidden, taken off the site by hand) with the `event_ids` it became or joined, `by_hand` for a post added by hand (section 6.1), `triage_checked` for a post the triage ruled out that Flash read as a second opinion (section 6.2), and `upgrade_misses` for a provisional post the reads for Flash didn't return, in a row (given up after 3, section 7.2; 0 in older records). Stories added by hand are here too, under `story-<hash>`, with the perceptual hashes of their screenshots (`image_hashes`) | Posts are never sent to Gemini twice. Edited captions and provisional posts are spotted here. Records older than 45 days are forgotten, which is safe: older posts are never read again |
 | `accounts.json` | Per account: when first seen, `backfill_done`, `last_swept_at`, `latest_post`, and `unreadable` (post id → runs on which no model gave valid JSON for it, section 7.2) | Whether the account still gets the deeper first sweep, and when its next turn is |
-| `stories.json` | Per account: when its stories were last read, how many it had, the last day one announced an event; what each reader's free month had left; the latest 20 nights in short (`models.StoriesState`) | Whose stories are read tonight, how many (section 6.4), and the health rule on the readers. The stories that were read are in `processed_posts.json`, like any post |
+| `stories.json` | Per account: when its stories were last read, how many it had, the last day one announced an event; what each reader's free month had left; the latest 20 nights in short, with each stage's minutes and the stories lost per account (`models.StoriesState`) | Whose stories are read tonight, how many (section 6.4), and the health rule on the readers. The stories that were read are in `processed_posts.json`, like any post |
 | `gemini_usage.json` | Today's quota day (Pacific), requests per model, and the models not available to the key today (`models.GeminiUsage`) | The day's runs share the daily budgets |
 | `external_usage.json` | The last resort's day (UTC) and, per provider, requests, tokens and the answers per model | The day's runs share Groq's and OpenRouter's budgets (section 7.3) |
 | `status.json` | What `admin status --json` reports after the run (section 12.3) | The admin page shows it, read through GitHub with the signed-in visitor's access |
@@ -1568,6 +1586,7 @@ They run after every sweep. No AI, no quota.
 | A Gemini model the key can't use | Notice, then **warning** after 3 runs in a row (every run of the day reports it: asked again after midnight Pacific) | Google may have dropped it: the next model of the same role reads meanwhile, so take it out of `config.py`'s lists; only with every Flash of the extraction gone, `GEMINI_LITE_ONLY=1` (Flash-Lite as final results) |
 | Pending posts | Notice, or **warning** when the backlog hasn't gone down in 4 runs | The quotas or the time are too small for the accounts followed |
 | Stories unread | Notice, then **warning** after 3 story nights in a row (`stories-unread`) | Most of a night's accounts weren't read (`stories_findings`): a reader changed, or its key or free plan ended. Judged by the sweeps after it |
+| Stories lost | **Warning** when Gemini's quota or the night's time ended, else notice (`stories-lost`) | A reader gave stories that were never read (`stories_findings`): they're gone by the next night. Until 1 Jan 2027 only the rule above existed, and 80 stories lost on 31 Dec said nothing |
 | No events in a week | **Warning** | 21 runs (a week of three a day) with at least 10 posts analyzed and not a single event: are triage or extraction rejecting everything? |
 | Posts read provisionally | Notice | Read without this generation's Flash (out of quota, busy, or kept for a later sweep that day): by an older Flash, Flash-Lite or the last resort, re-read with Flash on later runs |
 | The triage missed events | Notice (`triage-misses`) | On a run where Flash's second opinion found an event the triage had ruled out, when it found 2 (`TRIAGE_MISSES_NOTICE`) in the last 9 runs (`TRIAGE_MISS_RUNS`, about three days): look at those posts (`admin why`) and the triage's prompt (section 6.2). Silent while the second opinion is off (since 12 Nov 2026) |
@@ -1813,7 +1832,7 @@ section 5, "Whose turn it is"):
 | Groq (last resort) | 1,000 requests and 200,000 tokens / day; 8,000 tokens / minute (budget: 900 and 180,000) | Only when Flash and Flash-Lite are out, extractions only: about 7,250 tokens each (one image) | 0 on a normal day | About 24 extractions a day (180,000 / 7,250); the minute's 8,000 tokens fit one, so each waits for the one before (up to 60 s): one a minute |
 | OpenRouter free models (last resort) | 50 / day without credit, 20 / minute (budget: 40) | Only when Gemini and Groq are out | 0 on a normal day | Small, and often busy upstream |
 | Gemini Flash (two for extraction, one older for provisional reads) | 20 / day each (36 usable for extraction, 18 more provisional; 3.7 and 3.5 Flash left the pool on 9 Oct 2026: deprecated, answered by 3.8 and 3.6) | 1 per post that announces events, plus upgrades of provisional posts | All of it most days: about 40–70 posts a day announce events, the rest are read provisionally (by the older Flash or Flash-Lite) | The binding limit, but it loses no events: the overflow is read provisionally and shown. The three sweeps share one quota day (midnight Pacific: 2:00 Bogotá, 3:00 in the Pacific's winter), 3:00 first, so a sweep leaves each later one an equal share (`flash_reserve`: the 3:00 one keeps two thirds of each model's 18, the 6:30 one a third; 12 of the 36 per sweep, and what one leaves unused passes on to the next), and spare requests re-read provisional posts after every account is read, the soonest events first (`Sweep._upgrade_by_urgency`; the owner, 6 Oct 2026); Flash's second opinion on posts the triage ruled out (section 6.2) took a fixed share before them from 22 Oct 2026, and is off since 12 Nov (the owner: its requests go to the upgrades). A provisional post of an event not over yet is reached wherever it is: a turn's read of its account goes back to it, and up to 10 accounts not read that run are read for such posts alone (section 7.2; 17 Oct 2026: until then the 6:30 sweep, which since read-ahead usually reads no account, left its share unused); not one those reads missed 3 times in a row, nor one whose events Flash read through another post (22 Oct 2026). A post whose events are over leaves the line once it leaves the lookback, so the backlog doesn't grow without end. Batched extraction (`GEMINI_BATCH_POSTS`, off by default; section 7.2) reads an account's posts two or three per request: on the records of 9 Oct 2026 about 19% (two) or 30% (three) fewer extraction requests, the posts confirmed alone included |
-| GitHub Actions minutes (backend, public since 6 Oct 2026) | Unlimited | 1–30 min, about 40 with a night's stories (measured 18–24 Dec 2026: the accounts due, Gemini's pacing and busy retries, and since 5 Dec the wait for its own data PR) | ~15–75 (three runs) | Free. Before (private: 2,000 a month), about 1,100–1,500 a month went to the sweeps, plus ci on pull requests |
+| GitHub Actions minutes (backend, public since 6 Oct 2026) | Unlimited | 1–30 min (measured 18–24 Dec 2026: the accounts due, Gemini's pacing and busy retries, and since 5 Dec the wait for its own data PR), and the stories' job on its nights, up to about 90 minutes after the run started | ~15–75 (three runs) | Free. Before (private: 2,000 a month), about 1,100–1,500 a month went to the sweeps, plus ci on pull requests |
 | GitHub Actions minutes (public site repository) | Unlimited | ci + deploy, ~7 min when events changed | | |
 | RapidAPI (the accounts' stories) | 1,000 requests a month, a hard limit | Four nights a week: about 25 requests, and about 135 on Thursday | About 910 a month | Small: a month with five Thursdays needs about 1,050, and Apify takes the rest (section 6.4) |
 | Apify (their backup) | $5 of credit a month, about 700 accounts | The accounts RapidAPI couldn't read, or has no room for | A few | Room for new accounts, and about five full nights if RapidAPI goes |
@@ -1821,7 +1840,7 @@ section 5, "Whose turn it is"):
 | healthchecks.io | Free plan | 1 ping | 3 | |
 
 **The time budget:** a run stops starting Gemini work after 30 minutes (`MAX_RUN_MINUTES`). The step
-itself stops at 35, and the job at 115 (section 5.2), leaving room for the state, the PR and the merge. After the budget no
+itself stops at 35, and the job at 90 (section 5.2), leaving room for the state, the PR and the merge. After the budget no
 request starts, not even within a post already started (`gemini.OutOfTimeError`: the post waits), so a run ends
 at most one request and one pause later (about 3 minutes), and no more accounts are fetched. A post left
 waiting keeps its account due, so a "CANCELADO" edit is read on the next run. The last resort never starts a
@@ -1850,9 +1869,10 @@ spent only on the few that announce events.
 | Warning: backlog stuck | Gemini's free quota is too small for the posts coming in | Lower `POSTS_PER_ACCOUNT`, remove inactive accounts, or check AI Studio's current limits and update `MODEL_LIMITS` |
 | Warning: no events in a week | A prompt or the triage rejecting everything (for example, a model change) | Read "not an event" reasons in the logs; tune `prompts.py` |
 | "Gemini API key doesn't work" (the run fails) | The key was revoked, expired or deleted | Create a key in Google AI Studio and update `GEMINI_API_KEY` (`.env` and the GitHub secret). No post was marked: they're read on the next run (`GeminiKeyError`) |
-| "The data PR wasn't opened" (a warning; the run fails at step 9 or 10) | The App token couldn't be minted (key revoked, App uninstalled), or GitHub's API or the push failed | Fix the cause (section 4: `APP_ID`, `APP_PRIVATE_KEY`, the App's installation). Nothing is lost: the run kept this run's posts unread, so the next run reads them again and opens the PR. The run's artifact `site-data-<run id>` (14 days) holds the events and flyers it had, if you'd rather open the PR by hand |
+| "The data PR wasn't opened" (a warning; the run fails at step 9 or 10) | The App token couldn't be minted (key revoked, App uninstalled), or GitHub's API or the push failed | Fix the cause (section 4: `APP_ID`, `APP_PRIVATE_KEY`, the App's installation). Nothing is lost: the run kept this run's posts unread, so the next run reads them again and opens the PR. The run's artifact `site-data-<job>-<run id>` (14 days) holds the events and flyers it had, if you'd rather open the PR by hand |
 | Warning: data that never reached the site (or PB Admin's ⚠️ "Datos publicados") | A data PR whose `ci` failed and that step 1b didn't stop on, or one closed without merging. If the sweep it names failed to open its PR ("The data PR wasn't opened"), nothing is lost: the next sweep read its posts again, and the warning goes once that sweep's PR merges | Open the site repository's open `data` PRs (the link in the warning): read `ci`, fix the data or the contract (`models.py` against `check-data.mjs` / `types.ts`) and merge them, oldest first. A PR that now conflicts (later data merged past it) can't merge: close it, and bring its events back by re-reading its posts (PB Admin's "Volver a leer"; the PR's diff of `events.json` lists them), since they're marked as analyzed |
 | "The data PR did not merge within 20 minutes" (the run fails at step 13), then "A data PR hasn't merged" (the next run fails at step 1b) | The data PR's `ci` failed, or it took more than 20 minutes (step 1b already set it to merge itself again if GitHub had turned that off) | Open it in the site repository: fix what `ci` says and merge it (or merge it if it just needed time). A contract mismatch means `models.py` and the site's `check-data.mjs` / `types.ts` disagree: fix both. Sweeps resume on the next run |
+| Warning: fetched stories were never read | Gemini had no quota or time left that night | `stories.json`'s last night: `minutes` per stage, `lost` per account, `problems`. Those stories are gone; if it repeats, the readings are too slow (section 6.4) |
 | Warning: accounts' stories unread on 3 nights in a row | A reader (section 3.11) changed, closed or refused the key, or its free plan ended | The night's `problems` in `stories.json`, or the step's log, say what it answered. Check the reader's page and its free plan; if one is gone, delete its secret (the other goes on alone) or replace it in `story_readers.py`. To turn the stories off: delete both secrets |
 | An event from a story is wrong, or shows twice | A misread story, or two flyers taken for two events | "Ocultar historia" or "Ocultar" (ADMIN.md): it doesn't come back. `stories.json`'s last nights and the step's log say what was compared |
 | Notice: the last resort was used | Gemini's daily quotas ran out (a backlog of new accounts) | Nothing to do: its reads are provisional and Flash upgrades them. If it happens every day, see "backlog stuck" |
