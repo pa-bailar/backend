@@ -368,6 +368,10 @@ def _worth_another_try(error: OSError) -> bool:
     return isinstance(error, _NO_ANSWER)
 
 
+def _download(url: str, path: Path) -> None:
+    clips.download(url, path, config.STORY_DOWNLOAD_TIMEOUT_SECONDS, whole=config.STORY_DOWNLOAD_WHOLE_SECONDS)
+
+
 def story_image(item: StoryItem, retries: Retries) -> bytes:
     """The story as one image: its picture, or a frame of its video from a second in (most of a bar's stories are its
     flyer with music, a video whose cover is smaller), the cover when there's no ffmpeg or no video file. Raises
@@ -378,9 +382,9 @@ def story_image(item: StoryItem, retries: Retries) -> bytes:
         raise OSError("a story without an image")
 
     def picture(url: str) -> bytes:
-        answer = requests.get(url, timeout=config.STORY_DOWNLOAD_TIMEOUT_SECONDS)
-        answer.raise_for_status()
-        return answer.content
+        with tempfile.TemporaryDirectory() as folder:
+            _download(url, file := Path(folder) / "story.jpg")
+            return file.read_bytes()
 
     return _fetched(item.image_url, picture, retries)
 
@@ -392,7 +396,7 @@ def _video_frame(url: str, retries: Retries) -> bytes | None:
     try:
         with tempfile.TemporaryDirectory() as folder:
             video, frame = Path(folder) / "story.mp4", Path(folder) / "frame.jpg"
-            _fetched(url, lambda link: clips.download(link, video, config.STORY_DOWNLOAD_TIMEOUT_SECONDS), retries)
+            _fetched(url, lambda link: _download(link, video), retries)
             for second in _FRAME_AT:
                 command = [program, "-y", "-loglevel", "error", "-ss", second, "-i", str(video)]
                 command += ["-frames:v", "1", "-q:v", "2", str(frame)]

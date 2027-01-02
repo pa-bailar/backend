@@ -14,9 +14,31 @@ SWEEP = (ROOT / ".github" / "workflows" / "daily-sweep.yml").read_text(encoding=
 
 
 def step(name: str) -> int:
-    """Where the step called `name` is in the workflow (it must be there, once)."""
-    assert SWEEP.count(f"- name: {name}\n") == 1, name
-    return SWEEP.index(f"- name: {name}\n")
+    """Where the step called `name` is in the workflow (it must be there, once). One the `stories` job repeats has its
+    anchor on the line before (`- &name`)."""
+    found = re.findall(rf"^(?:      - |        )name: {re.escape(name)}\n", SWEEP, re.MULTILINE)
+    assert len(found) == 1, (name, found)
+    return SWEEP.index(found[0])
+
+
+def job(name: str) -> str:
+    """A job's text."""
+    text = SWEEP[SWEEP.index(f"\n  {name}:\n") + 1 :]
+    following = re.search(r"\n  [a-z-]+:\n", text)
+    return text[: following.start()] if following else text
+
+
+def steps_of(text: str) -> list[str]:
+    """A job's steps, each alias replaced by the step it repeats."""
+    steps = re.split(r"\n      - ", text[text.index("\n    steps:\n") :])[1:]
+    shared = {match[1]: one for one in re.split(r"\n      - ", SWEEP) if (match := re.match(r"&([a-z-]+)\n", one))}
+    return [shared[one[1:].split("\n")[0]] if one.startswith("*") else one for one in steps]
+
+
+def step_name(text: str) -> str:
+    """A step's name, or the action or command of one without."""
+    lines = [line.strip() for line in text.splitlines() if not line.startswith("&")]
+    return lines[0].removeprefix("name: ")
 
 
 def minutes(name: str) -> int:
@@ -50,8 +72,8 @@ def test_the_wait_lists_the_site_s_open_prs_without_a_search():
 def test_the_steps_that_keep_progress_need_the_wait_to_have_passed():
     """When the wait for an earlier data PR fails, nothing was checked out: a step that runs unless cancelled (to keep
     a failed sweep's progress) would fail in turn on folders that aren't there (the review pass, 7 Oct)."""
-    job = SWEEP[SWEEP.index("\n  sweep:\n") :]
-    after_wait = job[job.index("- name: Make sure the last data PR merged\n") :]
+    text = job("sweep")
+    after_wait = text[text.index("name: Make sure the last data PR merged\n") :]
     assert "        id: wait\n" in after_wait
     conditions = re.findall(r"^        if: \$\{\{ !cancelled\(\)(.*)\}\}", after_wait, re.MULTILINE)
     assert conditions, "no step runs unless cancelled?"
@@ -59,21 +81,83 @@ def test_the_steps_that_keep_progress_need_the_wait_to_have_passed():
         assert condition.startswith(" && steps.wait.outcome == 'success'"), condition
 
 
+def limit(text: str, spaces: int) -> int:
+    found = re.search(rf"^ {{{spaces}}}timeout-minutes: (\d+)", text, re.MULTILINE)
+    assert found
+    return int(found.group(1))
+
+
 def test_the_sweep_job_has_room_for_its_longest_run():
     """A job timeout cancels the steps after it, the state's save among them: the job's limit must hold the wait for
-    an earlier data PR, the sweep step, the stories', the wait for its own PR, and ~10 minutes for the rest
-    (setup, the PR, the state). With the wait moved first (#136) the old 60 minutes didn't (the review pass, 6 Oct)."""
-    job = SWEEP[SWEEP.index("\n  sweep:\n") :]
-    job_limit = re.search(r"^    timeout-minutes: (\d+)", job, re.MULTILINE)
-    sweep_step = job[job.index("- name: Run the sweep\n") :]
-    step_limit = re.search(r"^        timeout-minutes: (\d+)", sweep_step, re.MULTILINE)
-    assert job_limit and step_limit
-    stories_step = job[job.index("- name: Read the accounts' stories\n") :]
-    stories_limit = re.search(r"^        timeout-minutes: (\d+)", stories_step, re.MULTILINE)
-    assert stories_limit and int(stories_limit.group(1)) > config.STORIES_MAX_MINUTES  # its own budget ends first
-    steps = int(step_limit.group(1)) + int(stories_limit.group(1))
-    longest = minutes("OPEN_DATA_PR_WAIT_MINUTES") + steps + minutes("MERGE_TIMEOUT_MINUTES") + 10
-    assert int(job_limit.group(1)) >= longest, f"the job's {job_limit.group(1)} minutes < the longest run's {longest}"
+    an earlier data PR, the sweep step, the wait for its own PR, and ~10 minutes for the rest (setup, the PR, the
+    state). With the wait moved first (#136) the old 60 minutes didn't (the review pass, 6 Oct)."""
+    text = job("sweep")
+    sweep_step = limit(text[text.index("- name: Run the sweep\n") :], 8)
+    assert sweep_step > config.MAX_RUN_MINUTES
+    longest = minutes("OPEN_DATA_PR_WAIT_MINUTES") + sweep_step + minutes("MERGE_TIMEOUT_MINUTES") + 10
+    assert limit(text, 4) >= longest, f"the job's {limit(text, 4)} minutes < the longest run's {longest}"
+
+
+def test_the_stories_end_in_time_for_whoever_waits_for_the_run():
+    """The reading ends by the clock (story_turns.reading_ends), from how long an owner's request waits: the same number
+    as the admin workflow's, with what comes after the reading kept aside, and both limits past the longest reading."""
+    admin = (ROOT / ".github" / "workflows" / "admin.yml").read_text(encoding="utf-8")
+    assert re.findall(r"WAIT_MINUTES: (\d+)", admin) == [str(config.REQUEST_WAIT_MINUTES)]
+    assert minutes("MERGE_TIMEOUT_MINUTES") + 10 <= config.STORIES_CLOSING_MINUTES
+    text = job("stories")
+    longest = config.REQUEST_WAIT_MINUTES - config.STORIES_CLOSING_MINUTES
+    step_limit = limit(text[text.index("- name: Read the accounts' stories\n") :], 8)
+    assert step_limit * 60 > longest * 60 + config.GEMINI_TIMEOUT_SECONDS  # its own budget ends first
+    assert limit(text, 4) >= step_limit + config.STORIES_CLOSING_MINUTES
+
+
+def test_the_stories_have_their_own_job_after_the_sweep_has_published():
+    """Until 1 Jan 2027 they were a step of the sweep's: its events waited for them, in 20 minutes (31 Dec: 80 stories
+    fetched and never looked at). In the same run, that cron-job.org starts: no other trigger to fail."""
+    text = job("stories")
+    assert "    needs: sweep\n" in text
+    assert "!cancelled() && needs.sweep.outputs.stories == 'true'" in text  # even when the sweep failed partway
+    order = [step_name(one) for one in steps_of(text)]
+    for earlier, later in zip(
+        (
+            wanted := [
+                "Make sure the last data PR merged",  # the sweep's own, if it's still open
+                "Read the sweep state",
+                "Check out the site repository",
+                "Copy the images into the site's data",
+                "Read the accounts' stories",
+                "Write the status for the admin page",
+                "Save the images to their repository",
+                "Open a data pull request in the site repository if events changed",
+                "Save the sweep state",
+                "Wait for the data PR to merge",
+            ]
+        ),
+        wanted[1:],
+        strict=False,
+    ):
+        assert order.index(earlier) < order.index(later)
+    reading = next(one for one in steps_of(text) if step_name(one) == "Read the accounts' stories")
+    assert "continue-on-error: true" in reading  # its readers are outside Meta: never the run's failure
+    night = job("sweep")[job("sweep").index("- name: See if it's a night for the stories\n") :]
+    for given in ("issue", "post_url", "story", "hide"):  # not on the owner's requests
+        assert f"inputs.{given} == ''" in night[: night.index("run: ")]
+    # A data PR that wasn't opened: its stories stay unread too.
+    assert re.search(r"for file in processed_posts\.json accounts\.json stories\.json; do", SWEEP)
+
+
+def test_every_step_the_stories_repeat_finds_what_it_reads():
+    """A repeated step reads other steps' results by their id: each must be a step of the `stories` job too."""
+    steps = steps_of(job("stories"))
+    ids = {match[1] for one in steps if (match := re.search(r"^        id: (\w+)", one, re.MULTILINE))}
+    read = {name for one in steps for name in re.findall(r"steps\.(\w+)\.", one)}
+    assert read and read <= ids, read - ids
+
+
+def test_a_runs_two_data_prs_have_their_own_branch():
+    """The sweep's and its stories': a push to the other's branch would be refused."""
+    assert 'branch="data/${GITHUB_JOB}-${day}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"' in SWEEP
+    assert "name: site-data-${{ github.job }}-${{ github.run_id }}" in SWEEP
 
 
 def test_no_workflow_pushes_to_main_accounts_go_through_the_bots_pr():
@@ -87,7 +171,7 @@ def test_no_workflow_pushes_to_main_accounts_go_through_the_bots_pr():
         (workflows / "daily-sweep.yml", "Save an account added by hand"),
     ):
         text = workflow.read_text(encoding="utf-8")
-        steps = re.split(r"\n      - (?=name: )", text)
+        steps = re.split(r"\n      - (?:&[a-z-]+\n        )?(?=name: )", text)
         pushes_to_main = [s.split("\n")[0] for s in steps if re.search(r"git push\b[^\n]*\bmain\b", s)]
         # The images go to main of their own repository, which has no ruleset (backend ARCHITECTURE §10.2).
         assert set(pushes_to_main) <= {"name: Save the images to their repository"}, (workflow.name, pushes_to_main)

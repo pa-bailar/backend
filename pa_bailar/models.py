@@ -498,6 +498,9 @@ class StoryNightRecord(BaseModel):
     events_new: int = 0
     events_merged: int = 0
     left_out: int = 0  # read, not published (no venue, another city, regular, maybe a repeat)
+    # Stories a reader gave and nobody answered, per account: gone by the next night (they last 24 hours).
+    lost: dict[str, int] = {}
+    minutes: dict[str, float] = {}  # per stage: "looks" (the readers' time included), "readings", "again"
     out_of_time: bool = False
     problems: list[str] = []
 

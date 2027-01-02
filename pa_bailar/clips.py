@@ -11,9 +11,12 @@ import logging
 import shutil
 import subprocess
 import tempfile
+import time
+from collections.abc import Iterator
 from pathlib import Path
 
 import requests
+import urllib3
 
 from . import config
 
@@ -57,13 +60,38 @@ def make_clip(url: str, name: str) -> str | None:
     return clip_path(name)
 
 
-def download(url: str, path: Path, timeout: float | tuple[float, float] = config.HTTP_TIMEOUT_SECONDS) -> None:
+def _pieces(response: requests.Response) -> Iterator[bytes]:
+    """A response's bytes as they come, not in pieces of a size: requests has no way to, so its errors, and the check
+    that the file is whole, are made here."""
+    try:
+        while piece := response.raw.read1(1 << 16, decode_content=True):
+            yield piece
+    except urllib3.exceptions.ReadTimeoutError as error:
+        raise requests.ReadTimeout(str(error)) from error
+    except urllib3.exceptions.HTTPError as error:
+        raise requests.ConnectionError(str(error)) from error
+    if response.raw.length_remaining:
+        raise requests.ConnectionError(f"cut short, {response.raw.length_remaining} bytes to go")
+
+
+def download(
+    url: str,
+    path: Path,
+    timeout: float | tuple[float, float] = config.HTTP_TIMEOUT_SECONDS,
+    whole: float | None = None,
+) -> None:
+    """Save a file. `timeout` is requests': to connect, and without receiving anything; `whole`: seconds for all of it
+    (a server that sends a few bytes at a time never meets the other one). Raises OSError (requests' errors are)."""
     limit = config.CLIP_MAX_DOWNLOAD_MB * 1024 * 1024
+    until = None if whole is None else time.monotonic() + whole
     with requests.get(url, stream=True, timeout=timeout) as response:
         response.raise_for_status()
         size = 0
         with path.open("wb") as file:
-            for chunk in response.iter_content(chunk_size=1 << 16):
+            # With `whole`, each piece as it comes: a full one from such a server could take hours.
+            for chunk in response.iter_content(chunk_size=1 << 16) if until is None else _pieces(response):
+                if until is not None and time.monotonic() > until:
+                    raise requests.ReadTimeout(f"not whole after {whole:g} s")
                 size += len(chunk)
                 if size > limit:
                     raise OSError(f"video over {config.CLIP_MAX_DOWNLOAD_MB} MB")

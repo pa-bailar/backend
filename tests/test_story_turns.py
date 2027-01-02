@@ -12,6 +12,7 @@ from pa_bailar.story_turns import (
     is_active,
     last_full_night,
     nights_before,
+    reading_ends,
     story_night,
 )
 
@@ -147,3 +148,19 @@ def test_a_month_of_nights_fits_the_two_free_plans():
                 assert due_accounts(followed, state, day) == []
         day += timedelta(days=1)
     assert used_apify < 4 * 700
+
+
+@pytest.mark.parametrize(
+    ("now", "started", "ends"),
+    [
+        ("21:20", "21:00", "22:20"),  # the owner's request made at 21:00 waits until 22:50; half an hour to publish
+        ("21:20", None, "22:40"),
+        ("01:40", "01:20", "02:30"),  # the 3:00 sweep comes first
+        ("22:50", "21:00", "22:20"),  # a sweep that took it all: nothing left
+    ],
+)
+def test_the_night_ends_before_anyone_waits_too_long(now, started, ends):
+    def moment(clock: str) -> datetime:
+        return datetime.fromisoformat(f"2026-12-31T{clock}:00-05:00")
+
+    assert reading_ends(moment(now), started and moment(started)) == moment(ends)

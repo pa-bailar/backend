@@ -31,6 +31,21 @@ def story_night(now: datetime) -> date | None:
     return None
 
 
+def reading_ends(now: datetime, run_started: datetime | None = None) -> datetime:
+    """When the night's last Gemini request may start, so nobody waits for the run longer than they can: an owner's
+    request made as the run started (`run_started`, `now` by default), and the next sweep, both less what comes after
+    the reading (config.STORIES_CLOSING_MINUTES)."""
+    local = now.astimezone(config.BOGOTA_TZ)
+    waits = (run_started or now) + timedelta(minutes=config.REQUEST_WAIT_MINUTES)
+    clocks = [parse_hhmm(clock) for clock in config.SWEEP_TIMES]
+    sweeps = (
+        datetime.combine(local.date() + timedelta(days=ahead), clock, config.BOGOTA_TZ)
+        for ahead in (0, 1)
+        for clock in clocks
+    )
+    return min(waits, *(sweep for sweep in sweeps if sweep > now)) - timedelta(minutes=config.STORIES_CLOSING_MINUTES)
+
+
 def last_full_night(night: date) -> date:
     """The latest night, `night` included, on which every account has its turn."""
     return night - timedelta(days=(night.weekday() - config.STORY_FULL_NIGHT) % 7)
