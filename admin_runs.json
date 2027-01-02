@@ -1,26 +1,5 @@
 [
   {
-    "finished_at": "2026-10-17T13:47:29-05:00",
-    "run_url": "https://github.com/pa-bailar/backend/actions/runs/39059522358",
-    "action": "post_again",
-    "target": "https://www.instagram.com/p/DeUn8eppf1G/",
-    "error": null,
-    "changes": [
-      {
-        "kind": "new",
-        "id": "segundo-aniversario-ebi-dance-7-nov",
-        "title": "Segundo Aniversario Ebi Dance",
-        "account": "ebi_dancecompany",
-        "date": "2026-11-07",
-        "detail": null
-      }
-    ],
-    "changes_left_out": 0,
-    "change_counts": {
-      "new": 1
-    }
-  },
-  {
     "finished_at": "2026-10-17T13:53:42-05:00",
     "run_url": "https://github.com/pa-bailar/backend/actions/runs/39059908071",
     "action": "post_again",
@@ -674,6 +653,52 @@
     "change_counts": {
       "new": 1,
       "merged": 5
+    }
+  },
+  {
+    "finished_at": "2027-01-01T21:22:33-05:00",
+    "run_url": "https://github.com/pa-bailar/backend/actions/runs/53232867588",
+    "action": "stories",
+    "target": null,
+    "error": null,
+    "changes": [
+      {
+        "kind": "new",
+        "id": "la-primera-del-ano-rematando-feria-de-cali-2-ene",
+        "title": "La primera del año - Rematando Feria de Cali",
+        "account": "bulevarsalsarooftop",
+        "date": "2027-01-02",
+        "detail": null
+      },
+      {
+        "kind": "merged",
+        "id": "semana-de-entrenamiento-4-ene",
+        "title": "Semana de Entrenamiento",
+        "account": "distritosocialbog",
+        "date": "2027-01-04",
+        "detail": "una historia de @bachatamania_bogota"
+      },
+      {
+        "kind": "merged",
+        "id": "taller-de-heels-carolina-bonilla-12-ene",
+        "title": "Taller de Heels - Carolina Bonilla",
+        "account": "bureodancestudio",
+        "date": "2027-01-12",
+        "detail": "una historia"
+      },
+      {
+        "kind": "merged",
+        "id": "remate-de-feria-de-cali-2-ene",
+        "title": "Remate de Feria de Cali",
+        "account": "bulevarsalsabar",
+        "date": "2027-01-02",
+        "detail": "una historia"
+      }
+    ],
+    "changes_left_out": 0,
+    "change_counts": {
+      "new": 1,
+      "merged": 3
     }
   }
 ]
