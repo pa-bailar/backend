@@ -1,7 +1,111 @@
 {
-  "generated_at": "2027-01-01T21:22:34-05:00",
+  "generated_at": "2027-01-02T03:03:50-05:00",
   "sweeps": {
     "recent": [
+      {
+        "finished_at": "2027-01-02T03:03:49-05:00",
+        "run_url": "https://github.com/pa-bailar/backend/actions/runs/53269377392",
+        "started_at": "2027-01-02T03:00:56-05:00",
+        "site_data_at": "2027-01-01T21:02:25-05:00",
+        "data_changed": true,
+        "accounts": 35,
+        "failed_accounts": [],
+        "read_accounts": [
+          "acaparchamos",
+          "alexrebambaramba",
+          "aseismanos",
+          "bembeacademiadebaile",
+          "bilongocolombia",
+          "bulevarsalsabar",
+          "casaquiebracanto",
+          "casavander_",
+          "clandisfrute",
+          "danceinmotionclub",
+          "danitello22",
+          "dannysalsita.lafabrica",
+          "distritosocialbog",
+          "ebi_dancecompany",
+          "elgocepagano",
+          "elratonsalsaclub",
+          "esferalatinaoficial",
+          "espacio.64",
+          "fredyysaraoficial",
+          "galeriacafelibro",
+          "jaleocompetencia_",
+          "lacoartadacentrocultural",
+          "lamecanica_original",
+          "lanenamagdalena",
+          "madyumdance",
+          "mambo_y_control",
+          "pachanga_y_pochola",
+          "ritmosacademiadebaile",
+          "salsaalperreo",
+          "salsacamaraoficial",
+          "salsaculto",
+          "salsaysonoficial",
+          "soondanz_company",
+          "tibaduiza__",
+          "trasnochandomilonga"
+        ],
+        "skipped_accounts": [],
+        "posts_analyzed": 5,
+        "events_new": 0,
+        "events_merged": 1,
+        "pending": 0,
+        "post_errors": 0,
+        "provisional": 0,
+        "rate_limited": false,
+        "out_of_time": false,
+        "gemini_requests": {
+          "gemini-3.5-flash-lite": 4,
+          "gemini-3.8-flash": 3,
+          "gemini-3.6-flash": 3
+        },
+        "models_unavailable": [],
+        "external_outcomes": {},
+        "external_quarantined": [],
+        "external_problems": {},
+        "instagram_usage": 30,
+        "instagram_usage_detail": {
+          "call_count": 14,
+          "total_cputime": 0,
+          "total_time": 30
+        },
+        "instagram_reads": {
+          "accounts": 35,
+          "mean_seconds": 1.21,
+          "median_seconds": 1.15,
+          "max_seconds": 2.2,
+          "mean_cost": 0.88,
+          "max_cost": 2,
+          "max_cost_account": "salsacamaraoficial",
+          "headers": {
+            "X-App-Usage": 35
+          },
+          "expected_cost": 2
+        },
+        "instagram_stop": null,
+        "upgrade_changes": {},
+        "upgraded": 2,
+        "upgrade_reads": 0,
+        "upgrade_misses": 0,
+        "triage_checked": 0,
+        "triage_misses": 0,
+        "batch_requests": 0,
+        "batched_posts": 0,
+        "batch_rereads": 0,
+        "warnings": [
+          "fetch:bailabo_studio",
+          "fetch:el_panteon_de_la_salsa",
+          "fetch:foururbandanc"
+        ],
+        "changes_left_out": 0,
+        "change_counts": {
+          "merged": 1,
+          "reread": 2,
+          "archived": 2
+        }
+      },
       {
         "finished_at": "2027-01-01T21:02:25-05:00",
         "run_url": "https://github.com/pa-bailar/backend/actions/runs/53232867588",
@@ -412,64 +516,16 @@
           "new": 1,
           "merged": 1
         }
-      },
-      {
-        "finished_at": "2026-12-31T06:30:53-05:00",
-        "run_url": "https://github.com/pa-bailar/backend/actions/runs/52956631669",
-        "started_at": "2026-12-31T06:30:52-05:00",
-        "site_data_at": "2026-12-31T03:20:09-05:00",
-        "data_changed": false,
-        "accounts": 0,
-        "failed_accounts": [],
-        "read_accounts": [],
-        "skipped_accounts": [],
-        "posts_analyzed": 0,
-        "events_new": 0,
-        "events_merged": 0,
-        "pending": 0,
-        "post_errors": 0,
-        "provisional": 0,
-        "rate_limited": false,
-        "out_of_time": false,
-        "gemini_requests": {},
-        "models_unavailable": [],
-        "external_outcomes": {},
-        "external_quarantined": [],
-        "external_problems": {},
-        "instagram_usage": 1,
-        "instagram_usage_detail": {
-          "call_count": 1,
-          "total_cputime": 1,
-          "total_time": 1
-        },
-        "instagram_reads": null,
-        "instagram_stop": null,
-        "upgrade_changes": {},
-        "upgraded": 0,
-        "upgrade_reads": 0,
-        "upgrade_misses": 0,
-        "triage_checked": 0,
-        "triage_misses": 0,
-        "batch_requests": 0,
-        "batched_posts": 0,
-        "batch_rereads": 0,
-        "warnings": [
-          "fetch:bailabo_studio",
-          "fetch:el_panteon_de_la_salsa",
-          "fetch:foururbandanc"
-        ],
-        "changes_left_out": 0,
-        "change_counts": {}
       }
     ],
     "next": [
-      "2027-01-02T03:00-05:00",
-      "2027-01-02T06:30-05:00"
+      "2027-01-02T06:30-05:00",
+      "2027-01-02T21:00-05:00"
     ]
   },
   "site_data": {
-    "published_at": "2027-01-01T03:17:37-05:00",
-    "checked_at": "2027-01-01T21:01:05-05:00",
+    "published_at": "2027-01-01T21:02:25-05:00",
+    "checked_at": "2027-01-02T03:00:56-05:00",
     "missing": [],
     "prs_url": "https://github.com/pa-bailar/pa-bailar.github.io/pulls?q=is%3Apr+is%3Aopen+label%3Adata"
   },
@@ -488,6 +544,8 @@
       "events_new": 1,
       "events_merged": 4,
       "left_out": 9,
+      "lost": {},
+      "minutes": {},
       "out_of_time": true,
       "problems": [
         "gemini: the run's time budget is used"
@@ -507,30 +565,30 @@
   },
   "gemini": {
     "lite_only": false,
-    "resets_at": "2027-01-02T03:00-05:00",
+    "resets_at": "2027-01-03T03:00-05:00",
     "models": [
       {
         "model": "gemini-3.8-flash",
         "role": "extraction",
-        "used": 13,
+        "used": 3,
         "budget": 18
       },
       {
         "model": "gemini-3.6-flash",
         "role": "extraction",
-        "used": 18,
+        "used": 3,
         "budget": 18
       },
       {
         "model": "gemini-3-flash-preview",
         "role": "provisional",
-        "used": 2,
+        "used": 0,
         "budget": 18
       },
       {
         "model": "gemini-3.5-flash-lite",
         "role": "triage, provisional",
-        "used": 58,
+        "used": 4,
         "budget": 498
       },
       {
@@ -593,26 +651,26 @@
     "error": null
   },
   "instagram_quota": {
-    "usage": 35,
+    "usage": 30,
     "detail": {
-      "call_count": 20,
+      "call_count": 14,
       "total_cputime": 0,
-      "total_time": 35
+      "total_time": 30
     },
     "stopped": false,
     "stop": null,
-    "finished_at": "2027-01-01T21:02:25-05:00",
+    "finished_at": "2027-01-02T03:03:49-05:00",
     "stop_at": 98,
     "reads": {
-      "accounts": 49,
-      "mean_seconds": 0.9,
-      "median_seconds": 0.87,
-      "max_seconds": 1.49,
-      "mean_cost": 0.73,
-      "max_cost": 3,
-      "max_cost_account": "alpasojam",
+      "accounts": 35,
+      "mean_seconds": 1.21,
+      "median_seconds": 1.15,
+      "max_seconds": 2.2,
+      "mean_cost": 0.88,
+      "max_cost": 2,
+      "max_cost_account": "salsacamaraoficial",
       "headers": {
-        "X-App-Usage": 49
+        "X-App-Usage": 35
       },
       "expected_cost": 2
     }
@@ -639,8 +697,8 @@
     ]
   },
   "posts": {
-    "recorded": 1620,
-    "provisional": 56
+    "recorded": 1605,
+    "provisional": 53
   },
   "events": {
     "upcoming": 47,
@@ -648,6 +706,67 @@
   },
   "new_series": [],
   "history": [
+    {
+      "kind": "sweep",
+      "slot": "03:00",
+      "finished_at": "2027-01-02T03:03:49-05:00",
+      "run_url": "https://github.com/pa-bailar/backend/actions/runs/53269377392",
+      "target": null,
+      "error": null,
+      "changes": [
+        {
+          "kind": "merged",
+          "id": "remate-de-feria-de-cali-2-ene",
+          "title": "Remate de Feria de Cali",
+          "account": "bulevarsalsabar",
+          "date": "2027-01-02",
+          "detail": "otra publicación",
+          "url": "https://pa-bailar.github.io/evento/remate-de-feria-de-cali-2-ene/"
+        },
+        {
+          "kind": "reread",
+          "id": "san-silvestre-fm-31-dic",
+          "title": "San Silvestre FM",
+          "account": "elratonsalsaclub",
+          "date": "2026-12-31",
+          "detail": "Flash confirmó la lectura",
+          "url": "https://pa-bailar.github.io/evento/san-silvestre-fm-31-dic/"
+        },
+        {
+          "kind": "reread",
+          "id": "fiesta-de-fin-de-ano-con-punto-bare-31-dic",
+          "title": "Fiesta de Fin de Año con Punto Baré",
+          "account": "galeriacafelibro",
+          "date": "2026-12-31",
+          "detail": "Flash confirmó la lectura",
+          "url": "https://pa-bailar.github.io/evento/fiesta-de-fin-de-ano-con-punto-bare-31-dic/"
+        },
+        {
+          "kind": "archived",
+          "id": "distrito-social-aniversario-31-oct",
+          "title": "Distrito Social Aniversario",
+          "account": "distritosocialbog",
+          "date": "2026-10-31",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        },
+        {
+          "kind": "archived",
+          "id": "curso-intensivo-de-salsa-chapinero-1-nov",
+          "title": "Curso Intensivo de Salsa - Chapinero",
+          "account": "sonrumbero",
+          "date": "2026-11-01",
+          "detail": "terminó hace más de 60 días",
+          "url": null
+        }
+      ],
+      "left_out": 0,
+      "counts": {
+        "merged": 1,
+        "reread": 2,
+        "archived": 2
+      }
+    },
     {
       "kind": "stories",
       "slot": null,
@@ -1427,48 +1546,6 @@
       "counts": {
         "new": 3,
         "merged": 6
-      }
-    },
-    {
-      "kind": "sweep",
-      "slot": "21:00",
-      "finished_at": "2026-12-30T21:08:58-05:00",
-      "run_url": "https://github.com/pa-bailar/backend/actions/runs/52882856541",
-      "target": null,
-      "error": null,
-      "changes": [
-        {
-          "kind": "merged",
-          "id": "el-cumpleanos-de-edy-martinez-2-ene",
-          "title": "El Cumpleaños de Edy Martínez",
-          "account": "restaurantecasadecitas",
-          "date": "2027-01-02",
-          "detail": "otra publicación",
-          "url": "https://pa-bailar.github.io/evento/el-cumpleanos-de-edy-martinez-2-ene/"
-        },
-        {
-          "kind": "reread",
-          "id": "noche-de-salsa-fiesta-de-ano-nuevo-31-dic",
-          "title": "Noche de Salsa (Fiesta de Año Nuevo)",
-          "account": "el_bochinche_cafe_",
-          "date": "2026-12-31",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/noche-de-salsa-fiesta-de-ano-nuevo-31-dic/"
-        },
-        {
-          "kind": "reread",
-          "id": "cena-de-ano-nuevo-en-casa-de-citas-31-dic",
-          "title": "Cena de Año Nuevo en Casa de Citas",
-          "account": "restaurantecasadecitas",
-          "date": "2026-12-31",
-          "detail": "Flash confirmó la lectura",
-          "url": "https://pa-bailar.github.io/evento/cena-de-ano-nuevo-en-casa-de-citas-31-dic/"
-        }
-      ],
-      "left_out": 0,
-      "counts": {
-        "merged": 1,
-        "reread": 2
       }
     }
   ],
