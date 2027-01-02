@@ -1,4 +1,5 @@
-# Weekly dependency updates, one grouped PR per ecosystem. CI runs on each; merge when green.
+# Weekly dependency updates, one grouped PR per ecosystem. CI runs on each; merge when green (the video toolkit's:
+# compare renders first, see below).
 version: 2
 updates:
   - package-ecosystem: pip
@@ -8,6 +9,23 @@ updates:
       day: monday
     groups:
       python:
+        patterns: ["*"]
+    commit-message:
+      prefix: "chore(deps)"
+
+  # The video toolkit (the owner, 2 Jan 2027). CI doesn't render, so a green check doesn't say the videos look the same:
+  # compare a render before merging (media/README.md, "Setup"). The weekly PR is for the packages package.json lists; a
+  # security hole in one they bring in gets a PR only with Dependabot's security updates on, a setting of the repository.
+  - package-ecosystem: npm
+    directory: /media
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      media:
+        patterns: ["*"]
+      media-security:
+        applies-to: security-updates
         patterns: ["*"]
     commit-message:
       prefix: "chore(deps)"

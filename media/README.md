@@ -71,7 +71,8 @@ worktree (no `.venv` or `.env` of its own) the tools use the main checkout's (`c
 
 `overrides` in `package.json` forces newer versions of packages Remotion pins exactly (`ws`, `zod`, `semver`), because the
 pinned ones have known security holes (2 Jan 2027). When updating Remotion, remove each one its new version no longer
-needs (`npm audit` says).
+needs (`npm audit` says). Dependabot proposes updates on Mondays; CI doesn't render, so compare stills and a short clip
+from before and after (`review.py diff`) before merging one.
 
 The Remotion agent skills load when working in `media/`. They aren't committed: install them once with
 `cd media && npx skills add remotion-dev/skills` (the versions used are pinned in `skills-lock.json`).
