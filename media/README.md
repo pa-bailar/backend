@@ -69,6 +69,10 @@ Then `.venv/Scripts/python media/tools/make.py doctor` checks all of it (the key
 worktree (no `.venv` or `.env` of its own) the tools use the main checkout's (`common.backend_path`, through
 `git rev-parse --git-common-dir`); `make.py` falls back to the Python running it.
 
+`overrides` in `package.json` forces newer versions of packages Remotion pins exactly (`ws`, `zod`, `semver`), because the
+pinned ones have known security holes (2 Jan 2027). When updating Remotion, remove each one its new version no longer
+needs (`npm audit` says).
+
 The Remotion agent skills load when working in `media/`. They aren't committed: install them once with
 `cd media && npx skills add remotion-dev/skills` (the versions used are pinned in `skills-lock.json`).
 
