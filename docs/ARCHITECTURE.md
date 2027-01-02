@@ -175,7 +175,7 @@ Every service the system depends on. All of them are on free plans.
 | **`sweep-state` branch** | The sweep's memory between runs (section 10.1). An orphan branch that only holds JSON files |
 | **pa-bailar-bot (GitHub App)** | App id `5164772`, installed on the `pa-bailar` organization (all its repositories). The sweep uses it to push the images, push the data branch, open the data PR, enable auto-merge and start the site's deploy. Both backend workflows that add an account (`admin.yml`, `daily-sweep.yml`) use it to open the self-merging PR that saves `accounts.txt` (`.github/actions/save-accounts`), each with a token for this repository only. A short-lived token is minted per run with `actions/create-github-app-token`. Using an App, rather than the workflow's own token, means its PR runs the site's `ci` like anyone's |
 | **Issues** | The `Sweep health` issue (label `sweep-health`), opened and updated by the sweep (section 11). The admin inbox: requests to the admin tools (label `admin`), answered by `admin.yml` and, for adding a post, by the sweep ([`docs/ADMIN.md`](ADMIN.md)) |
-| **Dependabot** | Weekly update PRs for the Python dependencies and the GitHub Actions used (`.github/dependabot.yml`) |
+| **Dependabot** | Weekly update PRs for the Python dependencies, the video toolkit's packages (`media/`) and the GitHub Actions used (`.github/dependabot.yml`) |
 | **GitHub Pages** | Hosts the site, deployed by the site repository's `deploy` workflow |
 | **Rulesets** | The site repository's `main` is protected (`protect-main`): changes only through squash-merged PRs that pass `ci`; force pushes and deletion blocked; no bypass. The backend's `main` likewise since it went public (6 Oct 2026; rulesets on private repositories need a paid plan): PRs only, `ci` required (so `ci.yml` has no path filter: a skipped required check leaves a PR unmergeable), force pushes and deletion blocked, no bypass. So a workflow never pushes to it: an added account goes through the bot's PR (step 11b) |
 
@@ -1796,7 +1796,9 @@ model of a role having its limits).
 - **`requirements.txt` and `requirements-dev.txt` are generated** with `pip-compile --generate-hashes`.
   They pin **every indirect dependency with hashes**, and pip refuses any file that doesn't match, so a
   new or tampered release can't slip into a run.
-- **Dependabot** updates them weekly, together with the GitHub Actions used.
+- **Dependabot** proposes updates of the direct ones weekly, together with the GitHub Actions used and the video
+  toolkit's packages. What a dependency brings in moves only now and then, with the direct one (`pyasn1`'s fix of
+  26 Oct 2026 waited until 2 Jan 2027): a security hole there shows only in the repository's security alerts.
 
 ### 13.3 Security choices
 

@@ -226,7 +226,8 @@ Where to see it:
 - **The `.txt` files are generated from them** and pin every indirect dependency too, with hashes. pip
   refuses any package file that doesn't match, so a new or tampered release of a dependency's dependency
   can't slip into a run.
-- **Dependabot** updates both files.
+- **Dependabot** proposes updates every Monday: the direct dependencies, the GitHub Actions used, and the video
+  toolkit's packages (`media/`; compare a render before merging those).
 - **To change a dependency by hand**, edit the `.in` file and regenerate both `.txt` files:
 
 ```bash
