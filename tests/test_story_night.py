@@ -3,7 +3,6 @@ a post both announce it (pipeline/twins.py), with fake readers, Instagram and Ge
 
 import io
 import json
-import re
 import time
 from collections.abc import Sequence
 from datetime import datetime, timedelta
@@ -114,6 +113,7 @@ class FakeGemini:
         self.says: dict[str, list | None] = says or {}
         self.same = same
         self.pool = SimpleNamespace(busy_pauses={})
+        self.deadline = time.monotonic() + 60 * 60
         self.named: list[str] = []  # the styles the stories name
         self.glanced: list[tuple[str, int, str]] = []
         self.read: list[tuple[str, dict]] = []
@@ -934,7 +934,9 @@ def test_the_command_records_the_night_for_the_history(monkeypatch, tmp_path):
     key = shows(1, seed=1)
     monkeypatch.setattr(command, "readers_from_env", lambda: [FakeReader(found={"bar": [story(1)]})])
     gemini = FakeGemini({key: [party()]})
-    monkeypatch.setattr(command, "EventExtractor", lambda key_, deadline: gemini)
+    given = []
+    monkeypatch.setattr(command, "EventExtractor", lambda key_, deadline: given.append(deadline) or gemini)
+    monkeypatch.setenv("RUN_STARTED_AT", "2026-12-25T02:00:00Z")  # 21:00 in Bogotá, a quarter of an hour ago
     monkeypatch.setenv("GEMINI_API_KEY", "k")
     monkeypatch.setenv("META_ACCESS_TOKEN", "k")
     monkeypatch.setenv("IG_USER_ID", "1")
@@ -942,6 +944,8 @@ def test_the_command_records_the_night_for_the_history(monkeypatch, tmp_path):
     monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
     command.main([])
     assert gemini.pool.busy_pauses == dict.fromkeys(config.LITE_MODELS, config.STORY_LITE_PAUSE_SECONDS)
+    # The night ends by the clock: 80 minutes after the run started, so the 15 already gone aren't added.
+    assert given[0] - time.monotonic() == pytest.approx(65 * 60, abs=30)
     [run] = changes.load_admin_runs()
     assert run.action == "stories" and run.change_counts == {"new": 1}
     assert "1 new events" in summary.read_text(encoding="utf-8")
@@ -956,26 +960,13 @@ def test_the_command_does_nothing_on_other_nights(monkeypatch):
     assert not config.STORIES_FILE.exists()
 
 
-def test_the_workflow_reads_the_stories_before_it_publishes():
-    workflow = (Path(__file__).parent.parent / ".github/workflows/daily-sweep.yml").read_text(encoding="utf-8")
-    at = [
-        workflow.index(f"- name: {name}\n")
-        for name in (
-            "Run the sweep",
-            "Read the accounts' stories",
-            "Write the status for the admin page",
-            "Save the images to their repository",
-            "Open a data pull request in the site repository if events changed",
-        )
-    ]
-    assert at == sorted(at)
-    step = workflow[at[1] : at[2]]
-    assert "continue-on-error: true" in step  # never the sweep's failure
-    assert "steps.sweep.outcome == 'success'" in step
-    for given in ("issue", "post_url", "story", "hide"):  # not on the owner's requests
-        assert f"inputs.{given} == ''" in step
-    # A data PR that wasn't opened: its stories stay unread too.
-    assert re.search(r"for file in processed_posts\.json accounts\.json stories\.json; do", workflow)
+def test_the_sweeps_job_asks_whether_it_is_a_night_for_the_stories(monkeypatch, capsys):
+    """The step's output that starts the `stories` job, or doesn't: no key needed, and nothing else printed."""
+    command.main(["--tonight"])
+    monkeypatch.setattr(config, "now_bogota", lambda: datetime(2026, 12, 22, 21, 20, tzinfo=BOGOTA))  # a Tuesday
+    command.main(["--tonight"])
+    assert capsys.readouterr().out.splitlines() == ["stories=true", "stories=false"]
+    assert not config.STORIES_FILE.exists()
 
 
 def test_a_story_id_keeps_the_shape_of_one_added_by_hand():
@@ -1223,12 +1214,22 @@ def test_a_first_reader_that_hangs_leaves_time_for_the_backup(monkeypatch):
     assert config.STORY_READER_FAILURES <= len(first.asked) < config.STORY_READER_FAILURES + config.RAPIDAPI_AT_ONCE
     assert second.asked and record.unread == 60 - len(second.asked)
 
-    slow = FakeReader(sure=True)
-    monkeypatch.setattr(story_night._Night, "minutes", lambda self: config.STORY_FIRST_READER_MINUTES)
+    # A slow one (it answers, a minute each) stops while the backup's longest runs can still look at everyone.
+    clock = [1000.0]
+    monkeypatch.setattr(story_night.time, "monotonic", lambda: clock[0])
+    monkeypatch.setattr(config, "RAPIDAPI_AT_ONCE", 1)
+
+    class Slow(FakeReader):
+        def read(self, accounts):
+            clock[0] += 60
+            return super().read(accounts)
+
+    slow, second = Slow(sure=True), FakeReader("apify", sure=True, left=4.0, cost=0.007)
     storage.save_stories_state(StoriesState())
-    second = FakeReader("apify", sure=True, left=4.0, cost=0.007)
-    sweep(FakeGemini()).read_stories([slow, second])
-    assert slow.asked == [] and second.asked
+    gemini = FakeGemini()
+    gemini.deadline = clock[0] + 60 * 60
+    sweep(gemini).read_stories([slow, second])
+    assert len(slow.asked) == (60 * 60 - 3 * config.APIFY_TIMEOUT_SECONDS) / 60 and second.asked
 
 
 def test_scattered_failures_dont_stop_the_first_reader():
@@ -1239,11 +1240,12 @@ def test_scattered_failures_dont_stop_the_first_reader():
     assert len(first.asked) == 60
 
 
-def test_no_run_of_the_backup_starts_that_couldnt_end_in_time(monkeypatch):
+def test_no_run_of_the_backup_starts_that_couldnt_end_in_time():
     follow("bar bar", "otro bar")
-    monkeypatch.setattr(story_night._Night, "minutes", lambda self: config.STORIES_MAX_MINUTES - 3)
     second = FakeReader("apify", sure=True, left=4.0, cost=0.007)
-    record = sweep(FakeGemini()).read_stories([FakeReader(), second])
+    gemini = FakeGemini()
+    gemini.deadline = time.monotonic() + 180
+    record = sweep(gemini).read_stories([FakeReader(broken=("*",)), second])
     assert second.asked == [] and record.unread == 2
 
 
@@ -1263,3 +1265,102 @@ def test_a_flyer_that_cant_be_opened_is_compared_without_it():
         run._store_analysis("bar", post, [b"not an image"], analysis, "fake-flash", False) is False
     )  # left for the next run
     assert run.extractor.compared == [("Otra cosa", "Feria de Cali en Bulevar")]
+
+
+# ---------- every account looked at before any story is read (1 Jan 2027) ----------
+
+
+def spends_the_time_reading(gemini: FakeGemini, readings: int) -> None:
+    """The night's time ends after so many full readings, as on 31 Dec 2026."""
+    extract = gemini.extract
+
+    def limited(*args, **kwargs):
+        if len(gemini.read) >= readings:
+            raise OutOfTimeError("the run's time budget is used")
+        return extract(*args, **kwargs)
+
+    gemini.extract = limited
+
+
+def test_slow_readings_dont_keep_the_other_accounts_from_being_looked_at(monkeypatch):
+    """31 Dec 2026: the first accounts' readings took the whole night, and 38 accounts with 80 stories, all fetched,
+    were never looked at. Now each is, and the time left goes to the soonest event."""
+    monkeypatch.setattr(config, "RAPIDAPI_AT_ONCE", 1)
+    follow("lejos bar", "pronto bar", "sin_fiesta")
+    says = {
+        shows(1, seed=1): [party("Congreso", date="2027-02-20")],
+        shows(2, seed=4): [party("Hoy mismo", date="2026-12-24", venue="Pronto")],
+        shows(3, seed=9): None,
+    }
+    gemini = FakeGemini(says)
+    spends_the_time_reading(gemini, 1)
+    found = {"lejos": [story(1, "lejos")], "pronto": [story(2, "pronto")], "sin_fiesta": [story(3, "sin_fiesta")]}
+    record = sweep(gemini).read_stories([FakeReader(found=found)])
+    assert [account for account, _, _ in gemini.glanced] == ["lejos", "pronto", "sin_fiesta"]
+    assert [event.title for event in events()] == ["Hoy mismo"]
+    assert record.unread == 1 and record.lost == {"lejos": 1} and record.out_of_time
+    accounts = storage.load_stories_state().accounts
+    assert accounts["pronto"].looked_at and accounts["sin_fiesta"].looked_at and not accounts["lejos"].looked_at
+    assert set(record.minutes) == {"looks", "readings", "again"}
+
+
+def test_an_event_without_a_day_or_already_over_is_read_last():
+    def reading(number: int, day: str | None) -> story_night._Reading:
+        glance = StoryGlance(
+            story=1, announces_event=True, reason="", title=None, styles_named=[], date=day, several=False
+        )
+        return story_night._Reading(story(number), b"", glance)
+
+    days = [None, "2027-01-30", "2026-12-20", "2026-12-24", "2026-12-26"]
+    line = sorted((reading(n, day) for n, day in enumerate(days)), key=lambda item: item.order(THURSDAY.date()))
+    assert [item.glance.date for item in line] == ["2026-12-24", "2026-12-26", "2027-01-30", None, "2026-12-20"]
+
+
+def test_the_same_flyer_twice_in_a_night_is_read_once():
+    """Every story is looked at before the first is read, so whether an event is already on the site is asked when its
+    turn to be read comes, not at the look."""
+    follow("bar bar")
+    gemini = FakeGemini({shows(1, seed=1): [party()], shows(2, seed=1): [party()]})
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1, hours_ago=5), story(2)]})])
+    assert len(events()) == 1 and len(gemini.read) == 1
+    assert (record.announcing, record.known, record.events_new, record.unread, record.lost) == (2, 1, 1, 0, {})
+
+
+def test_a_reading_that_failed_isnt_looked_at_again():
+    follow("bar bar")
+    gemini = FakeGemini({shows(1, seed=1): [party()]})
+    gemini.busy_once = {"read"}
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1)]})])
+    assert len(events()) == 1 and record.unread == 0
+    assert len(gemini.glanced) == 1 and len(gemini.read) == 2
+
+
+def test_the_readings_go_on_when_only_the_looks_are_out_of_quota(monkeypatch):
+    """Flash-Lite's day ends at a look: what was already found is still read, by the models that read."""
+    monkeypatch.setattr(config, "RAPIDAPI_AT_ONCE", 1)
+    follow("bar bar", "otro bar")
+    gemini = FakeGemini({shows(1, seed=1): [party()], shows(2, seed=4): [party("Otra", venue="Otro")]})
+    look = gemini.glance_stories
+
+    def once(*args, **kwargs):
+        if gemini.glanced:
+            raise QuotaExhaustedError("Flash-Lite is out")
+        return look(*args, **kwargs)
+
+    gemini.glance_stories = once
+    record = sweep(gemini).read_stories([FakeReader(found={"bar": [story(1)], "otro": [story(2, "otro")]})])
+    assert [event.title for event in events()] == [party().title] and record.unread == 1
+
+
+def test_the_health_check_says_when_fetched_stories_were_lost():
+    """31 Dec 2026: 38 of 136 accounts, under half, so nothing said a word."""
+    lost = {f"cuenta{number}": 2 for number in range(38)}
+    night = night_record(31, due=136, unread=38, problems=["gemini: the run's time budget is used"])
+    night.lost, night.out_of_time = lost, True
+    [warning] = health.stories_findings([night])
+    assert (warning.level, warning.key) == ("warning", "stories-lost")
+    assert "76 stories" in warning.text and "and 33 more" in warning.text and "time budget" in warning.text
+    night.lost, night.out_of_time, night.unread = {"bar": 1}, False, 1  # a picture that never loaded
+    [notice] = health.stories_findings([night])
+    assert notice.level == "notice" and "@bar" in notice.text
+    assert health.stories_findings([night, night_record(31)]) == []

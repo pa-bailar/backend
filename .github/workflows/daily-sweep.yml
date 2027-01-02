@@ -220,21 +220,30 @@ jobs:
       # The screenshots to delete from the admin page (story-cleanup): only once the story's event is published
       # (or already was) and this job succeeded, data PR merged included. Otherwise they stay for a retry.
       delete_story: ${{ steps.sweep.outputs.story_done == 'true' && inputs.story || '' }}
+      # For the `stories` job: whether it has work tonight, and when this run started.
+      stories: ${{ steps.night.outputs.stories }}
+      started: ${{ steps.started.outputs.at }}
     # The longest run: the wait for an earlier data PR (step 1b, OPEN_DATA_PR_WAIT_MINUTES), setup (~3 min), the
-    # sweep step (35: its own budget is 30), the stories' (25: theirs is 20), the PR and the state (~3), and the wait for
-    # its own PR (MERGE_TIMEOUT_MINUTES): about 106 minutes. A step timeout counts as a failure, so the steps that keep progress
+    # sweep step (35: its own budget is 30), the PR and the state (~3), and the wait for
+    # its own PR (MERGE_TIMEOUT_MINUTES): about 81 minutes. A step timeout counts as a failure, so the steps that keep progress
     # still run; a job timeout would cancel them (the state's save, the answer on the issue), so the job's limit
     # leaves room (tests/test_workflows.py). Actions minutes are free: the repository is public.
-    timeout-minutes: 115
+    timeout-minutes: 90
     steps:
-      - uses: actions/checkout@v7
+      - name: Note when the run started
+        id: started
+        run: echo "at=$(date -u +%FT%TZ)" >> "$GITHUB_OUTPUT"
+
+      - &checkout
+        uses: actions/checkout@v7
         with:
           persist-credentials: false
 
       # For step 1b to set a waiting data PR back to merge itself: the bot's token for the site repository only,
       # minted before any third-party code runs, and given to that step alone. If it can't be minted, step 1b waits
       # as before.
-      - name: Get a token for a waiting data PR (pa-bailar-bot)
+      - &wait-token
+        name: Get a token for a waiting data PR (pa-bailar-bot)
         id: wait_app
         continue-on-error: true
         uses: actions/create-github-app-token@v3
@@ -254,7 +263,8 @@ jobs:
       # (tests/test_workflows.py).
       # When it fails, nothing was checked out: the steps that keep a failed sweep's progress (`!cancelled()`) need it
       # too, or they fail in turn on folders that aren't there; the health check and the answer still report it.
-      - name: Make sure the last data PR merged
+      - &wait
+        name: Make sure the last data PR merged
         id: wait
         env:
           GH_TOKEN: ${{ github.token }}
@@ -312,17 +322,20 @@ jobs:
 
       # Without stored credentials: the sweep runs third-party packages, so the token that can push here is
       # only handed to the step that saves the state (below).
-      - name: Read the sweep state
+      - &state
+        name: Read the sweep state
         uses: actions/checkout@v7
         with:
           ref: sweep-state
           path: sweep-state
           persist-credentials: false
 
-      - run: mkdir -p "$STATE_FILES" && cp sweep-state/*.json "$STATE_FILES"/
+      - &state-files
+        run: mkdir -p "$STATE_FILES" && cp sweep-state/*.json "$STATE_FILES"/
 
       # Public: read without credentials. The App token is only created after the sweep, for the PR.
-      - name: Check out the site repository
+      - &site
+        name: Check out the site repository
         uses: actions/checkout@v7
         with:
           repository: ${{ env.SITE_OWNER }}/${{ env.SITE_REPO }}
@@ -331,23 +344,27 @@ jobs:
 
       # The images live in their own repository (pa_bailar/media_store.py): copied into the site's data/ before the
       # run, pushed back after it. Public too; only its latest version.
-      - name: Check out the images repository
+      - &images
+        name: Check out the images repository
         uses: actions/checkout@v7
         with:
           repository: ${{ env.SITE_OWNER }}/${{ env.MEDIA_REPO }}
           persist-credentials: false
           path: media
 
-      - uses: actions/setup-python@v7
+      - &python
+        uses: actions/setup-python@v7
         with:
           python-version-file: .python-version
           cache: pip
           cache-dependency-path: requirements.txt
 
-      - run: pip install -r requirements.txt
+      - &requirements
+        run: pip install -r requirements.txt
 
       # And the events as published, before the run changes them: their images stay until the data PR has merged.
-      - name: Copy the images into the site's data
+      - &copy-images
+        name: Copy the images into the site's data
         run: |
           python -m pa_bailar.media_store pull media site/data
           cp site/data/events.json "$RUNNER_TEMP/published-events.json"
@@ -360,7 +377,8 @@ jobs:
           path: stories
 
       # Videos' preview clips (pa_bailar/clips.py) need ffmpeg; usually already on the runner.
-      - name: Make sure ffmpeg is installed
+      - &ffmpeg
+        name: Make sure ffmpeg is installed
         run: command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg)
 
       - name: Run the sweep
@@ -401,28 +419,20 @@ jobs:
             python -m pa_bailar sweep --days "$LOOKBACK_DAYS" $ALL_ACCOUNTS
           fi
 
-      # The events the accounts announce only in their stories (pa_bailar/pipeline/story_night.py), after the evening sweep
-      # on some nights; the command does nothing otherwise, nor without a reader's key. Before the steps that publish, so
-      # its events go out in the same data PR. Its readers are services outside Meta that may fail any day: a failure
-      # here never fails the sweep (the health check says so when it lasts).
-      - name: Read the accounts' stories
-        id: stories
-        if: ${{ steps.sweep.outcome == 'success' && inputs.issue == '' && inputs.post_url == '' && inputs.story == '' && inputs.hide == '' }}
+      # Whether the `stories` job has work tonight: on the other nights and sweeps it isn't started. Even after a sweep
+      # that failed partway (a story lasts a day, and the job waits for this one's data PR itself).
+      - name: See if it's a night for the stories
+        id: night
+        if: >-
+          ${{ !cancelled() && steps.wait.outcome == 'success' && inputs.issue == '' && inputs.post_url == ''
+          && inputs.story == '' && inputs.hide == '' }}
         continue-on-error: true
-        timeout-minutes: 25
-        env:
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          GEMINI_LITE_ONLY: ${{ vars.GEMINI_LITE_ONLY }}
-          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
-          IG_USER_ID: ${{ secrets.IG_USER_ID }}
-          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
-          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
-          DATA_DIR: ${{ github.workspace }}/site/data
-        run: python -m pa_bailar stories
+        run: python -m pa_bailar stories --tonight >> "$GITHUB_OUTPUT"
 
       # The admin page (admin-web/, docs/ADMIN.md) shows this: `admin status` as data, saved with the state.
       # One Graph API call (is the token working, the app's hourly usage); no Gemini.
-      - name: Write the status for the admin page
+      - &status
+        name: Write the status for the admin page
         if: ${{ !cancelled() && steps.wait.outcome == 'success' }}
         continue-on-error: true # the page can wait; the state must still be saved
         env:
@@ -431,7 +441,8 @@ jobs:
           DATA_DIR: ${{ github.workspace }}/site/data
         run: python -m pa_bailar admin status --json > "$STATE_FILES/status.json.tmp" && mv "$STATE_FILES/status.json.tmp" "$STATE_FILES/status.json"
 
-      - name: Get a token for the site repository (pa-bailar-bot)
+      - &token
+        name: Get a token for the site repository (pa-bailar-bot)
         id: app
         if: ${{ !cancelled() && steps.wait.outcome == 'success' }}
         uses: actions/create-github-app-token@v3
@@ -446,7 +457,8 @@ jobs:
       # Before the data PR, so the site's build always finds the images its events point to. Pushed directly, without
       # a pull request: pull request references would keep every old image alive (the reason for this repository).
       # If it fails, no data PR is opened: this run's posts stay unread and are read again next run.
-      - name: Save the images to their repository
+      - &save-images
+        name: Save the images to their repository
         id: media
         if: ${{ !cancelled() && steps.wait.outcome == 'success' }}
         working-directory: media
@@ -465,7 +477,8 @@ jobs:
           git commit -qm "chore(media): images of run ${GITHUB_RUN_ID} ($(TZ=America/Bogota date +%F))"
           git push -q origin HEAD:main
 
-      - name: Open a data pull request in the site repository if events changed
+      - &data-pr
+        name: Open a data pull request in the site repository if events changed
         id: pr
         # Keep progress from a sweep that failed partway (it still shows as failed), unless the images weren't saved.
         if: ${{ !cancelled() && steps.wait.outcome == 'success' && steps.media.outcome != 'failure' }}
@@ -477,7 +490,7 @@ jobs:
           WHAT: >-
             ${{ inputs.post_url && 'post added by hand' || inputs.story && 'story added by hand' ||
             startsWith(inputs.hide, 'story-') && 'story hidden by hand' || inputs.hide && 'event hidden by hand' ||
-            'daily sweep' }}
+            github.job == 'stories' && 'events from stories' || 'daily sweep' }}
         run: |
           # Only events and the archive count as a change: meta.json is rewritten every run (with the check time), and
           # the images went to their own repository (the site repository ignores them).
@@ -493,9 +506,10 @@ jobs:
           git config user.name "$BOT"
           git config user.email "${bot_id}+${BOT}@users.noreply.github.com"
           # Bogotá's day (the 21:00 sweep's PR was named after the next day), and the attempt: a re-run of a run that
-          # pushed its branch and then failed would push to that branch again, and be refused.
+          # pushed its branch and then failed would push to that branch again, and be refused. And the job: a run's sweep
+          # and its stories open one each.
           day="$(TZ=America/Bogota date +%F)"
-          branch="data/sweep-${day}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          branch="data/${GITHUB_JOB}-${day}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           git switch -c "$branch"
           git add data/
           git commit -m "chore(data): ${WHAT} ${day}"
@@ -511,11 +525,12 @@ jobs:
 
       # If the data PR couldn't be opened (the App token, GitHub's API, the push), the sweep's events and flyers
       # would die with the runner: keep them for 14 days, to recover by hand (docs/ARCHITECTURE.md, section 15).
-      - name: Keep the site data of a data PR that wasn't opened
+      - &keep-data
+        name: Keep the site data of a data PR that wasn't opened
         if: ${{ !cancelled() && steps.wait.outcome == 'success' && steps.pr.outcome == 'failure' }}
         uses: actions/upload-artifact@v7
         with:
-          name: site-data-${{ github.run_id }}
+          name: site-data-${{ github.job }}-${{ github.run_id }}
           path: site/data
           retention-days: 14
 
@@ -523,7 +538,8 @@ jobs:
       # in the data PR above. Unless that PR couldn't be opened: then those events exist only on this runner (and
       # in the artifact above), so the posts stay unread and the accounts due, and the next run reads them again.
       # Gemini's usage, the run history and the status are kept either way (the quota was spent).
-      - name: Save the sweep state
+      - &save-state
+        name: Save the sweep state
         if: ${{ !cancelled() && steps.wait.outcome == 'success' }}
         working-directory: sweep-state
         env:
@@ -592,7 +608,8 @@ jobs:
       # scheduled sweep saved Actions minutes while the repository was private). The merge triggers the site's deploy
       # (with meta.json's time, this sweep's). A PR that doesn't merge (its ci failed) fails this run, and still stops
       # the next one at step 1b until it's fixed.
-      - name: Wait for the data PR to merge
+      - &merged
+        name: Wait for the data PR to merge
         if: ${{ !cancelled() && steps.wait.outcome == 'success' && steps.pr.outputs.url != '' }}
         env:
           GH_TOKEN: ${{ steps.app.outputs.token }}
@@ -674,6 +691,55 @@ jobs:
           owner: ${{ env.NOTIFY }}
           body-file: ${{ github.workspace }}/admin-report.md
           close: "true"
+
+  # The events the accounts announce only in their stories (pa_bailar/pipeline/story_night.py), on some nights, once the
+  # evening sweep has published. A job of its own since 1 Jan 2027: as a step of the sweep's it had 20 minutes, the
+  # sweep's events waited for it, and on 31 Dec 38 accounts' stories were fetched and never looked at. In the same run,
+  # which cron-job.org started, so nothing else has to start it (GitHub's own triggers drop runs). The steps are the
+  # sweep's (YAML aliases: one copy of each), with this job's own state, data PR and wait for it. Its readers are services
+  # outside Meta that may fail any day: that never fails the run (the health check says so).
+  stories:
+    needs: sweep
+    if: ${{ !cancelled() && needs.sweep.outputs.stories == 'true' }}
+    runs-on: ubuntu-latest
+    # The reading ends by the clock (story_turns.reading_ends: 80 minutes after the run started at the latest), however
+    # long the steps before it took; then the last request, the PR and its merge (config.STORIES_CLOSING_MINUTES).
+    timeout-minutes: 120
+    steps:
+      - *checkout
+      - *wait-token
+      - *wait
+      - *state
+      - *state-files
+      - *site
+      - *images
+      - *python
+      - *requirements
+      - *copy-images
+      - *ffmpeg
+
+      - name: Read the accounts' stories
+        continue-on-error: true
+        timeout-minutes: 85
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_LITE_ONLY: ${{ vars.GEMINI_LITE_ONLY }}
+          META_ACCESS_TOKEN: ${{ secrets.META_ACCESS_TOKEN }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+          RAPIDAPI_KEY: ${{ secrets.RAPIDAPI_KEY }}
+          APIFY_TOKEN: ${{ secrets.APIFY_TOKEN }}
+          DATA_DIR: ${{ github.workspace }}/site/data
+          # When somebody could start waiting for this run. Not on a re-run, by hand, hours later: from now then.
+          RUN_STARTED_AT: ${{ github.run_attempt == 1 && needs.sweep.outputs.started || '' }}
+        run: python -m pa_bailar stories
+
+      - *status
+      - *token
+      - *save-images
+      - *data-pr
+      - *keep-data
+      - *save-state
+      - *merged
 
   # The story's screenshots aren't needed any more: delete them from the admin page's KV (they'd expire after 7
   # days anyway). Its own job for the identity token, like story-images.

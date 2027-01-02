@@ -236,17 +236,26 @@ STORY_IMAGE_SIZE = (1080, 1920)
 # Instagram's general server gives the same file with the same signed link (checked, 27 Dec 2026).
 INSTAGRAM_FILES_HOST = "scontent.cdninstagram.com"
 STORY_DOWNLOAD_TIMEOUT_SECONDS = (10, 15)  # to connect, and without receiving anything
+# For the whole file: a server that drips never meets the limit above, and one such file would hold the night (shown by
+# a local server, 1 Jan 2027). The slowest account of the first six nights took 41 s with all its files and its look.
+STORY_DOWNLOAD_WHOLE_SECONDS = 60
 STORY_DOWNLOAD_WAITS = (0, 5)  # seconds before each new try, at the general server
 STORY_DOWNLOAD_RETRY_BUDGET_SECONDS = 120  # a night's, for all of them: with Instagram down, the night goes on
 # Two flyers whose hashes differ in at most this many bits (of 64) look the same. Never proof alone: a weekly flyer with
 # only its date changed differs in 0 (measured, 22 Dec 2026), so it counts only between events of the same day.
 SAME_FLYER_BITS = 4
 SAME_EVENT_SUSPECTS = 3  # stored events a new one is compared with, at most: one Gemini request each
-STORIES_MAX_MINUTES = 20  # no Gemini request starts after this; the workflow's step stops at 25
-# The readers' part of that. Each request may hang for its whole timeout: with 135 accounts due and one that never
-# answered, the step was over (25 minutes) before the backup was asked for one (the audit of 23 Dec 2026).
-STORY_READER_FAILURES = 8  # in a row, four at once: that reader is down tonight, the backup gets the rest
-STORY_FIRST_READER_MINUTES = 10  # the first reader isn't asked after this (135 accounts take 4 to 7)
+# When the night's last Gemini request may start isn't a number of its own (a fixed 20 minutes until 1 Jan 2027: on
+# 31 Dec they ran out with 38 accounts' stories fetched and never looked at). It comes from who waits for the run
+# (story_turns.reading_ends): an owner's request, for REQUEST_WAIT_MINUTES at most (admin.yml's WAIT_MINUTES), and the
+# next sweep. Less what comes after the reading, STORIES_CLOSING_MINUTES: the last request, the data PR and its merge
+# (the workflow's MERGE_TIMEOUT_MINUTES). tests/test_workflows.py holds these to the workflows' own.
+REQUEST_WAIT_MINUTES = 110
+STORIES_CLOSING_MINUTES = 30
+# A reader's requests may each hang for their whole timeout: with 135 accounts due and one that never answered, the
+# night was over before the backup was asked for one (the audit of 23 Dec 2026). After this many failures in a row
+# (four at once) it's down tonight; a slow one stops in time for the backup (StoryNight._first_until).
+STORY_READER_FAILURES = 8
 STORY_RETRY_MARGIN_SECONDS = 60  # left of that, at least, for another try to be worth waiting for a busy model
 # A Flash-Lite busy on every attempt is skipped this long that night, not gemini.BUSY_PAUSE_SECONDS: with 15 minutes, a
 # replay under Google's overload (23 Dec 2026) lost 12 of 62 accounts, the time being up before the pause. Its 500
@@ -498,7 +507,7 @@ BACKFILL_POSTS = 30
 BACKFILL_DAYS = 30
 
 # A run stops starting new Gemini work after this long and leaves the rest for the next run, inside the
-# sweep step's 35-minute timeout (the job's is 115): the steps after it still save the state and the data. No request
+# sweep step's 35-minute timeout (the job's is 90): the steps after it still save the state and the data. No request
 # starts after it (EventExtractor's deadline), so a run ends at most one Gemini request and one pause later (120 s +
 # 60 s), and the last resort never starts a request (or a wait) that wouldn't end before it.
 MAX_RUN_MINUTES = 30

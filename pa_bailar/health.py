@@ -446,30 +446,48 @@ def _unpublished_findings(run: RunRecord, history: list[RunRecord]) -> list[Find
 
 
 def stories_findings(nights: list[StoryNightRecord]) -> list[Finding]:
-    """Whether the stories read by themselves (pipeline/story_night.py) still are: their readers are services outside
-    Meta that can stop working any day. A warning when the last STORY_NIGHTS_FAILED nights left most of their
-    accounts unread; a notice when only the last one did. Judged by the sweeps after them."""
+    """Whether the stories read by themselves (pipeline/story_night.py) still are. Two things, of the last night:
+    - Accounts unread: the readers are services outside Meta that can stop working any day. A warning when the last
+      STORY_NIGHTS_FAILED nights left most of their accounts unread; a notice when only the last one did.
+    - Stories lost: a reader gave them, Gemini never read them, and they're gone by the next night. A warning when its
+      quota or the run's time ended (it will again), else a notice (a picture that never loaded). Until 1 Jan 2027 only
+      the first was judged: 80 stories of 38 accounts were lost on 31 Dec 2026, and nothing said so.
+    Judged by the sweeps after them."""
 
     def failed(night: StoryNightRecord) -> bool:
         return night.due > 0 and 2 * night.unread > night.due
 
-    last = nights[-STORY_NIGHTS_FAILED:]
-    if not last or not failed(last[-1]):
+    if not nights:
         return []
+    last = nights[-STORY_NIGHTS_FAILED:]
     night = last[-1]
     why = "; ".join(night.problems[:3]) or "see the run's log"
-    lasting = len(last) == STORY_NIGHTS_FAILED and all(failed(item) for item in last)
-    text = f"{night.unread} of {night.due} accounts' stories weren't read on {night.at[:10]} ({why})"
-    if not lasting:
-        return [Finding("notice", "stories-unread", f"{text}: they're tried again on the next story night.")]
-    return [
-        Finding(
-            "warning",
-            "stories-unread",
-            f"{text}, and neither were most of them the {STORY_NIGHTS_FAILED - 1} nights before: did a reader "
-            "(RapidAPI, Apify) change, or its key or free plan end? docs/ARCHITECTURE.md, section 3.11.",
+    findings = []
+    if failed(night):
+        lasting = len(last) == STORY_NIGHTS_FAILED and all(failed(item) for item in last)
+        text = f"{night.unread} of {night.due} accounts' stories weren't read on {night.at[:10]} ({why})"
+        findings.append(
+            Finding(
+                "warning",
+                "stories-unread",
+                f"{text}, and neither were most of them the {STORY_NIGHTS_FAILED - 1} nights before: did a reader "
+                "(RapidAPI, Apify) change, or its key or free plan end? docs/ARCHITECTURE.md, section 3.11.",
+            )
+            if lasting
+            else Finding("notice", "stories-unread", f"{text}: the accounts are tried again on the next story night.")
         )
-    ]
+    if night.lost:
+        names = [f"@{account}" for account in night.lost]
+        more = f" and {len(names) - SHOWN_RUNS} more" if len(names) > SHOWN_RUNS else ""
+        findings.append(
+            Finding(
+                "warning" if night.out_of_time else "notice",
+                "stories-lost",
+                f"{sum(night.lost.values())} stories fetched on {night.at[:10]} were never read, and a story lasts a "
+                f"day: {', '.join(names[:SHOWN_RUNS])}{more} ({why}). docs/ARCHITECTURE.md, section 6.4.",
+            )
+        )
+    return findings
 
 
 def check(

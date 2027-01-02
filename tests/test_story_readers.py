@@ -2,14 +2,19 @@
 2026, without the network."""
 
 import base64
+import contextlib
 import io
+import threading
+import time
 from datetime import UTC, datetime
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from types import SimpleNamespace
 
 import pytest
 import requests
 from PIL import Image
 
-from pa_bailar import config, story_readers
+from pa_bailar import clips, config, story_readers
 from pa_bailar.story_readers import (
     AccountStories,
     ApifyReader,
@@ -26,6 +31,14 @@ class Answer:
     def __init__(self, body, status: int = 200, headers: dict[str, str] | None = None, content: bytes = b""):
         self.body, self.status_code, self.content = body, status, content
         self.headers = requests.structures.CaseInsensitiveDict(headers or {})
+        pieces = io.BytesIO(content)
+        self.raw = SimpleNamespace(read1=lambda size, decode_content: pieces.read1(size), length_remaining=0)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *_):
+        return None
 
     def json(self):
         if isinstance(self.body, Exception):
@@ -272,7 +285,11 @@ def test_a_video_story_falls_back_to_its_cover(monkeypatch):
     monkeypatch.setattr(story_readers.clips, "ffmpeg", lambda: None)
     assert story_readers.story_image(item("https://v/x.mp4"), Retries()) == picture("red")
 
-    def broken(url, path, timeout):
+    save = story_readers.clips.download
+
+    def broken(url, path, timeout, whole):
+        if path.suffix != ".mp4":
+            return save(url, path, timeout, whole)
         raise OSError("gone")
 
     monkeypatch.setattr(story_readers.clips, "ffmpeg", lambda: "ffmpeg")
@@ -328,10 +345,11 @@ def test_a_file_that_wont_come_back_isnt_asked_again(monkeypatch, status):
 
 
 def test_the_nights_time_for_new_tries_runs_out(monkeypatch):
-    """With Instagram's servers down, every story would take its waits: the night has 20 minutes for 135 accounts."""
+    """With Instagram's servers down, every story would take its waits: the night is for 135 accounts."""
     asked, _ = served(monkeypatch, requests.ConnectionError("refused"))
     clock = iter(range(0, 100_000, 25))  # each try takes 25 s
-    monkeypatch.setattr(story_readers.time, "monotonic", lambda: next(clock))
+    fake = SimpleNamespace(monotonic=lambda: next(clock), sleep=lambda seconds: None)
+    monkeypatch.setattr(story_readers, "time", fake)
     retries = Retries()
     for _ in range(20):
         with pytest.raises(OSError):
@@ -348,9 +366,11 @@ def test_a_link_from_elsewhere_keeps_its_address(monkeypatch):
 
 
 def test_a_videos_file_is_swapped_too(monkeypatch):
-    asked = []
+    asked, save = [], story_readers.clips.download
 
-    def download(url, path, timeout):
+    def download(url, path, timeout, whole):
+        if path.suffix != ".mp4":
+            return save(url, path, timeout, whole)
         asked.append(url)
         raise requests.ConnectionError("refused")
 
@@ -359,3 +379,66 @@ def test_a_videos_file_is_swapped_too(monkeypatch):
     served(monkeypatch, Answer(None, content=picture("red")))
     assert story_readers.story_image(item(LOCAL), Retries()) == picture("red")  # its cover, in the end
     assert asked == [LOCAL, GENERAL, GENERAL]
+
+
+class Odd(BaseHTTPRequestHandler):
+    """A server that sends a picture badly: a byte now and then, a part of it and then nothing, or only a part."""
+
+    def do_GET(self):
+        self.send_response(200)
+        self.send_header("Content-Length", "1000")
+        self.end_headers()
+        with contextlib.suppress(OSError):
+            if self.path == "/whole":
+                self.wfile.write(b"x" * 1000)
+            elif self.path == "/drips":
+                for _ in range(100):
+                    self.wfile.write(b"x")
+                    self.wfile.flush()
+                    time.sleep(0.05)
+            else:
+                self.wfile.write(b"x" * 10)
+                self.wfile.flush()
+                if self.path == "/stalls":
+                    time.sleep(2)
+
+    def log_message(self, *_):
+        return None
+
+
+@pytest.fixture
+def odd_server():
+    server = ThreadingHTTPServer(("127.0.0.1", 0), Odd)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    yield f"http://127.0.0.1:{server.server_port}"
+    server.shutdown()
+    server.server_close()
+
+
+@pytest.mark.parametrize(
+    ("path", "error"),
+    [("/drips", requests.ReadTimeout), ("/stalls", requests.ReadTimeout), ("/cut", requests.ConnectionError)],
+)
+def test_a_server_that_sends_a_file_badly_doesnt_hold_the_night(monkeypatch, tmp_path, odd_server, path, error):
+    """requests' timeout is between two bytes: one that drips never met it, and a file held the night as long as it
+    liked (1 Jan 2027). A file cut short isn't taken as whole."""
+    started = time.monotonic()
+    with pytest.raises(error):
+        clips.download(odd_server + path, tmp_path / "x", timeout=(1, 1), whole=0.5)
+    assert time.monotonic() - started < 2
+    clips.download(odd_server + "/whole", tmp_path / "x", timeout=(1, 1), whole=0.5)
+    assert (tmp_path / "x").read_bytes() == b"x" * 1000
+
+
+def test_a_storys_files_have_a_limit_for_the_whole_of_each(monkeypatch):
+    given = []
+    monkeypatch.setattr(story_readers.clips, "ffmpeg", lambda: "ffmpeg")
+
+    def download(url, path, timeout, whole):
+        given.append(whole)
+        raise requests.HTTPError(response=Answer(None, 404))
+
+    monkeypatch.setattr(story_readers.clips, "download", download)
+    with pytest.raises(OSError):
+        story_readers.story_image(item(LOCAL), Retries())
+    assert given == [config.STORY_DOWNLOAD_WHOLE_SECONDS] * 2  # the video, then its cover
